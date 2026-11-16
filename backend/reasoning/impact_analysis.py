@@ -7,7 +7,7 @@ sub-second response times and eliminate redundant generative LLM costs.
 """
 
 import logging
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 # Adjust the import path based on your project structure
 from reasoning.graph_store import (
@@ -72,6 +72,86 @@ class ImpactAnalyzer:
         with driver.session() as session:
             result = session.run(query, {"rid": reg_clause_id, "sid": session_id})
             return [record.data() for record in result]
+
+    def _get_direct_impacts_by_doc(self, doc_id: str, user_id: str, reg_clause_id: str) -> List[Dict[str, Any]]:
+        """
+        Retrieves compliance relationships scoped to a specific policy document identity
+        (doc_id + user_id), used by the chatbot when querying a saved document.
+        """
+        if not driver:
+            return []
+        query = f"""
+        MATCH (r:{NODE_REGULATORY} {{id: $rid}})
+              -[e:CONFLICTS_WITH|COMPLIES_WITH|SUPPORTS|IS_REDUNDANT]->
+              (p:{NODE_POLICY} {{doc_id: $doc_id}})
+        WHERE (p.user_id = $user_id OR p.user_id IS NULL OR $user_id IS NULL)
+        RETURN p.id          AS policy_id,
+               p.text        AS text,
+               p.section     AS section,
+               p.doc_id      AS doc_id,
+               p.version_num AS version_num,
+               r.id          AS regulatory_id,
+               r.text        AS regulatory_text,
+               r.source_doc  AS regulatory_doc,
+               type(e)       AS relationship,
+               e.classified_at AS classified_at,
+               e.reasoning     AS reasoning
+        ORDER BY relationship, p.id
+        """
+        try:
+            with driver.session() as session:
+                result = session.run(query, {"rid": reg_clause_id, "doc_id": doc_id, "user_id": user_id})
+                return [record.data() for record in result]
+        except Exception as e:
+            logger.warning(f"Failed to query direct impacts by doc: {e}")
+            return []
+
+    def get_impacts_for_policy_clause(
+        self,
+        policy_clause_id: str,
+        doc_id: Optional[str] = None,
+        user_id: Optional[str] = None,
+        graph_id: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
+        """
+        Finds compliance relationships and regulatory triggers impacting a specific policy clause.
+        """
+        if not driver:
+            return []
+        where_clauses = ["(p.user_id = $user_id OR p.user_id IS NULL OR $user_id IS NULL)"]
+        if doc_id:
+            where_clauses.append("p.doc_id = $doc_id")
+        if graph_id:
+            where_clauses.append("(e.graph_id = $graph_id OR e.graph_id IS NULL)")
+
+        where_stmt = " AND ".join(where_clauses)
+        query = f"""
+        MATCH (r:{NODE_REGULATORY})-[e:CONFLICTS_WITH|COMPLIES_WITH|SUPPORTS|IS_REDUNDANT]->(p:{NODE_POLICY} {{id: $pid}})
+        WHERE {where_stmt}
+        RETURN r.id          AS regulatory_id,
+               r.text        AS regulatory_text,
+               r.source_doc  AS regulatory_doc,
+               r.section     AS regulatory_section,
+               p.id          AS policy_id,
+               p.text        AS policy_text,
+               p.doc_id      AS policy_doc,
+               p.version_num AS policy_version,
+               type(e)       AS relationship,
+               e.reasoning   AS reasoning,
+               e.classified_at AS classified_at
+        """
+        try:
+            with driver.session() as session:
+                result = session.run(query, {
+                    "pid": policy_clause_id,
+                    "doc_id": doc_id,
+                    "user_id": user_id,
+                    "graph_id": graph_id
+                })
+                return [record.data() for record in result]
+        except Exception as e:
+            logger.warning(f"Failed to get impacts for policy clause: {e}")
+            return []
 
     def _get_indirect_impacts(self, session_id: str, reg_clause_id: str) -> List[Dict[str, Any]]:
         """

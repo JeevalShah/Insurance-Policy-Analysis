@@ -116,8 +116,35 @@ export async function executeVersionRollback(docId, targetVersion, dryRun = true
   return data
 }
 
-export async function getVersionGraph(docId) {
-  const { data } = await client.get(`/version/graph/${encodeURIComponent(docId)}`)
+export async function getRegulatoryBaselines(familyId = null) {
+  const params = familyId ? { family_id: familyId } : {}
+  const { data } = await client.get('/version/baselines', { params })
+  return data.baselines || []
+}
+
+export async function getActiveRegulatoryBaseline() {
+  const { data } = await client.get('/version/baselines/active')
+  return data.baseline || null
+}
+
+export async function setActiveRegulatoryBaseline(baselineId) {
+  const { data } = await client.post('/version/baselines/active', { baseline_id: baselineId })
+  return data
+}
+
+export async function getVersionPairGraph(policyDocId, baselineId = null, version = null) {
+  const params = { policy_doc_id: policyDocId }
+  if (baselineId) params.baseline_id = baselineId
+  if (version) params.policy_version = version
+  const { data } = await client.get('/version/graph/pair', { params })
+  return data
+}
+
+export async function getVersionGraph(docId, baselineId = null, version = null) {
+  const params = {}
+  if (baselineId) params.baseline_id = baselineId
+  if (version) params.version = version
+  const { data } = await client.get(`/version/graph/${encodeURIComponent(docId)}`, { params })
   return data
 }
 
@@ -151,8 +178,12 @@ export async function getSessionStatus(sessionId) {
   return data
 }
 
-export async function sendChatMessage(sessionId, message) {
-  const { data } = await client.post('/chat', { session_id: sessionId, message })
+export async function sendChatMessage(sessionId, message, chatHistory = [], docId = null, policyVersion = null, baselineId = null) {
+  const payload = { session_id: sessionId, message, chat_history: chatHistory }
+  if (docId) payload.doc_id = docId
+  if (policyVersion) payload.policy_version = policyVersion
+  if (baselineId) payload.baseline_id = baselineId
+  const { data } = await client.post('/chat', payload)
   return data
 }
 

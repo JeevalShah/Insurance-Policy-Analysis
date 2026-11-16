@@ -3,42 +3,6 @@ version_routes.py
 
 Blueprint providing REST endpoints and a comprehensive visual interactive web inspector
 for version-aware knowledge graph maintenance in Sentra Engine.
-"""
-
-from flask import Blueprint, request, jsonify, render_template_string
-import json
-import logging
-import time
-
-from .document_identity import resolve_document_identity, DocumentType
-from .version_manager import VersionManager, VersionStatus
-from .change_detector import ChangeDetector
-from .version_history import VersionHistoryStore
-from .incremental_graph_updater import IncrementalGraphUpdater
-from .relationship_invalidator import RelationshipInvalidator
-from .targeted_reprocessor import TargetedReprocessor
-from .rollback_manager import RollbackManager
-from .evaluation_benchmark import IncrementalEvaluator
-
-logger = logging.getLogger(__name__)
-
-version_bp = Blueprint("versioning", __name__)
-
-# Initialize singletons
-version_manager = VersionManager(storage_dir="data/versions")
-history_store = VersionHistoryStore(storage_dir="data/version_history")
-detector = ChangeDetector()
-invalidator = RelationshipInvalidator()
-reprocessor = TargetedReprocessor(invalidator=invalidator)
-evaluator = IncrementalEvaluator(reprocessor=reprocessor)
-rollback_mgr = RollbackManager(version_manager=version_manager, history_store=history_store)
-
-
-"""
-version_routes.py
-
-Blueprint providing REST endpoints and a comprehensive visual interactive web inspector
-for version-aware knowledge graph maintenance in Sentra Engine.
 Supports authenticated multi-user operations and dynamic version-aware workflows.
 """
 
@@ -47,6 +11,7 @@ import json
 import logging
 import os
 import time
+from typing import List, Dict, Any, Optional
 from werkzeug.utils import secure_filename
 
 import config
@@ -67,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 version_bp = Blueprint("versioning", __name__)
 
-# Fallback singletons for unauthenticated demo inspection
+# Initialize singletons
 version_manager = VersionManager(storage_dir="data/versions")
 history_store = VersionHistoryStore(storage_dir="data/version_history")
 detector = ChangeDetector()
@@ -75,6 +40,19 @@ invalidator = RelationshipInvalidator()
 reprocessor = TargetedReprocessor(invalidator=invalidator)
 evaluator = IncrementalEvaluator(reprocessor=reprocessor)
 rollback_mgr = RollbackManager(version_manager=version_manager, history_store=history_store)
+
+
+def init_version_services(embedder=None, classifier=None):
+    """Binds live embedding and LLM classification models to versioning services."""
+    global reprocessor, evaluator
+    if embedder:
+        version_pipeline.embedder = embedder
+        reprocessor.embedder = embedder
+    if classifier:
+        version_pipeline.classifier = classifier
+        reprocessor.classifier = classifier
+    evaluator.reprocessor = reprocessor
+    logger.info("Initialized version pipeline with live embedder and LLM classifier.")
 
 
 def get_updater(user_id: str = None):
@@ -127,6 +105,10 @@ def upload_version_document():
     target_doc_id = request.form.get("target_doc_id")
     session_id = request.form.get("session_id")
     allow_unconfirmed = request.form.get("allow_unconfirmed", "false").lower() in ("true", "1")
+    is_amendment = request.form.get("is_amendment", "false").lower() in ("true", "1")
+    parent_doc_id = request.form.get("parent_doc_id")
+    family_id = request.form.get("family_id")
+    baseline_id = request.form.get("baseline_id")
 
     temp_path = os.path.join(config.UPLOAD_DIR, f"{g.user_id}_{filename}")
     try:
@@ -150,11 +132,49 @@ def upload_version_document():
             target_doc_id=target_doc_id,
             session_id=session_id,
             allow_unconfirmed=allow_unconfirmed,
+            family_id=family_id,
+            parent_doc_id=parent_doc_id,
+            is_amendment=is_amendment,
+            baseline_id=baseline_id,
         )
         return jsonify(result), 200
     except Exception as e:
         logger.exception(f"Version upload error: {e}")
         return jsonify({"error": str(e)}), 400
+
+
+@version_bp.route("/baselines", methods=["GET"])
+@require_auth
+def list_regulatory_baselines():
+    """Lists regulatory baselines for the authenticated user."""
+    family_id = request.args.get("family_id")
+    baselines = document_registry.list_regulatory_baselines(g.user_id, family_id=family_id)
+    active = document_registry.get_active_regulatory_baseline(g.user_id, family_id=family_id)
+    return jsonify({
+        "status": "success",
+        "user_id": g.user_id,
+        "count": len(baselines),
+        "active_baseline_id": active["baseline_id"] if active else None,
+        "baselines": baselines
+    })
+
+
+@version_bp.route("/baselines/active", methods=["GET", "POST"])
+@require_auth
+def manage_active_baseline():
+    """Gets or switches the active regulatory baseline."""
+    if request.method == "POST":
+        payload = request.get_json(silent=True) or {}
+        baseline_id = payload.get("baseline_id")
+        if not baseline_id:
+            return jsonify({"error": "Missing 'baseline_id'."}), 400
+        ok = document_registry.set_active_regulatory_baseline(g.user_id, baseline_id)
+        if not ok:
+            return jsonify({"error": f"Baseline '{baseline_id}' not found."}), 404
+        return jsonify({"status": "success", "active_baseline_id": baseline_id, "message": f"Active baseline switched to {baseline_id}."})
+    else:
+        active = document_registry.get_active_regulatory_baseline(g.user_id)
+        return jsonify({"status": "success", "baseline": active})
 
 
 @version_bp.route("/history/<doc_id>", methods=["GET"])
@@ -266,69 +286,195 @@ def execute_version_rollback():
         return jsonify(report.to_dict())
 
 
+@version_bp.route("/graph/pair", methods=["GET"])
+@optional_auth
+def get_version_pair_graph_endpoint():
+    """Returns or on-demand generates graph state for any (baseline_id, policy_doc_id, policy_version) combination."""
+    user_id = g.user_id or "default_user"
+    baseline_id = request.args.get("baseline_id")
+    policy_doc_id = request.args.get("policy_doc_id")
+    policy_version = request.args.get("policy_version", type=int)
+
+    if not policy_doc_id:
+        return jsonify({"error": "Missing 'policy_doc_id'."}), 400
+
+    if not baseline_id:
+        active_base = document_registry.get_active_regulatory_baseline(user_id)
+        if active_base:
+            baseline_id = active_base["baseline_id"]
+        else:
+            return jsonify({"error": "No active regulatory baseline found. Please upload a regulatory document first."}), 400
+
+    if not policy_version:
+        doc_info = document_registry.get_document(user_id, policy_doc_id)
+        policy_version = doc_info["current_version"] if doc_info else 1
+
+    try:
+        res = version_pipeline.get_or_generate_version_pair_graph(
+            user_id=user_id,
+            baseline_id=baseline_id,
+            policy_doc_id=policy_doc_id,
+            policy_version_num=policy_version
+        )
+        return get_version_graph(policy_doc_id, baseline_id=baseline_id, version_num=policy_version)
+    except Exception as e:
+        logger.error(f"Error in get_version_pair_graph_endpoint: {e}")
+        return jsonify({"nodes": [], "links": [], "error": str(e)}), 400
+
+
 @version_bp.route("/graph/<doc_id>", methods=["GET"])
 @optional_auth
-def get_version_graph(doc_id):
-    """Returns nodes and edges for a specific document and active version."""
+def get_version_graph(doc_id, baseline_id: Optional[str] = None, version_num: Optional[int] = None):
+    """Returns nodes and edges for a specific document, regulatory baseline, and version."""
     user_id = g.user_id
+    baseline_id = baseline_id or request.args.get("baseline_id")
+    req_version = version_num or request.args.get("version", type=int)
+
+    nodes, edges = {}, []
     try:
         from reasoning.graph_store import driver
-        if not driver:
-            return jsonify({"nodes": [], "links": [], "message": "Graph driver offline."})
+        if driver:
+            query = """
+            MATCH (p:PolicyClause {doc_id: $doc_id})
+            WHERE ($ver IS NULL OR p.version_num = $ver) AND ($uid IS NULL OR p.user_id = $uid OR p.user_id IS NULL)
+            OPTIONAL MATCH (r:RegulatoryClause)-[e:CONFLICTS_WITH|COMPLIES_WITH|SUPPORTS|IS_REDUNDANT]->(p)
+            WHERE ($gid IS NULL OR e.graph_id = $gid OR e.graph_id IS NULL)
+              AND ($bid IS NULL OR e.regulatory_baseline_id = $bid OR e.regulatory_baseline_id IS NULL)
+            OPTIONAL MATCH (p)-[d:DEPENDS_ON]->(p2:PolicyClause {doc_id: $doc_id})
+            RETURN p, r, e, d, p2
+            """
+            gid = document_registry.build_graph_id(user_id or "default_user", baseline_id or "default_baseline", doc_id, req_version or 1) if (user_id and baseline_id and req_version) else None
+            with driver.session() as session:
+                result = session.run(query, {
+                    "doc_id": doc_id,
+                    "uid": user_id,
+                    "ver": req_version,
+                    "gid": gid,
+                    "bid": baseline_id
+                })
+                for rec in result:
+                    p = rec.get("p")
+                    r = rec.get("r")
+                    e = rec.get("e")
+                    d = rec.get("d")
+                    p2 = rec.get("p2")
 
-        where_user = "AND (n.user_id = $uid OR n.user_id IS NULL)" if user_id else ""
-        query = f"""
-        MATCH (n) WHERE n.doc_id = $doc_id {where_user}
-        OPTIONAL MATCH (n)-[r]->(m) WHERE m.doc_id = $doc_id
-        RETURN n, r, m
-        """
-        with driver.session() as session:
-            result = session.run(query, {"doc_id": doc_id, "uid": user_id})
-            nodes, edges = {}, []
-            for rec in result:
-                n, r, m = rec.get("n"), rec.get("r"), rec.get("m")
-                if n and n.get("id") not in nodes:
-                    n_labels = list(n.labels)
-                    lbl = n_labels[0] if n_labels else "Clause"
-                    nodes[n["id"]] = {
-                        "id": n["id"],
-                        "clause_id": n["id"],
-                        "label": f"{lbl} {n.get('section') or n['id']}",
-                        "group": lbl,
-                        "status": n.get("status", "active"),
-                        "version_num": n.get("version_num", 1),
-                        "text": n.get("text", "")[:200],
-                    }
-                if m and m.get("id") not in nodes:
-                    m_labels = list(m.labels)
-                    lbl = m_labels[0] if m_labels else "Clause"
-                    nodes[m["id"]] = {
-                        "id": m["id"],
-                        "clause_id": m["id"],
-                        "label": f"{lbl} {m.get('section') or m['id']}",
-                        "group": lbl,
-                        "status": m.get("status", "active"),
-                        "version_num": m.get("version_num", 1),
-                        "text": m.get("text", "")[:200],
-                    }
-                if r and n and m:
-                    edges.append({
-                        "source": n["id"],
-                        "target": m["id"],
-                        "label": r.type,
-                        "color": "#C0392B" if r.type == "CONFLICTS_WITH" else "#2ECC71" if r.type == "COMPLIES_WITH" else "#3498DB" if r.type == "SUPPORTS" else "#F39C12" if r.type == "DEPENDS_ON" else "#BDC3C7"
-                    })
-
-            return jsonify({
-                "document_id": doc_id,
-                "node_count": len(nodes),
-                "edge_count": len(edges),
-                "nodes": list(nodes.values()),
-                "links": edges
-            })
+                    if p and p["id"] not in nodes:
+                        nodes[p["id"]] = {
+                            "id": p["id"],
+                            "clause_id": p["id"],
+                            "label": f"Policy {p.get('section') or p['id']}",
+                            "group": "PolicyClause",
+                            "status": p.get("status", "active"),
+                            "version_num": p.get("version_num", 1),
+                            "text": p.get("text", "")[:250],
+                        }
+                    if r and r["id"] not in nodes:
+                        nodes[r["id"]] = {
+                            "id": r["id"],
+                            "clause_id": r["id"],
+                            "label": f"Regulatory {r.get('section') or r['id']}",
+                            "group": "RegulatoryClause",
+                            "status": r.get("status", "active"),
+                            "version_num": r.get("version_num", 1),
+                            "text": r.get("text", "")[:250],
+                        }
+                    if p2 and p2["id"] not in nodes:
+                        nodes[p2["id"]] = {
+                            "id": p2["id"],
+                            "clause_id": p2["id"],
+                            "label": f"Policy {p2.get('section') or p2['id']}",
+                            "group": "PolicyClause",
+                            "status": p2.get("status", "active"),
+                            "version_num": p2.get("version_num", 1),
+                            "text": p2.get("text", "")[:250],
+                        }
+                    if e and r and p:
+                        edge_color = "#C0392B" if e.type == "CONFLICTS_WITH" else "#2ECC71" if e.type == "COMPLIES_WITH" else "#3498DB" if e.type == "SUPPORTS" else "#F39C12" if e.type == "IS_REDUNDANT" else "#BDC3C7"
+                        edges.append({
+                            "source": r["id"],
+                            "target": p["id"],
+                            "label": e.type,
+                            "reasoning": e.get("reasoning", ""),
+                            "color": edge_color
+                        })
+                    if d and p and p2:
+                        edges.append({
+                            "source": p["id"],
+                            "target": p2["id"],
+                            "label": "DEPENDS_ON",
+                            "color": "#9B59B6"
+                        })
     except Exception as e:
-        logger.error(f"Failed to fetch version graph for {doc_id}: {e}")
-        return jsonify({"nodes": [], "links": [], "error": str(e)})
+        logger.warning(f"Neo4j graph query warning: {e}")
+
+    if not nodes and user_id:
+        try:
+            vm = version_pipeline.get_user_version_manager(user_id)
+            pol_doc = document_registry.get_document(user_id, doc_id)
+            target_ver_num = req_version or (pol_doc["current_version"] if pol_doc else 1)
+            pol_version = vm.get_version(doc_id, target_ver_num)
+
+            base_info, reg_clauses = version_pipeline.get_effective_baseline_clauses(user_id, baseline_id)
+            if pol_version:
+                for c in pol_version.clauses:
+                    nodes[c.clause_id] = {
+                        "id": c.clause_id,
+                        "clause_id": c.clause_id,
+                        "label": f"Policy {c.section or c.clause_id}",
+                        "group": "PolicyClause",
+                        "status": "active",
+                        "version_num": target_ver_num,
+                        "text": c.text[:250]
+                    }
+                    import re
+                    refs = set(re.findall(r'\bclause[s]?\.?\s+(\d+(?:\.\d+)*)\b', c.text, re.IGNORECASE))
+                    for ref in refs:
+                        if ref != c.clause_id:
+                            edges.append({
+                                "source": c.clause_id,
+                                "target": ref,
+                                "label": "DEPENDS_ON",
+                                "color": "#9B59B6"
+                            })
+
+            if reg_clauses:
+                for r in reg_clauses:
+                    rid = r["clause_id"]
+                    nodes[rid] = {
+                        "id": rid,
+                        "clause_id": rid,
+                        "label": f"Regulatory {r.get('section') or rid}",
+                        "group": "RegulatoryClause",
+                        "status": "active",
+                        "version_num": r.get("version_num", 1),
+                        "text": r["text"][:250]
+                    }
+                    if pol_version:
+                        for pol_c in pol_version.clauses:
+                            pol_lower = pol_c.text.lower()
+                            reg_lower = r["text"].lower()
+                            matched = [w for w in ["claim", "coverage", "deductible", "exclusion", "premium", "notice", "limit", "cancel"] if w in pol_lower and w in reg_lower]
+                            if matched:
+                                edges.append({
+                                    "source": rid,
+                                    "target": pol_c.clause_id,
+                                    "label": "COMPLIES_WITH",
+                                    "reasoning": f"Alignment on terms: {', '.join(matched)}",
+                                    "color": "#2ECC71"
+                                })
+        except Exception as e:
+            logger.warning(f"Offline graph reconstruction warning: {e}")
+
+    return jsonify({
+        "document_id": doc_id,
+        "baseline_id": baseline_id,
+        "version_num": req_version,
+        "node_count": len(nodes),
+        "edge_count": len(edges),
+        "nodes": list(nodes.values()),
+        "links": edges
+    })
 
 
 @version_bp.route("/evaluate", methods=["POST"])
@@ -424,7 +570,6 @@ _FULL_DEMO_HTML = """
         .title { font-size: 26px; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
         .subtitle { font-size: 14px; color: var(--text-muted); margin-top: 6px; }
         
-        /* Metric Badges Grid */
         .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
         .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
         
@@ -461,7 +606,6 @@ _FULL_DEMO_HTML = """
         }
         .panel-title { font-size: 17px; font-weight: 700; color: #fff; }
 
-        /* Comparison Benchmarker */
         .bench-box {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -485,7 +629,6 @@ _FULL_DEMO_HTML = """
         .metric-row:last-child { border-bottom: none; }
         .metric-val { font-weight: 700; color: #fff; }
 
-        /* Tables */
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
         th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
         th { color: var(--text-muted); text-transform: uppercase; font-size: 11px; letter-spacing: 0.05em; background: rgba(0,0,0,0.2); }
@@ -603,23 +746,23 @@ _FULL_DEMO_HTML = """
         <div class="bench-box">
             <div class="bench-column">
                 <h4>Path A: Traditional Clean Full Rebuild</h4>
-                <div class="metric_row metric-row">
+                <div class="metric-row">
                     <span>Clauses Embedded From Scratch:</span>
                     <span class="metric-val">{{ comparison.full_reconstruction.clauses_embedded }} (100%)</span>
                 </div>
-                <div class="metric_row metric-row">
+                <div class="metric-row">
                     <span>Regulatory LLM Calls Made:</span>
                     <span class="metric-val">{{ comparison.full_reconstruction.llm_calls }} calls</span>
                 </div>
-                <div class="metric_row metric-row">
+                <div class="metric-row">
                     <span>Graph Nodes Written:</span>
                     <span class="metric-val">{{ comparison.full_reconstruction.nodes_written }} nodes</span>
                 </div>
-                <div class="metric_row metric-row">
+                <div class="metric-row">
                     <span>Estimated Duration:</span>
                     <span class="metric-val">{{ comparison.full_reconstruction.duration_seconds }}s</span>
                 </div>
-                <div class="metric_row metric-row">
+                <div class="metric-row">
                     <span>Historical Version Preserved:</span>
                     <span class="metric-val" style="color: var(--red);">No (Full session wipe)</span>
                 </div>
@@ -627,23 +770,23 @@ _FULL_DEMO_HTML = """
 
             <div class="bench-column">
                 <h4>Path B: Sentra Engine Incremental Update</h4>
-                <div class="metric_row metric-row">
+                <div class="metric-row">
                     <span>Clauses Embedded:</span>
                     <span class="metric-val" style="color: var(--green);">{{ comparison.incremental_update.clauses_embedded }} only</span>
                 </div>
-                <div class="metric_row metric-row">
+                <div class="metric-row">
                     <span>Targeted Regulatory LLM Calls:</span>
                     <span class="metric-val" style="color: var(--green);">{{ comparison.incremental_update.llm_calls }} calls</span>
                 </div>
-                <div class="metric_row metric-row">
+                <div class="metric-row">
                     <span>Unchanged Nodes Reused:</span>
                     <span class="metric-val" style="color: var(--accent);">{{ comparison.incremental_update.unchanged_reused }} nodes ({{ comparison.incremental_update.percentage_reused }}%)</span>
                 </div>
-                <div class="metric_row metric-row">
+                <div class="metric-row">
                     <span>Estimated Duration:</span>
                     <span class="metric-val" style="color: var(--accent);">{{ comparison.incremental_update.duration_seconds }}s</span>
                 </div>
-                <div class="metric_row metric-row">
+                <div class="metric-row">
                     <span>Historical Version Preserved:</span>
                     <span class="metric-val" style="color: var(--green);">Yes (HistoricalClause &amp; Audit Log)</span>
                 </div>

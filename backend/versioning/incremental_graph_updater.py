@@ -495,9 +495,6 @@ class IncrementalGraphUpdater:
                     # Commit atomic transaction
                     tx.commit()
 
-                    # Commit atomic transaction
-                    tx.commit()
-
             duration = time.perf_counter() - t0
             report = UpdateExecutionReport(
                 update_id=update_id,

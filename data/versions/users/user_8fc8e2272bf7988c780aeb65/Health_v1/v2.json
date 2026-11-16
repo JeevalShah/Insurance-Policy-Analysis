@@ -1,0 +1,2163 @@
+{
+  "doc_id": "Health_v1",
+  "version_num": 2,
+  "content_fingerprint": "fa4920c7254dffea2d8e76f7337b7cf115a6257f5380d25ca1b20eaa8b8955b7",
+  "upload_timestamp": 1794677178.6051984,
+  "previous_version_num": 1,
+  "version_tag": "v2",
+  "doc_type": "regulatory",
+  "status": "active",
+  "clause_count": 143,
+  "clauses": [
+    {
+      "stable_clause_id": "Health_v1::root::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "SBI GENERAL INSURANCE COMPANY LIMITED\nSURAKSHA AUR BHAROSA DONO\nGROUP HEALTH INSURANCE POLICY\nPOLICY WORDING • UIN: SBIHLGP21330V022021 (REVISED EDITION)\nPREAMBLE\nThis Policy is issued to the Insured based on the Proposal and declaration together with any\nstatement, report or other document which shall be the basis of this contract and shall be deemed to\nbe incorporated herein, to Insurer upon payment of the Premium. This Policy records the agreement\nbetween Insurer and Insured and sets out the terms of insurance and the obligations of each party.\nThe Policy, the Schedule and any Endorsement shall be read together and any word or expression to\nwhich a specific meaning has been attached in any part of this Policy or of Schedule shall bear such\nmeaning whenever it may appear.\nSubject to the terms, Conditions, exclusions and definitions contained herein or endorsed or\notherwise expressed hereon, Insurer undertakes to pay the Insured Person the hospitalization\nexpenses arising out of an Injury or Illness/Disease and that are reasonably and necessarily incurred\nby or on behalf of such Insured Person, but not exceeding the Sum Insured for the insured person as\nmentioned in the schedule of the policy. The following benefits are covered under this policy subject\nto the sub-limits as stipulated in the policy contract:",
+      "text_fingerprint": "b11b05d2d8659c976707853b966aecce4d9e97cf50a8282b0d8dbf3206f729c4",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::1#1",
+      "clause_id": "1",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "1. Room, Boarding Expenses",
+      "text_fingerprint": "248e6ac5061a7a18e63f6f9abfa05c93e2546a2f4468d70c593ef88e45d40656",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::2#2",
+      "clause_id": "2",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "2. Medical Practitioners fees",
+      "text_fingerprint": "fd0b817a813c86b1066f77c599783cff1e759eddae42f8ae00678298785cd604",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::3#3",
+      "clause_id": "3",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "3. Intensive Care Unit",
+      "text_fingerprint": "6aca24ebd81887ea40c82838ff4a88e0f1391460a447173895f33bf4fd5f8636",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::4#4",
+      "clause_id": "4",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "4. Nursing Expenses",
+      "text_fingerprint": "003865ee8749ce2395477dd02e5f655b92158364457f0d3987e098201a56ebbe",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::5#5",
+      "clause_id": "5",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "5. Surgical fees, operating theatre, Anesthetist, Anesthesia, Blood, Oxygen and their administration",
+      "text_fingerprint": "848dc3a416b7e029f55e73b533f43cca9ad6c3e61162796809b1613b94e707d9",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::6#6",
+      "clause_id": "6",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "6. Physiotherapy while being treated as inpatient and being part of the treatment",
+      "text_fingerprint": "60a2e116d96991e30cc7732a68a4e227e58127dd17519ef66e8667c0424ee134",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 6,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::7#7",
+      "clause_id": "7",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "7. Drugs and medicines consumed during hospitalization period",
+      "text_fingerprint": "c314670aab3f0d732632f798f73a9d8bbe62fa386676f02963c2faffb1fc43d9",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 7,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::8#8",
+      "clause_id": "8",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "8. Hospital miscellaneous services (such as laboratory, X-ray, diagnostic tests)",
+      "text_fingerprint": "33b7b38a2741f9fc0454ab09633e17b7c14c23b79e0c2a73d1d84b64b32d6225",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 8,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::9#9",
+      "clause_id": "9",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "9. Dressing, ordinary splints and plaster casts",
+      "text_fingerprint": "f7499035524db5f65b5ab8b311ac2904068d64e4f479e29532ec83a1c95d2b0d",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 9,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::10#10",
+      "clause_id": "10",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "10. Cost of Prosthetic devices if implanted during a surgical procedure\nNote: Insurer's Liability in respect of all claims admitted during the period of insurance shall not\nexceed the Sum Insured for the Insured person as mentioned in the schedule.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 1 of 39\nDEFINITIONS\nThe following words or terms shall have the meaning ascribed to them wherever they appear in this\nPolicy, and references to the singular or to the masculine shall include references to the plural and to\nthe feminine wherever the context so permits:\n\"Accident\" means a sudden, unforeseen and involuntary event caused by external, visible and\nviolent means.\n\"Administrator\" means any third party administrator engaged by the Insurer for providing Policy\nand claims facilitation services to the Insured as well as to the Insurer and who is duly licensed by\nIRDAI for the said purpose.\n\"Age\" means completed years as at the Commencement Date of the Policy Period.\n\"Alternative treatments\" mean forms of treatments other than treatment \"Allopathy\" or \"modern\nmedicine\" and includes Ayurveda, Unani, Siddha and Homeopathy in the Indian context.\n\"Any One Illness\" means any continuous period of illness and it includes a relapse within 60 days\nfrom the date of last consultation with the Hospital/Nursing Home where treatment may have been\ntaken.\n\"Associated Medical Expenses\" shall include Room Rent, nursing charges, operation theatre\ncharges, fees of Medical Practitioner/surgeon/anaesthetist/Specialist conducted within the same\nHospital where the Insured Person has been admitted. The below expenses are not part of associated\nmedical expenses:\na. Cost of Pharmacy and consumables\nb. Cost of implants and medical devices\nc. Cost of diagnostics\n\"AYUSH Hospital\" is a healthcare facility wherein medical/surgical/para-surgical treatment\nprocedures and interventions are carried out by AYUSH Medical Practitioner(s) comprising of any of\nthe following:\na. Central or State Government AYUSH Hospital; or\nb. Teaching hospital attached to AYUSH College recognized by the Central Government/Central\nCouncil of Indian Medicine/Central Council for Homeopathy; or\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 2 of 39\nc. AYUSH Hospital, standalone or co-located with in-patient healthcare facility of any recognized\nsystem of medicine, registered with the local authorities, wherever applicable, and is under the\nsupervision of a qualified registered AYUSH Medical Practitioner and must comply with all the\nfollowing criteria:\ni. Having at least 5 in-patient beds;\nii. Having qualified AYUSH Medical Practitioner in charge round the clock;\niii. Having dedicated AYUSH therapy sections as required and/or has equipped operation theatre\nwhere surgical procedures are to be carried out;\niv. Maintaining daily records of the patients and making them accessible to the insurance\ncompany's authorized representative.\n\"AYUSH Day Care Centre\" means and includes Community Health Centre (CHC), Primary\nHealth Centre (PHC), Dispensary, Clinic, Polyclinic or any such health centre which is registered with\nthe local authorities, wherever applicable and having facilities for carrying out treatment procedures\nand medical or surgical/para-surgical interventions or both under the supervision of registered\nAYUSH Medical Practitioner(s) on day care basis without in-patient services and must comply with\nall the following criteria:\ni. Having qualified registered AYUSH Medical Practitioner(s) in charge;\nii. Having dedicated AYUSH therapy sections as required and/or has equipped operation theatre\nwhere surgical procedures are to be carried out;\niii. Maintaining daily records of the patients and making them accessible to the insurance company's\nauthorized representative.\n\"Break in policy\" means the period of gap that occurs at the end of the existing policy\nterm/installment premium due date, when the premium due for renewal on a given policy or\ninstallment premium due is not paid on or before the premium renewal date or grace period.\n\"Cashless facility\" means a facility extended by the insurer to the insured where the payments, of\nthe costs of treatment undergone by the insured in accordance with the policy terms and conditions,\nare directly made to the network provider by the insurer to the extent pre-authorization approved.\n\"Congenital Anomaly\" refers to a condition(s) which is present since birth, and which is abnormal\nwith reference to form, structure or position.\na. Internal Congenital Anomaly — Congenital anomaly which is not in the visible and accessible\nparts of the body.\nb. External Congenital Anomaly — Congenital anomaly which is in the visible and accessible\nparts of the body.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 3 of 39\n\"Critical Illness\" means an illness, sickness or a disease or a corrective measure like Cancer of\nspecified severity, Open Chest CABG, Aorta Graft Surgery, Open Heart Replacement or Repair of\nHeart Valves, Stroke Resulting in Permanent Symptoms, First Heart Attack - Of Specified Severity,\nKidney Failure Requiring Regular Dialysis, Primary Pulmonary Arterial Hypertension, Major\nOrgan/Bone Marrow Transplant, Multiple Sclerosis with Persisting Symptoms, Coma of Specified\nSeverity, Total Blindness and Permanent Paralysis of Limbs all as defined in the Endorsements\nsection of this Policy.\n\"Critical Illness Benefit\" means the amount specified in the Schedule, which is the maximum\namount for which Insurer may be liable to make payment for any or all Critical Illnesses covered\nsubject to terms & conditions under this Policy and as stated in the Policy Schedule.\n\"Condition Precedent\" means a policy term or condition upon which the Insurer's liability under\nthe policy is conditional upon.\n\"Complaint or Grievance\" means written expression (includes communication in the form of\nelectronic mail or voice based electronic scripts) of dissatisfaction by a complainant with respect to\nsolicitation or sale or purchase of an insurance policy or related services by insurer and/or by\ndistribution channel.\n\"Co-Payment\" means a cost-sharing requirement under a health insurance policy that provides that\na policyholder/insured will bear a specified percentage of the admissible claim amount. A co-payment\ndoes not reduce the sum insured.\n\"Cumulative Bonus\" means any increase in the Sum Insured granted by the insurer without an\nassociated increase in premium.\n\"Day care Treatment\" refers to medical treatment, and/or surgical procedure which is:\na. undertaken under General or Local Anesthesia in a Hospital/Day care centre in less than 24 hrs\nbecause of technological advancement, and\nb. which would have otherwise required a Hospitalisation of more than 24 hours. Treatment\nnormally taken on an out-patient basis is not included in the scope of this definition.\n\"Day Care Hospital/Centre\" means any institution established for day care treatment of illness\nand/or injuries or a medical setup within a hospital and which has been registered with the local\nauthorities, wherever applicable, and is under the supervision of a registered and qualified medical\npractitioner AND must comply with all minimum criteria as under:\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 4 of 39\na. has qualified nursing staff under its employment\nb. has qualified medical practitioner(s) in charge\nc. has a fully equipped operation theatre of its own where surgical procedures are carried out\nd. maintains daily records of patients and will make these accessible to the insurance company's\nauthorized personnel.\n\"Diagnostic Centre\" means the diagnostic centers which have been empanelled by Insurer (or\nAdministrator) as per the latest version of the schedule of diagnostic centers maintained by Insurer,\nwhich is available to Insured on request.\n\"Disclosure to information norm\" The Policy shall be void and all premium paid hereon shall be\nforfeited to the Company, in the event of misrepresentation, mis-description or non-disclosure of any\nmaterial fact.\n\"Dental treatment\" means a treatment related to teeth or structures supporting teeth including\nexaminations, fillings (where appropriate), crowns, extractions and surgery.\n\"Dependent Child/Children\" means children / a child (natural or legally adopted), who are/is\nfinancially dependent on the Insured or Proposer aged between 1 day and twenty-five (25) years and\nwho are unmarried.\n\"Disease / Illness\" means a sickness or a disease or pathological condition leading to the\nimpairment of normal physiological function which manifests itself during the Policy Period and\nrequires medical treatment.\na. Acute condition — Acute condition is a disease, illness or injury that is likely to respond quickly\nto treatment which aims to return the person to his or her state of health immediately before\nsuffering the disease/illness/injury which leads to full recovery.\nb. Chronic condition — A chronic condition is defined as a disease, illness, or injury that has one\nor more of the following characteristics:\ni. it needs ongoing or long-term monitoring through consultations, examinations, check-ups,\nand/or tests\nii. it needs ongoing or long-term control or relief of symptoms\niii. it requires your rehabilitation or for you to be specially trained to cope with it\niv. it continues indefinitely\nv. it recurs or is likely to recur\n\"Domiciliary Hospitalisation\" means medical treatment for an illness/disease/injury which in\nthe normal course would require care and treatment at a hospital but is actually taken while confined\nat home under any of the following circumstances:\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 5 of 39\na. the condition of the patient is such that he/she is not in a condition to be removed to a hospital, or\nb. the patient takes treatment at home on account of non-availability of room in a hospital.\n\"Deductible\" means a cost-sharing requirement under a health insurance policy that provides that\nthe Insurer will not be liable for a specified rupee amount in case of indemnity policies and for a\nspecified number of days/hours in case of hospital cash policies which will apply before any benefits\nare payable by the insurer. A deductible does not reduce the sum insured.\n\"Eligible Hospitalisation Expenses\" means the expenses which the Insured/Insured Person is\nentitled to applicable room rent and other charges as given in the scope of cover under the policy.\n\"Emergency Care\" means management for a severe illness or injury which results in symptoms\nwhich occur suddenly and unexpectedly, and requires immediate care by a medical practitioner to\nprevent death or serious long term impairment of the insured person's health.\n\"Epidemic Disease\" means a Disease which occurs when new cases of a certain Disease, in a given\nhuman population, and during a given period, substantially exceed what is the normal \"expected\"\nIncidence Rate based on recent experience (the number of new cases in the population during a\nspecified period of time is called the \"Incidence Rate\").\n\"Family\" means and includes Insured Person/Insured Person's legal Spouse, Insured Person's legal\n& dependent children, Insured Person's legal & dependent siblings and dependent parents or\ndependent parents-in-law.\n\"Grace period\" means the specified period of time, immediately following the premium due date\nduring which premium payment can be made to renew or continue a policy in force without loss of\ncontinuity benefits pertaining to waiting periods and coverage of pre-existing diseases. Coverage need\nnot be available during the period for which no premium is received. The Grace Period for payment of\nthe premium for all types of insurance policies shall be: fifteen days where premium payment mode is\nmonthly and thirty days in all other cases. Provided the insurers shall offer coverage during the grace\nperiod, if the premium is paid in instalments during the policy period.\n\"Group\" means any association of persons who assemble together with a commonality of purpose or\nengaging in a common economic activity like employees of a company. Non-employer-employee\ngroups, like employee associations, holders of credit cards issued by a specific company, customers of\na particular business where insurance is offered as an add on benefit, borrowers of a bank,\nprofessional associations or societies may also be treated as a group. However, an association of\npersons coming together with a purpose of availing an insurance cover, will not be treated as a group\nfor the purpose of this policy.\n\"Hospital\" means any institution established for in-patient care and day care treatment of illness\nand/or injuries and which has been registered as a Hospital with the local authorities under the\nClinical Establishments (Registration and Regulation) Act, 2010 or under the enactments specified\nunder the Schedule of Section 56(1) of the said Act OR complies with all minimum criteria as under:\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 6 of 39\na. has qualified nursing staff under its employment round the clock;\nb. has at least 10 in-patient beds, in towns having a population of less than 10,00,000 and at least 15\nin-patient beds in all other places;\nc. has qualified Medical Practitioner(s) in charge round the clock;\nd. has a fully equipped operation theatre of its own where surgical procedures are carried out;\ne. maintains daily records of patients and makes these accessible to the insurance company's\nauthorized personnel.\n\"Hospitalisation\" means admission in a Hospital for a minimum period of 24 In-patient Care\nconsecutive hours except for specified procedures/treatments, where such admission could be for a\nperiod of less than 24 consecutive hours.\n\"Insured\" means the group of persons/Corporate/organization/institution/firm/society/other\nentity engaged in any trade or business in India on whose name the Policy is issued named as Insured\nin the Schedule.\n\"Insured Person\" means the person named in the Schedule/who is a resident of India and for\nwhom the insurance is proposed and appropriate premium paid.\n\"Insurer\" means Us/Our/We SBI General Insurance Company Limited.\n\"Injury\" means accidental physical bodily harm excluding illness or disease solely and directly\ncaused by external, violent and visible and evident means which is verified and certified by a Medical\nPractitioner.\n\"Inpatient Care\" means treatment for which the insured person has to stay in a hospital for more\nthan 24 hours for a covered event.\n\"Intensive Care Unit\" means an identified section, ward or wing of a Hospital which is under the\nconstant supervision of a dedicated Medical Practitioner(s), and which is specially equipped for the\ncontinuous monitoring and treatment of patients who are in a critical condition, or require life\nsupport facilities and where the level of care and supervision is considerably more sophisticated and\nintensive than in the ordinary and other wards.\n\"Maternity expenses\" shall include:\na. medical treatment expenses traceable to childbirth (including complicated deliveries and\ncaesarean sections incurred during hospitalization).\nb. expenses towards lawful medical termination of pregnancy during the policy period.\n\"Medical Advice\" means any consultation or advice from a Medical Practitioner including the issue\nof any prescription or repeat prescription.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 7 of 39\n\"Medical Expenses\" means those expenses that an Insured Person has necessarily and actually\nincurred for medical treatment on account of Illness or Accident on the advice of a Medical\nPractitioner, as long as these are no more than would have been payable if the Insured Person had not\nbeen insured and no more than other hospitals or doctors in the same locality would have charged for\nthe same medical treatment.\n\"Medical Practitioner\" means a person who holds a valid registration from the Medical Council of\nany State or Medical Council of India or Council for Indian Medicine or for Homeopathy set up by the\nGovernment of India or a State Government and is thereby entitled to practice medicine within its\njurisdiction; and is acting within the scope and jurisdiction of license. The registered practitioner\nshould not be the Insured or close family members.\n\"Medically Necessary\" treatment is defined as any treatment, tests, medication, or stay in hospital\nor part of a stay in hospital which:\na. is required for the medical management of the illness or injury suffered by the insured;\nb. must not exceed the level of care necessary to provide safe, adequate and appropriate medical care\nin scope, duration, or intensity;\nc. must have been prescribed by a medical practitioner;\nd. must conform to the professional standards widely accepted in international medical practice or\nby the medical community in India.\n\"Mental Illness/Disease\" means any mental Disease or bodily condition marked by\ndisorganization of personality, mind, and emotions to impair the normal psychological, social or work\nperformance of the individual regardless of its cause or origin.\n\"Migration\" means a facility provided to policyholders (including all members under family cover\nand group policies), to transfer the credits gained for pre-existing diseases and specific waiting\nperiods from one health insurance policy to another with the same insurer.\n\"Network Provider\" means hospitals or health care providers enlisted by an insurer or by a TPA\nand insurer together to provide medical services to insured on payment by a cashless facility.\n\"Non-Network\" means any hospital, day care centre or other provider that is not part of the\nnetwork.\n\"Notification of claim\" means the process of intimating a claim to the insurer or TPA through any\nof the recognized modes of communication.\n\"Newborn baby\" means baby born during the Policy Period and is aged between 1 day and 90 days,\nboth days inclusive.\n\"Other Insurer\" means any of the registered Insurers in India other than Us/Our/We SBI General\nInsurance Company Limited.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 8 of 39\n\"OPD treatment\" means a treatment in which the Insured visits a clinic / hospital or associated\nfacility like a consultation room for diagnosis and treatment based on the advice of a Medical\nPractitioner. The Insured is not admitted as a day care or in-patient.\n\"Package Service Expenses\" means expenses levied by the Hospital for treatment of specific\nsurgical procedures/medical ailments as a lump sum amount under agreed package charges based on\nthe room criteria as defined in the tariff schedule of the hospital.\n\"Pre-existing disease (PED)\" means any condition, ailment, injury or disease:\na. that is/are diagnosed by a physician not more than 24 months prior to the date of commencement\nof the policy issued by the insurer; or\nb. for which medical advice or treatment was recommended by, or received from, a physician, not\nmore than 24 months prior to the date of commencement of the policy.\n\"Policy\" means the complete documents consisting of the Policy wording, Schedule and\nEndorsements and attachments if any.\n\"Policy Period\" means the period commencing with the commencement date of the Policy &\nterminating with the expiry date of the Policy as stated in the Policy Schedule.\n\"Portability\" means a facility provided to the health insurance policyholders (including all members\nunder family cover), to transfer the credits gained for pre-existing diseases and specific waiting\nperiods from one insurer to another insurer.\n\"Pre-hospitalization Medical Expenses\" means medical expenses incurred during predefined\nnumber of days preceding the hospitalization of the Insured Person, provided that:\ni. Such Medical Expenses are incurred for the same condition for which the Insured Person's\nHospitalization was required, and\nii. The In-patient Hospitalization claim for such Hospitalization is admissible by the Insurance\nCompany.\n\"Post-hospitalization Medical Expenses\" means medical expenses incurred during predefined\nnumber of days immediately after the insured person is discharged from the hospital provided that:\ni. Such Medical Expenses are for the same condition for which the insured person's hospitalization\nwas required, and\nii. The inpatient hospitalization claim for such hospitalization is admissible by the insurance\ncompany.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 9 of 39\n\"Proposal form\" means a form to be filled in by the prospect in physical or electronic form, for\nfurnishing the information including material information, if any, as required by the insurer in\nrespect of a risk, in order to enable the insurer to take informed decision in the context of\nunderwriting the risk, and in the event of acceptance of the risk, to determine the rates, advantages,\nterms and conditions of the cover to be granted.\nExplanation: (i) \"Material Information\" for the purpose of these regulations shall mean all important,\nessential and relevant information and documents explicitly sought by insurer in the proposal form.\n(ii) The requirements of \"disclosure of material information\" regarding a proposal or policy, apply\nboth to the insurer and the prospect, under these regulations.\n\"Proposer\" means the person furnishing complete details and information in the Proposal form for\navailing the benefits either for himself or towards the person to be covered under the Policy and\nconsents to the terms of the contract of Insurance by way of signing the same.\n\"Reasonable and Customary Charges\" means the charges for services or supplies, which are the\nstandard charges for the specific provider and consistent with the prevailing charges in the\ngeographical area for identical or similar services, taking into account the nature of the illness/injury\ninvolved.\n\"Qualified Nurse\" means a person who holds a valid registration from the Nursing Council of India\nor the Nursing Council of any state in India.\n\"Renewal\" means the terms on which the contract of insurance can be renewed on mutual consent\nwith a provision of grace period for treating the renewal continuous for the purpose of gaining credit\nfor pre-existing diseases, time-bound exclusions and for all waiting periods.\n\"Room Rent\" means the amount charged by a Hospital towards Room and Boarding expenses and\nshall include the associated medical expenses.\n\"Senior Citizen\" means any person, who has attained the Age of sixty years or above.\n\"Schedule\" means that portion of the Policy which sets out Insured details, the type of Insurance\ncover in force, the Policy Period and the Sum Insured. Any Annexure and/or Endorsement to the\nSchedule shall also be a part of the Schedule.\n\"Specific waiting period\" means a period up to 30 days or 12 months from the commencement of\na health insurance policy during which period specified diseases/treatments (except due to an\naccident) are not covered. On completion of the period, diseases/treatments shall be covered\nprovided the policy has been continuously renewed without any break.\n\"Sum Insured\" means the specified amount mentioned in the schedule to this policy which\nrepresents the Insurer's maximum liability for any or all claims under this policy during the currency\nof the policy subject to terms and conditions.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 10 of 39\n\"Surgery/or Surgical Procedure\" means manual and/or operative procedures required for\ntreatment of an Illness or Accidental Bodily Injury, correction of deformities and defects, diagnosis\nand cure of Diseases, relief of suffering or prolongation of life, performed in a Hospital or day care\ncentre by a Medical Practitioner.\n\"Unproven/Experimental treatment\" means treatment including drug experimental therapy\nwhich is not based on established medical practice in India, is treatment experimental or unproven.\n\"Waiting Period\" No benefit shall be payable during the term of the Policy for the claim which\noccurs or where the hospitalisation for the claim has occurred within 30 days of first Policy issue\nDate. Waiting period is not applicable for the subsequent continuous uninterrupted renewals.\n\"We/Our/Us/Company/Insurer\" means the SBI General Insurance Company Limited.\n\"You/Your/Yourself\" means the Insured Person shown in the Schedule.\n\"Tele-consultation\" means engagement between licensed tele-consultation service\nprovider/professional and the insured/covered member that is provided via a range of technology\nenabled communication media other than face-to-face interactions, such as telephone, internet, and\nothers.\nSCOPE OF COVER\nInsurer shall pay the expenses reasonably and necessarily incurred by or on behalf of the Insured\nPerson under the following categories but not exceeding the Sum Insured and subject to deduction of\nany deductible as reflected in the policy schedule in respect of such Insured person as specified in the\nSchedule:",
+      "text_fingerprint": "021e0d3d4dad1a30877c3393765a7a0e0025026883f0f3739c4bf35133888e35",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 10,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::1#11",
+      "clause_id": "1",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "1. Room, Board & Nursing Charges as provided by the hospital: up to 1.5% of the Sum Insured\nmax Rs. 5,000/- for Normal Room per day. If admitted into Intensive Care Unit up to 3% of the\nSum Insured per day max Rs. 10,000/-. In case the insured opts for a higher room category than\nhis eligibility the same can be covered upon specific acceptance by the insurer or Administrator.\nIn such a case we shall not recover any expenses towards proportionate deductions other than the\ndefined 'associated medical expenses'.",
+      "text_fingerprint": "1212f9c5749dd0f3bc0d031f4f425783d86cac5b6d8c4f4aad9ad670aba23d4c",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 11,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::2#12",
+      "clause_id": "2",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "2. Medical Practitioner and Specialists Fees (Including Tele-consultation).",
+      "text_fingerprint": "b1bf48f66fe911dd11e49a4acb5e53af9c9dba6a5a6aa93da71e82c470d8492b",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 12,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::3#13",
+      "clause_id": "3",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "3. Anesthesia, Blood, Oxygen, Operation Theatre charges, Surgical Appliances,\nMedicines & Drugs, Diagnostic Materials and X-ray, Dialysis, Chemotherapy,\nRadiotherapy, Cost of Pacemaker, prosthesis/internal implants and any medical\nexpenses incurred which is an integral part of the operation.",
+      "text_fingerprint": "183b4d852de1ea7d3c4cb96bb518e8304369143fed2b17416d895bf096fd4a13",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 13,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::4#14",
+      "clause_id": "4",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "4. Pre-hospitalisation Expenses — Insurer shall pay for expenses as defined in the policy and\nincurred up to 45 days prior to the date of admission into the hospital or Domiciliary\nHospitalisation.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 11 of 39",
+      "text_fingerprint": "a69e2f48cf74c888503df1ec26ceed6dfe6ca03b1abefc7406b242d3e371d799",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 14,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::5#15",
+      "clause_id": "5",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "5. Post-hospitalisation Expenses — Insurer shall pay for expenses as defined in the policy and\nincurred up to 90 days after the date of discharge from the hospital or Domiciliary\nHospitalisation.",
+      "text_fingerprint": "5bae1e3f9d0ad10f12a65f831696942e93a45f31b774b8ca600a86ee581ade28",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 15,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::6#16",
+      "clause_id": "6",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "6. Day Care Expenses — Insurer shall pay for Day Care expenses incurred on advanced\ntechnological surgeries and procedures requiring less than 24 hours of hospitalisation as per the\nattached list (Annexure I) and subject to the condition that prior approval is obtained by the\nInsured Person/Insured from the Administrator/Insurer for such a Day Care Procedure/Expense.",
+      "text_fingerprint": "cade8d17a0545852f79bd8d45404c9fafe7ced4f9281d443c6bd341aa3995a26",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 16,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::7#17",
+      "clause_id": "7",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "7. Non-Network Hospitalisation Co-pay — For all admissible claims where treatment is taken\nat hospitals which are not in the list of network providers empanelled by the\nCompany/Administrator, the insured person shall bear 5% of the eligible admissible claim as per\nterms of insurance or shall bear a % of the eligible admissible claim as stipulated in the schedule\nfor the said purpose.",
+      "text_fingerprint": "e1e5a53a73a6cf748396a9ed4ccf8d9ab2a47251e410f2ff4303dc2a57e2b09f",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 17,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::8#18",
+      "clause_id": "8",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "8. Domiciliary Hospitalisation — Insurer will cover Reasonable and Customary Charges towards\nDomiciliary Hospitalisation exceeding 3 days as defined in the Definitions section subject to 25%\nof the Basic Sum Insured or a maximum of up to Rs. 50,000/-, whichever is lesser; however\nDomiciliary Hospitalisation benefits shall not cover:\ni. Expenses incurred for pre and post domiciliary hospitalisation treatment; or\nii. Expenses incurred for treatment for any of the following Diseases:\na. Asthma\nb. Bronchitis\nc. Chronic Nephritis and Nephritic Syndrome\nd. Diarrhea and all types of Dysenteries including Gastro-enteritis\ne. Epilepsy\nf. Influenza, Cough and Cold\ng. Pyrexia of unknown Origin for less than 10 days\nh. Tonsillitis and Upper Respiratory Tract Infection including Laryngitis and Pharyngitis\ni. Arthritis, Gout and Rheumatism",
+      "text_fingerprint": "0a3683c0cc0fba06a33658028c2400382d753514c4d3463e38ddf2dabf74da26",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 18,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::9#19",
+      "clause_id": "9",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "9. HIV/AIDS Cover: We will cover expenses incurred for Inpatient treatment due to any condition\ncaused by or associated with human immunodeficiency virus or variant/mutant viruses and/or\nany syndrome or condition of a similar kind commonly referred to as AIDS up to the Sum Insured\nor as specified in the policy schedule except for the conditions which are permanently excluded.",
+      "text_fingerprint": "682f43f674a1629cb80bbc7f493e11f5593a37a940db88b88824c9050c71ac3e",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 19,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::10#20",
+      "clause_id": "10",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "10. Mental Illness Cover: We will cover the expenses incurred for the inpatient Treatment for any\nmental illness or psychiatric or psychological ailment/condition up to the Sum Insured or as\nspecified on the policy schedule.",
+      "text_fingerprint": "bb042c2c4a7d4f8c1f1cca9a43310bd3995ddce96c1b24859a92bc280dd9012c",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 20,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::11#21",
+      "clause_id": "11",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "11. Genetic Disorders or Diseases are covered up to the Sum Insured or as specified on the policy\nschedule.",
+      "text_fingerprint": "662ed03d4942391233e49a3ca2a5c27ba538b75574e732d6fc7aca22f926cb70",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 21,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::12#22",
+      "clause_id": "12",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "12. Internal Congenital Diseases are covered up to the Sum Insured or as specified on the policy\nschedule.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 12 of 39",
+      "text_fingerprint": "457b8985210f6a648abc13fbf40cbb62d863cabdba31f61134bbef644932043f",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 22,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::13#23",
+      "clause_id": "13",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "13. Modern Treatment Methods & Advancements: The following procedures will be covered\n(wherever medically indicated) either as in-patient or as part of day care treatment in a hospital\nup to the Sum Insured or as specified in the policy schedule, during the policy period, including\nbut not limited to:\nA. Uterine Artery Embolization and HIFU (High Intensity Focused Ultrasound)\nB. Balloon Sinuplasty\nC. Deep Brain Stimulation\nD. Oral Chemotherapy\nE. Immunotherapy — Monoclonal Antibody to be given as injection\nF. Intra Vitreal Injections\nG. Robotic Surgeries\nH. Stereotactic Radio Surgeries\nI. Bronchial Thermoplasty\nJ. Vaporisation of the Prostate (Green Laser Treatment or Holmium Laser Treatment)\nK. IONM (Intra Operative Neuro Monitoring)\nL. Stem Cell Therapy: Hematopoietic stem cells for bone marrow transplant for haematological\nconditions\nEXCLUSIONS\nWe will not pay for any expenses incurred by Insured Person in respect of claims arising out of or\nhowsoever related to any of the following and for any of the coverages offered under the policy\nincluding add-on covers:",
+      "text_fingerprint": "bfc4fc24896b801798a24fd10ef780b872d58c0aae859578e20f2b4ee8588772",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 23,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::1#24",
+      "clause_id": "1",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "1. Pre-Existing Diseases — Code-Excl01\na. Expenses related to the treatment of a pre-existing Disease (PED) and its direct complications\nshall be excluded until the expiry of 24 months of continuous coverage after the date of\ninception of the first policy with insurer.\nb. In case of enhancement of sum insured the exclusion shall apply afresh to the extent of sum\ninsured increase.\nc. If the Insured Person is continuously covered without any break as defined under the\nportability norms of the extant IRDAI (Health Insurance) Regulations, then waiting period for\nthe same would be reduced to the extent of prior coverage.\nd. Coverage under the policy after the expiry of 24 months for any pre-existing disease is subject\nto the same being declared at the time of application and accepted by Insurer.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 13 of 39",
+      "text_fingerprint": "406ee3acaeb6d628abade27f9f9932c22206886e7d22da4a0e24bd7ad08daf21",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 24,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::2#25",
+      "clause_id": "2",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "2. Specified disease/procedure waiting period — Code-Excl02\na. Expenses related to the treatment of the listed Conditions, surgeries/treatments shall be\nexcluded until the expiry of 30 Days / 12 months of continuous coverage after the date of\ninception of the first policy with us. This exclusion shall not be applicable for claims arising\ndue to an accident.\nb. In case of enhancement of sum insured the exclusion shall apply afresh to the extent of sum\ninsured increase.\nc. If any of the specified disease/procedure falls under the waiting period specified for pre-\nexisting diseases, then the longer of the two waiting periods shall apply.\nd. The waiting period for listed conditions shall apply even if contracted after the policy or\ndeclared and accepted without a specific exclusion.\ne. If the Insured Person is continuously covered without any break as defined under the\napplicable norms on portability stipulated by IRDAI, then waiting period for the same would\nbe reduced to the extent of prior coverage.\nList of specific diseases/procedures — 12 Months Waiting Period:\ni. Any types of gastric or duodenal ulcers;\nii. Tonsillectomy, Adenoidectomy, Mastoidectomy, Tympanoplasty;\niii. Surgery on all internal or external tumor/cysts/nodules/polyps of any kind including breast\nlumps;\niv. All types of Hernia and Hydrocele;\nv. Anal Fissures, Fistula and Piles;\nvi. Cataract;\nvii. Benign Prostatic Hypertrophy;\nviii. Hysterectomy/myomectomy for menorrhagia or fibromyoma or prolapse of uterus;\nix. Non infective Arthritis, Treatment of Spondylosis/Spondylitis, Gout & Rheumatism;\nx. Surgery of Genitourinary tract;\nxi. Calculus Diseases;\nxii. Sinusitis, nasal disorders and related disorders;\nxiii. Surgery for prolapsed intervertebral disc unless arising from accident;\nxiv. Vertebro-spinal disorders (including disc) and knee conditions;\nxv. Surgery of varicose veins and varicose ulcers;\nxvi. Chronic Renal failure;\nxvii. Medical Expenses incurred in connection with joint replacement surgery due to Degenerative\ncondition, Age related osteoarthritis and Osteoporosis unless such Joint replacement surgery\nis necessitated by Accidental Bodily Injury.\nList of specific diseases/procedures — 30 Days Waiting Period:\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 14 of 39",
+      "text_fingerprint": "c39725dd16e1650628d2972d01d9aa14766bb9ecf22bd62e8210159d40486d19",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 25,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::3#26",
+      "clause_id": "3",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "3. i. Hypertension, Heart Disease and related complications;\nii. Diabetes and related complications;",
+      "text_fingerprint": "4a71bcfab6f9e2f801dab621f9bab0261195889f329cea55150b0c570e45691e",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 26,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::4#27",
+      "clause_id": "4",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "4. 30-day waiting period — Code-Excl03\na. Expenses related to the treatment of any illness within 30 days from the first policy\ncommencement date shall be excluded except claims arising due to an accident, provided the\nsame are covered.\nb. This exclusion shall not, however, apply if the Insured Person has Continuous Coverage for\nmore than twelve months.\nc. The within referred waiting period is made applicable to the enhanced sum insured in the\nevent of granting higher sum insured subsequently.",
+      "text_fingerprint": "4db2f689d49aecd85494313905b8242385d6d79d270ecf4c13bd9026a03edd34",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 27,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::5#28",
+      "clause_id": "5",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "5. Treatment outside India.",
+      "text_fingerprint": "ef8ff624c73aacb72c449ff92aafe67701d152ee7415fbf040c965b14f93e2e3",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 28,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::6#29",
+      "clause_id": "6",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "6. War, invasion, acts of foreign enemies, hostilities (whether war be declared or not), civil war,\ncommotion, unrest, rebellion, revolution, insurrection, military or usurped power or confiscation\nor nationalisation or requisition of or damage by or under the order of any government or public\nlocal authority.",
+      "text_fingerprint": "fdf479f50c09f4b0e767963858cd27571336917b1910f98fe5360d7ed93c791c",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 29,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::7#30",
+      "clause_id": "7",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "7. Injury or Disease directly or indirectly caused by or contributed to by nuclear weapons/materials.",
+      "text_fingerprint": "0035b91a8dfc29efa194768bc7c2925cb89f2598d5fcdb5c40723ed6250cc908",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 30,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::8#31",
+      "clause_id": "8",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "8. Circumcision unless necessary for treatment of a disease, illness or injury not excluded hereunder,\nor, as may be necessitated due to an accident.",
+      "text_fingerprint": "f83932e8363ff65b1da50bcc6ea89b7c713baa526f01acd118645d6116927481",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 31,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::9#32",
+      "clause_id": "9",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "9. Refractive Error — Code-Excl15: Expenses related to the treatment for correction of eye sight\ndue to refractive error less than 5.5 dioptres.",
+      "text_fingerprint": "f71a83ce71f12fa9878a46c343f293f1be4cbb7841fd182994be5d55bede5566",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 32,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::10#33",
+      "clause_id": "10",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "10. Cosmetic or plastic Surgery — Code-Excl08: Expenses for cosmetic or plastic surgery or any\ntreatment to change appearance unless for reconstruction following an Accident, Burn(s) or\nCancer or as part of medically necessary treatment to remove a direct and immediate health risk\nto the insured. For this to be considered a medical necessity, it must be certified by the attending\nMedical Practitioner.",
+      "text_fingerprint": "7c0cb7b0168099ce88eaf6e5006f41e5669de057621c03b0d6b2754d361b4a33",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 33,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::11#34",
+      "clause_id": "11",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "11. The cost of spectacles, contact lenses, hearing aids, crutches, wheelchairs, dentures, artificial teeth\nand all other external appliances, and/or devices unless specifically covered.",
+      "text_fingerprint": "ca7f810a7a915ba0c916759cf5365bf741646be9a61e30072ae473c274e84245",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 34,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::12#35",
+      "clause_id": "12",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "12. Expenses incurred on items for personal comfort like television, telephone, etc. incurred during\nhospitalization and which have been specifically charged for in the hospitalisation bills issued by\nthe hospital.",
+      "text_fingerprint": "a8cdb51748b04eff7f62303c1ed24f4b595ef844a3681e345050cd9c57db51f6",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 35,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::13#36",
+      "clause_id": "13",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "13. External medical equipment of any kind used at home as post-hospitalisation care including cost\nof instrument used in the treatment of Sleep Apnoea Syndrome (C.P.A.P), Continuous Peritoneal\nAmbulatory Dialysis (C.A.P.D) and Oxygen concentrator for Bronchial Asthmatic condition.",
+      "text_fingerprint": "b8e5468bba7c0d50259dfcca2dd28cc503592e2f2f842ec7c2baa7919b69c5a5",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 36,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::14#37",
+      "clause_id": "14",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "14. Dental treatment or surgery of any kind unless required as a result of Accidental Bodily Injury to\nnatural teeth requiring hospitalization treatment.",
+      "text_fingerprint": "a679d600052adb78d9fd69e656b8aecb756c982534a85c33872667f8ce05c47c",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 37,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::15#38",
+      "clause_id": "15",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "15. Convalescence, general debility, \"Run-down\" condition, rest cure, Congenital external\nillness/disease/defect.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 15 of 39",
+      "text_fingerprint": "b18d1710c53e2eb114161e06820844d217f2f7fdf02784c11a71e8796a2a3949",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 38,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::16#39",
+      "clause_id": "16",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "16. Intentional self-injury (including but not limited to the use or misuse of any intoxicating drugs or\nalcohol).",
+      "text_fingerprint": "f3400fbb942458ac525533ac7aff48b903a555e37106e516d4bfddcfef02e39a",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 39,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::17#40",
+      "clause_id": "17",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "17. Breach of law — Code-Excl10: Expenses for treatment directly arising from or consequent\nupon any Insured Person committing or attempting to commit a breach of law with criminal\nintent.",
+      "text_fingerprint": "69a6e04fc14f2e232f6bbd603d9e710a4c43d9e6310cc0ab5ba589049597d952",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 40,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::18#41",
+      "clause_id": "18",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "18. Treatment for Alcoholism, drug or substance abuse or any addictive condition and consequences\nthereof (Code-Excl12).",
+      "text_fingerprint": "99e3dcefd66985c0da8e748fc6cc1bbc554ff2197767874533ad536b32ad1adc",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 41,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::19#42",
+      "clause_id": "19",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "19. Venereal disease or any sexually transmitted disease or sickness (excluding HIV/AIDS as\nmentioned under Scope of Cover).",
+      "text_fingerprint": "5174192cd6bd9e991eae522af103952ab3694eaf04699a48508e0f5bd17a2be4",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 42,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::20#43",
+      "clause_id": "20",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "20. Maternity Expenses — Code-Excl18:\ni. Medical treatment expenses traceable to childbirth (including complicated deliveries and\ncaesarean sections incurred during hospitalization) except ectopic pregnancy;\nii. Expenses towards miscarriage (unless due to an accident) and lawful medical termination of\npregnancy during the policy period.",
+      "text_fingerprint": "3c616f13259e8b54055ea8ef8d2f2c95b2ea1409e1de13a451b5deb90aeb03ef",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 43,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::21#44",
+      "clause_id": "21",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "21. Sterility and Infertility — Code-Excl17: Expenses related to sterility and infertility; this\nincludes:\ni. Any type of sterilization\nii. Assisted Reproduction services including artificial insemination and advanced reproductive\ntechnologies such as IVF, ZIFT, GIFT, ICSI\niii. Gestational Surrogacy\niv. Reversal of sterilization",
+      "text_fingerprint": "b89c777ac9ff90851939e3ddcdb50c2bfc23e419477349638961f166ad3d3f0d",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 44,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::22#45",
+      "clause_id": "22",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "22. Vaccination or inoculation except as part of post-bite treatment for animal bite.",
+      "text_fingerprint": "9ee7581525a7b683ba9763734638f77e853784e9745db65aa98df85b8df8744f",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 45,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::23#46",
+      "clause_id": "23",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "23. Dietary supplements and substances that can be purchased without prescription, including but\nnot limited to Vitamins, minerals and organic substances unless prescribed by a medical\npractitioner as part of hospitalization claim or day care procedure (Code-Excl14).",
+      "text_fingerprint": "6113bfb7f2979cfb0d6e9bcbcd205dfec7d460e1d2f61ad2d68e1adc99d16f94",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 46,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::24#47",
+      "clause_id": "24",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "24. Surgery to correct Deviated Nasal septum and hypertrophied turbinate unless necessitated by an\naccidental body injury and proved to our satisfaction that the condition is a result of an accidental\ninjury.",
+      "text_fingerprint": "abf55f04eb79ea49af8700749c5f8c93f08c1e2e76293561445c801f37efbe3b",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 47,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::25#48",
+      "clause_id": "25",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "25. Medical Practitioner's home visit Expenses during pre and post hospitalization period, Attendant\nNursing Expenses.",
+      "text_fingerprint": "1745d35962425ff7afd7d472f0a3d36229f8a797eb98d2009f6265d5c1448587",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 48,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::26#49",
+      "clause_id": "26",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "26. Outpatient Diagnostic, Medical and Surgical procedures or treatments, non-prescribed drugs and\nmedical supplies.",
+      "text_fingerprint": "099d5d6266ad269a541ce403762c89a67a874c769952ebf8162cb469fb497361",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 49,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::27#50",
+      "clause_id": "27",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "27. Change of Gender Treatments — Code-Excl07: Expenses related to any treatment,\nincluding surgical management, to change characteristics of the body to those of the opposite sex.\nHowever, such exclusion shall not be applicable to respective Insured Person to comply with\nTransgender Persons (Protection of Rights) Act, 2019.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 16 of 39",
+      "text_fingerprint": "d59af966519ad30cf570cd493099539a29bfd2c99459b58472c3b27a0e32a163",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 50,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::28#51",
+      "clause_id": "28",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "28. Hazardous or Adventure sports — Code-Excl09: Expenses related to any treatment\nnecessitated due to participation as a professional in hazardous or adventure sports, including but\nnot limited to, para-jumping, rock climbing, mountaineering, rafting, motor racing, horse racing\nor scuba diving, hang gliding, sky diving, deep-sea diving.",
+      "text_fingerprint": "21214a8debdc455e6708e6e1558a88dcc5cc7534d8fb1ce39f375d2d5ffc14cb",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 51,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::29#52",
+      "clause_id": "29",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "29. Expenses incurred at Hospital primarily for diagnosis irrespective of 24 hours hospitalization.\nThis would also include stay in a hospital without undertaking any treatment or where there is no\nactive regular treatment by the Medical Practitioner, which ordinarily can be given without\nhospitalization.",
+      "text_fingerprint": "d377e1633dbf66bab55f64453e1c9357ba4a355b26a31869b77747ad080443cb",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 52,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::30#53",
+      "clause_id": "30",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "30. Treatments received in health hydros, nature cure clinics, spas or similar establishments or\nprivate beds registered as a nursing home attached to such establishments or where admission is\narranged wholly or partly for domestic reasons (Code-Excl13).",
+      "text_fingerprint": "469f1106e6cc4e535747b2ba031eaa49246d32d8d07d8cf68c7684aeae96a8b5",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 53,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::31#54",
+      "clause_id": "31",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "31. Rest Cure, rehabilitation and respite care — Code-Excl05:\na. Expenses related to any admission primarily for enforced bed rest and not for receiving\ntreatment. This also includes:\ni. Custodial care either at home or in a nursing facility for personal care such as help with\nactivities of daily living such as bathing, dressing, moving around either by skilled nurses or\nassistant or non-skilled persons.\nii. Any services for people who are terminally ill to address physical, social, emotional and\nspiritual needs.",
+      "text_fingerprint": "9d49544e4f073ddb6e70f700695a925e65f405cf69b257c6822ce502e9e440c9",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 54,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::32#55",
+      "clause_id": "32",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "32. Investigation & Evaluation — Code-Excl04:\na. Expenses related to any admission primarily for diagnostics and evaluation purposes only are\nexcluded.\nb. Any diagnostic expenses which are not related or not incidental to the current diagnosis and\ntreatment are excluded.",
+      "text_fingerprint": "a2e23b727bbab031949177633354e452ac2303cd6aa51b28f39eb094cda5f2e8",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 55,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::33#56",
+      "clause_id": "33",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "33. Treatment with alternative medicines like ayurvedic, homeopathy, unani, acupuncture,\nacupressure, osteopath, naturopathy, chiropractic, reflexology and aromatherapy unless\nspecifically covered under the policy.",
+      "text_fingerprint": "df261425bbfd2fb3cbdc03efd7eb639e903a0dd92e18c4d9bbecce9bbdfb1d6c",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 56,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::34#57",
+      "clause_id": "34",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "34. Hospitalization for donation of any body organs by an Insured Person including complications\narising from the donation of organs.",
+      "text_fingerprint": "35b36d32ea4d1e7f228e8d190854fbf41e9a16c8d7c0a02bf2203951648c3b5b",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 57,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::35#58",
+      "clause_id": "35",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "35. Obesity/Weight Control — Code-Excl06: Expenses related to the surgical treatment of\nobesity that does not fulfil all the below conditions:",
+      "text_fingerprint": "ff80a84d7a5d3fd69fcaa4cfa227c670f5dda549355128e7860593a8985dc3fc",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 58,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::1#59",
+      "clause_id": "1",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "1. Surgery to be conducted is upon the advice of the Doctor",
+      "text_fingerprint": "95004dbfa83663d576b1e1b0f44afb7abf7b3dd1d567af32a975beaa94685d66",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 59,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 3
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::2#60",
+      "clause_id": "2",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "2. The surgery/Procedure conducted should be supported by clinical protocols",
+      "text_fingerprint": "c6bb53e636fc4a5df723a4710cc19a64104dbc280e7fca08c7b573cb3f855d40",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 60,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 3
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::3#61",
+      "clause_id": "3",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "3. The member has to be 18 years of age or older and\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 17 of 39",
+      "text_fingerprint": "d6063bc7e6c8959c3da408a4d195defffee6e38b9751f354c2692eb90c674841",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 61,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 3
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::36#62",
+      "clause_id": "36",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "36. 4. Body Mass Index (BMI):\na. greater than or equal to 40, or\nb. greater than or equal to 35 in conjunction with any of the following severe co-morbidities\nfollowing failure of less invasive methods of weight loss: (i) Obesity-related\ncardiomyopathy; (ii) Coronary heart disease; (iii) Severe Sleep Apnea; (iv) Uncontrolled\nType 2 Diabetes.",
+      "text_fingerprint": "3043532bf6df858b12643e6a61be4ef221ea1b610203e3b31ec00bdc561907ba",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 62,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::37#63",
+      "clause_id": "37",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "37. Unproven Treatments — Code-Excl16: Expenses related to any unproven treatment, services\nand supplies for or in connection with any treatment. Unproven treatments are treatments,\nprocedures or supplies that lack significant medical documentation to support their effectiveness.",
+      "text_fingerprint": "9ab89db48a6815bd8180819c8be6db887d8a8a43ecd96c5ea1a65d7019082915",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 63,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::38#64",
+      "clause_id": "38",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "38. Costs of donor screening or treatment including organ extraction, unless specifically covered and\nspecified in the schedule of the policy.",
+      "text_fingerprint": "9b3b0321667167286c9569946daa992f4481c9b985aa8f3e2d4b274f271e080f",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 64,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::39#65",
+      "clause_id": "39",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "39. Disease/injury/illness whilst performing duties as a serving member of a military or police force.",
+      "text_fingerprint": "38d76f2c9cc5bf2cb71aa7dbc1805377bd93a331e913e7b85389bcdb3eecb623",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 65,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::40#66",
+      "clause_id": "40",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "40. Any kind of Service charges, Surcharges, Admission fees/Registration charges etc. levied by the\nhospital.",
+      "text_fingerprint": "6a2a830e6570bfd4eca3540cf2e1caf47ec39458b6df65d9480db0ac464a371a",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 66,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::41#67",
+      "clause_id": "41",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "41. In respect of the existing diseases, disclosed by the insured and mentioned in the policy schedule\n(based on insured's consent), policyholder is not entitled to get the coverage for specified ICD\ncodes.\nCONDITIONS",
+      "text_fingerprint": "43dda014789640e58175e597b172482334513ff69036612ac9f60cd0aac1b9d5",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 67,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::1#68",
+      "clause_id": "1",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "1. Condition Precedent to Admission of Liability: The terms and conditions of the policy\nmust be fulfilled by the insured person for the Company to make any payment for claim(s) arising\nunder the policy.",
+      "text_fingerprint": "8afd31859568e0cd6875f467fbff79c105836ea1362b504292da8039d9f182ff",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 68,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 4
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::2#69",
+      "clause_id": "2",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "2. Disclosure to Information Norm: The policy shall be void and all premium paid thereon shall\nbe forfeited to the Company in the event of misrepresentation, mis-description or non-disclosure\nof any material fact by the policyholder. (Explanation: \"Material facts\" for the purpose of this\npolicy shall mean all relevant information sought by the company in the proposal form and other\nconnected documents to enable it to take informed decision in the context of underwriting the\nrisk.)",
+      "text_fingerprint": "6b46338bdb2850c79a14b88ef61a4f9e1ba8199f3b47eb2310eae0554a737c14",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 69,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 4
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::3#70",
+      "clause_id": "3",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "3. Complete Discharge: Any payment to the policyholder, insured person or his/her nominees or\nhis/her legal representative or assignee or to the Hospital, as the case may be, for any benefit\nunder the policy shall be a valid discharge towards payment of claim by the Company to the extent\nof that amount for the particular claim.",
+      "text_fingerprint": "96d54997f62d7668427a7586918ff0619cc94789801b03f3074dd9e4e1a30d41",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 70,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 4
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::4#71",
+      "clause_id": "4",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "4. Due Care: Where this Policy requires Insured to do or not to do something, then the complete\nsatisfaction of that requirement by Insured or someone claiming on Insured's behalf is a\nprecondition to any obligation under this Policy. If Insured or someone claiming on Insured's\nbehalf fails to completely satisfy that requirement, then Insurer may refuse to consider Insured's\nclaim. Insured will cooperate with Insurer at all times.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 18 of 39",
+      "text_fingerprint": "aedf782aa98e53e13e7953fa070babaeae76908ba64171239b6d7763b3da6841",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 71,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 3
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::5#72",
+      "clause_id": "5",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "5. Free Look Period:",
+      "text_fingerprint": "9b69dc0ee8be37b410b484749a557343a6423bfb1ee8a575d0ce9e0bf4d0ee8a",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 72,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 3
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::1#73",
+      "clause_id": "1",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "1. Every Policyholder of new individual health insurance policies except those with tenure of less\nthan a year, shall be provided a free look period of 30 days beginning from the date of receipt\nof policy document, whether received electronically or otherwise, to review the terms and\nconditions of such Policy.",
+      "text_fingerprint": "c16cf53d5c39d3a9b8039fd609782057a70a62345bd50c1d752df9a5bde8cc60",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 73,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 5
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::2#74",
+      "clause_id": "2",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "2. In the event a Policyholder disagrees to any of the Policy terms or conditions, or otherwise and\nhas not made any claim, he shall have the option to return the Policy to the insurer for\ncancellation, stating the reasons for the same.",
+      "text_fingerprint": "a172b513725b784c4cc177815f85f11b9be07cc3fc4a7bd756b70f6924f8cc09",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 74,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 5
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::3#75",
+      "clause_id": "3",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "3. Irrespective of the reasons mentioned, the Policyholder shall be entitled to a refund of the\npremium paid subject only to a deduction of a proportionate risk premium for the period of\ncover and the expenses, if any, incurred by the insurer on medical examination of the proposer\nand stamp duty charges.",
+      "text_fingerprint": "1e98551509e0b560eaf9350e754f18b5e96f297bd146e5a70338ac130635fe12",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 75,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 5
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::4#76",
+      "clause_id": "4",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "4. A request received by insurer for cancellation of the Policy during free look period shall be\nprocessed and premium shall be refunded within 7 days of receipt of such request, as stated at\nsub-regulation (3) above.",
+      "text_fingerprint": "2f7789c5dbaf54b8a77d33b2ba378f7c4e530ac55de17c78690091d589ceabca",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 76,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 4
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::6#77",
+      "clause_id": "6",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "6. Mis-description: This Policy shall be void and premium paid shall be forfeited to Insurer in the\nevent of misrepresentation, mis-description or non-disclosure of any material facts pertaining to\nthe proposal form, written declarations or any other communication exchanged for the sake of\nobtaining the Insurance policy by the Insured. Non-disclosure shall include non-intimation of any\ncircumstances which may affect the insurance cover granted. The Misrepresentation, mis-\ndescription and non-disclosure is related to the information provided by the proposer/insured to\nthe Insurer at any point of time starting from seeking the insurance cover in the form of\nsubmitting the filled in proposal form, written declarations or any other communication\nexchanged for the sake of obtaining the Insurance policy and ends only after all the Contractual\nobligations under the policy are exhausted for both the parties under the contract.",
+      "text_fingerprint": "2ed7b46351b4ca8ef537808184d8348e8eef8416da6e34e38b21949fbd762f0e",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 77,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 3
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::7#78",
+      "clause_id": "7",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "7. Insured Person: Only those persons named as the Insured Person in the Schedule shall be\ncovered under this Policy. The details of the Insured Person are as provided by Insured. A person\nmay be added as an Insured Person during the Policy Period after Insured's Proposal has been\naccepted by Insurer, an additional premium has been paid and Insurer's agreement to extend\ncover has been indicated by it issuing an endorsement confirming the addition of such person as\nan Insured. Cover under this Policy shall be withdrawn from any Insured Person upon such\nInsured giving 15 days written notice to be received by Insurer.",
+      "text_fingerprint": "ce6c48dddf69f527f1f783803a55c71f26f99232a0913c013a44f35971b16b6a",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 78,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 3
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::8#79",
+      "clause_id": "8",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "8. Premium: The premium payable under this policy shall be paid in advance. No receipt for\npremium shall be valid except on the official form of Insurer signed by a duly authorized official of\nInsurer. The due payment of premium and the observance and fulfillment of the terms,\nprovisions, conditions and endorsements of this policy by the Insured person in so far as they\nrelate to anything to be done or complied with by the Insured Person shall be a condition\nprecedent to any liability of Insurer to make any payment under this policy. No waiver of any\nterms, provisions, conditions and endorsements of this policy shall be valid unless made in\nwriting and signed by an authorized official of Insurer.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 19 of 39",
+      "text_fingerprint": "ba42b74dd268f64b1534948b2804eea5b5c08ccbcd779630cf4e5e5a71da2f70",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 79,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 3
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::9#80",
+      "clause_id": "9",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "9. Package Service Expenses as defined under the policy will be payable only if prior approval for\nthe said package service is provided by Administrator / Insurer upon the request of the Insured\nPerson or Insured.",
+      "text_fingerprint": "0a7214ae4809ef12d4d9a751cc74a61d8c5fd27b36f9e697d53b897812f5540b",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 80,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 3
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::10#81",
+      "clause_id": "10",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "10. Mechanism for continuity of coverage for Individual members covered under the\ngroup insurance: In the event of the group policy under which the Insured Person is a covered\nmember and which is being discontinued or not renewed or Insured person leaving the group on\naccount of resignation/termination or otherwise, the Insured Person has the option of taking a\nstandard individual health policy of the Insurer without any benefit of continuity of cover for any\nadditional benefits that the Insured Person may have enjoyed under the group policy and for\nwhich additional premium has been charged. In such an event, all the waiting periods as\nstipulated under the Individual Health policy will be applicable with due adjustment for the\nUninterrupted period in completed years for which the Individual was covered under the Group\nHealth policy issued by us. However, any such benefit would be restricted to the maximum of his\neligibility of sum insured under the Individual health policy or the sum insured enjoyed by the\nindividual under the Group Health policy whichever is lower. Also, all the underwriting rules and\nregulations of our Individual health policy would be applicable for acceptance of such risk.",
+      "text_fingerprint": "164ded727031228e452d623882f2c508176508955534fbfc64f20d731acba2de",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 81,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 3
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::11#82",
+      "clause_id": "11",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "11. Unhindered access: The Insured/Insured person shall extend all possible support & co-\noperation including necessary authorisation to the insurer for accessing the medical records and\nmedical practitioners who have attended to the patient.",
+      "text_fingerprint": "dd29415b20438abe8523bb5ec837d9fec715d17c24af09aa07d2d5d0fa0be286",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 82,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::12#83",
+      "clause_id": "12",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "12. Claims Procedures:\ni. Reimbursement:\na. The Insured Person shall without any delay consult a Doctor and follow the advice and\ntreatment recommended, take reasonable steps to minimize the quantum of any claim that\nmight be made under this Policy and intimation to this effect can be forwarded to insurer\naccordingly.\nb. In respect of post-hospitalization claims, the claims must be lodged within 15 days from the\ncompletion of post-hospitalisation treatment subject to maximum of 105 days from the\ndate of discharge from hospital.\nc. The Insured Person shall submit himself for examination by Insurer's medical advisors as\noften as may be considered necessary by Insurer. In such an event the Insurer will bear all\nexpenses incurred with the prior approval/permission of the Insurer to the Insured Person\nfor making himself available for the said examinations.\nd. Insured/Insured person shall submit all original bills, receipts, certificates, information\nand evidences from the attending Medical Practitioner / Hospital / Diagnostic Laboratory\nas required by Insurer.\ne. On receipt of intimation from Insured / Insured Person regarding a claim under the policy,\nInsurer / Administrator is entitled to carry out examination and obtain information on any\nalleged Injury or Disease requiring Hospitalisation of the Insured Person, if and when\ninsurer may reasonably require.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 20 of 39",
+      "text_fingerprint": "86828bdbfd1760b208fee878c440ec2c76e411717d0a06409d219ed964a1efea",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 83,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::13#84",
+      "clause_id": "13",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "13. ii. Cashless: ADMINISTRATOR will provide the User guide & identity card to insured. User\nguide will have following details: (a) Contact details of all Administrator offices; (b) Website\naddress of Administrator; (c) List of network providers with their contact details; (d)\nProcedure for availing cashless benefits at Network providers; (e) Claim submission\nguidelines.\niii. Intimation of claims:\na. In the event of Accidental Bodily Injury or Disease / Illness first occurring or manifesting\nitself during the Policy Period and causing the Insured Person's Hospitalisation, a\nhospitalization benefit will be payable as per the Policy conditions, that may result in a\nclaim as per Policy terms and condition, then as a condition precedent to Insurer's liability,\nInsured / Insured person must provide intimation to Insurer immediately and in any event\nwithin 72 hours from date of hospitalisation. However, the Insurer at his sole discretion\nmay relax this condition subject to a satisfactory proof/evidence/justification being\nproduced on the reasons for such a delay beyond the stipulated period. The intimation can\nbe sent by Insured / Insured Person through various modes like email / telephone / portal\n/ in person / letter or any other suitable mode.\nb. Insured/Insured Person will need to submit the below mentioned documents for the\nprocessing of Hospitalisation Claims within 30 days from the date of discharge from the\nHospital, however the Insurer at his sole discretion may relax this condition subject to a\nsatisfactory proof/evidence being produced on the reasons for such a delay beyond the\nstipulated 30 days up to a maximum period of 60 days.\niv. Claims Submission: Insured/Insured Person will submit the claim documents to the\nAdministrator. Following is the document list for claim submission: (a) Duly filled Claim form;\n(b) Valid Photo Identity Card; (c) Original Discharge card/certificate/death summary; (d)\nCopies of prescription for diagnostic test, treatment advice, medical references; (e) Original set\nof investigation reports; (f) Itemized original hospital bills, original receipts and related\noriginal medical expenses receipts, pharmacy bills in original with prescriptions.\nv. Claims Processing: On receipt of claim documents from Insured/Insured Person,\nInsurer/Administrator shall assess the admissibility of claim as per Policy terms and\nconditions. Upon satisfactory completion of assessment and admission of claim, the Insurer\nwill make the payment of benefit as per the contract. In case the claim is repudiated Insurer\nwill inform the claimant about the same in writing with reason for repudiation.\nvi. Penal Interest Provision:",
+      "text_fingerprint": "ca48099ae077afc1d8c18ea62b9a5b3ea39483732cd9a2d19f1b8768aeb3fc2b",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 84,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::1#85",
+      "clause_id": "1",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "1. The Company shall settle or reject a claim, as the case may be, within 15 days from the date\nof receipt of last necessary document.",
+      "text_fingerprint": "c8af0a40fcb1381ceecedff9a76cfe41ad220929c9cca870be75d6491292fa45",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 85,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 6
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::2#86",
+      "clause_id": "2",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "2. In the case of delay in the payment of a claim, the Company shall be liable to pay interest to\nthe policyholder from the date of receipt of last necessary document to the date of payment\nof claim at a rate 2% above the bank rate.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 21 of 39",
+      "text_fingerprint": "e58b98d49ed98626386425610ebb798a6550e5a5fd0f0a4e942a9a8c3ef501b5",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 86,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 6
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::14#87",
+      "clause_id": "14",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "14. vii. 3. However, where the circumstances of a claim warrant an investigation in the opinion of the\nCompany, it shall initiate and complete such investigation at the earliest, in any case not\nlater than 30 days from the date of receipt of last necessary document. In such cases, the\nCompany shall settle or reject the claim within 45 days from the date of receipt of last\nnecessary document.",
+      "text_fingerprint": "acc4ae1ac129906f3b65affaffbb32a7ae40178af533fc73da91f2852843f99c",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 87,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::4#88",
+      "clause_id": "4",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "4. In case of delay beyond stipulated 45 days, the Company shall be liable to pay interest to\nthe policyholder at a rate 2% above the bank rate from the date of receipt of last necessary\ndocument to the date of payment of claim. (Explanation: Bank Rate means Bank rate fixed\nby the Reserve Bank of India (RBI) which is prevalent as on 1st day of the financial year in\nwhich the claim has fallen due.)",
+      "text_fingerprint": "891a3fafdd3584fbce9212e281524d7872a0c89cfb06c63e672a8360afb10084",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 88,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 5
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::15#89",
+      "clause_id": "15",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "15. Fraud: If any claim made by the insured person is in any respect fraudulent, or if any false\nstatement or declaration is made or used in support thereof, or if any fraudulent means or devices\nare used by the insured person or anyone acting on his/her behalf to obtain any benefit under this\npolicy, all benefits under this policy and the premium paid shall be forfeited. Any amount already\npaid against claims made under this policy but which are found fraudulent later shall be repaid by\nall recipient(s)/policyholder(s) who has made that particular claim, who shall be jointly and\nseverally liable for such repayment to the insurer. For the purpose of this clause, the expression\n\"fraud\" means any of the following acts committed by the insured person or by his agent or the\nhospital/doctor/any other party acting on behalf of the insured person, with intent to deceive the\ninsurer or to induce the insurer to issue an insurance policy: (a) the suggestion, as a fact of that\nwhich is not true and which the insured person does not believe to be true; (b) the active\nconcealment of a fact by the insured person having knowledge or belief of the fact; (c) any other\nact fitted to deceive; and (d) any such act or omission as the law specially declares to be\nfraudulent. The Company shall not repudiate the claim and/or forfeit the policy benefits on the\nground of Fraud, if the insured person/beneficiary can prove that the misstatement was true to\nthe best of his knowledge and there was no deliberate intention to suppress the fact or that such\nmisstatement of or suppression of material fact are within the knowledge of the insurer.",
+      "text_fingerprint": "b7e0096e9f7907c53d36605237245a7eef95e3aa46f5c2803aa702670fc1ce56",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 89,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::16#90",
+      "clause_id": "16",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "16. Nomination: The policyholder is required at the inception of the policy to make a nomination\nfor the purpose of payment of claims under the policy in the event of death of the policyholder.\nAny change of nomination shall be communicated to the company in writing and such change\nshall be effective only when an endorsement on the policy is made. In the event of death of the\npolicyholder, the Company will pay the nominee {as named in the Policy Schedule/Policy\nCertificate/Endorsement (if any)} and in case there is no subsisting nominee, to the legal heirs or\nlegal representatives of the policyholder whose discharge shall be treated as full and final\ndischarge of its liability under the policy.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 22 of 39",
+      "text_fingerprint": "f0c0336b2c7881f34be90de5e1851d2ad6e5e871d9304cf3b28a8df30bf8dd24",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 90,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::17#91",
+      "clause_id": "17",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "17. Multiple Policies:\na. Indemnity Policies: A Policyholder can file for Claim settlement as per his/her choice under\nany Policy. The Insurer of that chosen Policy shall be treated as the primary Insurer. In case\nthe available coverage under the said Policy is less than the admissible Claim amount, the\nprimary Insurer shall seek the details of other available policies of the Policyholder and shall\ncoordinate with other Insurers to ensure settlement of the balance amount as per the Policy\nconditions, without causing any hassles to the Policyholder.\nb. Benefit-based Policies: On occurrence of the Insured event, the Policyholders can Claim\nfrom all Insurers under all policies.",
+      "text_fingerprint": "d8ab6c3f89370f548d2d5feaf3455c38f2234f9f58ad2ede649a020f1b079684",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 91,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::18#92",
+      "clause_id": "18",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "18. Cancellation: The Policyholder may cancel his/her Policy at any time during the term, by giving\n7 days' notice in writing. The Insurer shall: (i) refund proportionate premium for unexpired Policy\nPeriod, if the term of Policy is up to one year and there is no Claim(s) made during the Policy\nPeriod; (ii) refund premium for the unexpired Policy Period, in respect of policies with term more\nthan 1 year and risk coverage for such Policy years has not commenced; (iii) The Company may\ncancel the policy at any time on grounds of misrepresentation, non-disclosure of material facts, or\nfraud by the insured person by giving 15 days' written notice. There would be no refund of\npremium on cancellation on grounds of misrepresentation, non-disclosure of material facts or\nfraud.",
+      "text_fingerprint": "2a036480dbaf6efd0bf5c3bf49ca2bafdb07942788a0fd43a36e158bb4457fa3",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 92,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::19#93",
+      "clause_id": "19",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "19. Termination of Policy: This Policy terminates on earliest of the following events: (a)\nCancellation of policy as per the cancellation provision; (b) On the policy expiry date.",
+      "text_fingerprint": "2724d8f2651290a686f8be290c2cb81463810cb2cfe534901cc0b1ef77070748",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 93,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::20#94",
+      "clause_id": "20",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "20. Arbitration & Conciliation:\ni. If any dispute or difference shall arise as to the quantum to be paid under this Policy (liability\nbeing otherwise admitted) such difference shall independently of all other questions be\nreferred to the decision of a sole Arbitrator to be appointed in writing by the parties to the\ndispute/difference, or if they cannot agree upon a single Arbitrator within 30 days of any party\ninvoking arbitration, the same shall be referred to a panel of 3 Arbitrators, comprising of two\nArbitrators and one to be appointed by each of the parties to the dispute/difference and the\nthird Arbitrator to be appointed by such two Arbitrators and the arbitration shall be conducted\nunder and in accordance with the provisions of the Arbitration and Conciliation Act 1996.\nii. It is hereby agreed and understood that no dispute or difference shall be referable to\narbitration, as hereinbefore provided, if the Insurer has disputed or not accepted liability\nunder or in respect of this Policy.\niii. It is expressly stipulated and declared that it shall be a condition precedent to any right of\naction or suit upon this Policy that the award by such Arbitrator/Arbitrators of the amount of\nthe loss shall be first obtained.\niv. The law of the arbitration shall be Indian law and the seat of the arbitration and venue for all\nthe hearings shall be within India.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 23 of 39",
+      "text_fingerprint": "1f6029a26acdc536b07c33017d683038a48f51ee302f5e495b1b175f2097f820",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 94,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::21#95",
+      "clause_id": "21",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "21. Renewal:\ni. The Policy shall ordinarily be renewable provided the product is not withdrawn, except on\ngrounds of established fraud or non-disclosure or misrepresentation by the Insured Person.\nii. The Company shall endeavor to give notice for Renewal. However, the Company is not under\nobligation to give any notice for Renewal.\niii. Renewal shall not be denied on the ground that the Insured Person had made a Claim or\nClaims in the preceding Policy years.\niv. Request for Renewal along with the requisite premium shall be received by the Company\nbefore the end of the Policy Period.\nv. At the end of the Policy Period, the Policy shall terminate and can be renewed within the Grace\nPeriod of 30 days to maintain continuity of benefits without Break in Policy. Coverage shall\nremain active during the Grace Period subject to receipt of the full renewal premium within the\nGrace Period.\nvi. No loading shall apply on Renewals based on individual Claims experience.",
+      "text_fingerprint": "63306cdaaa3f2298aa829ed3e24f65a42814ecb5b4ada8d620bdd25a402a8481",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 95,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::22#96",
+      "clause_id": "22",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "22. Withdrawal of Product:\ni. In the likelihood of this product being withdrawn in future, the Company will intimate the\ninsured person about the same 90 days prior to expiry of the policy.\nii. Insured Person will have the option to migrate to similar health insurance product available\nwith the Company at the time of renewal with all the accrued continuity benefits such as\ncumulative bonus and waiver of waiting period as per IRDAI guidelines, provided the policy\nhas been maintained without a break.",
+      "text_fingerprint": "e39111adc9a104a8c9b64e964f2a03793204694c0c7f2c698dd890289d9e8468",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 96,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::23#97",
+      "clause_id": "23",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "23. Migration: The Insured Person will have the option to migrate the Policy to other health\ninsurance products/plans offered by the Company by applying for Migration of the Policy at least\n30 days before the Policy Renewal date as per IRDAI guidelines on Migration. If such person is\npresently covered and has been continuously covered without any lapses under any health\ninsurance product/plan offered by the Company, the Insured Person is entitled to transfer the\ncredits gained to the extent of the Sum Insured, No Claim Bonus, Specific Waiting Periods,\nWaiting Period for Pre-existing Diseases, Moratorium Period etc. in the previous Policy to the\nMigrated Policy. For Detailed Guidelines on Migration, refer:\nhttps://content.sbigeneral.in//uploads/c6a2844dd65446019b130ffbae1fa20f.pdf",
+      "text_fingerprint": "2576b1d1a89a2fa0549f6eb6e36dd7e7d6441de2fd08a0536eb7f6a5d324a6a2",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 97,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::24#98",
+      "clause_id": "24",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "24. Portability: The Insured Person will have the option to port the Policy to other Insurers by\napplying to such Insurer to port the entire Policy along with all the members of the Family, if any,\nat least 45 days before, but not earlier than 60 days from the Policy Renewal date as per IRDAI\nguidelines related to Portability. If such person is presently covered and has been continuously\ncovered without any lapses under any health insurance Policy with an Indian General/Health\nInsurer, the proposed Insured Person is entitled to transfer the credits gained to the extent of the\nSum Insured, No Claim Bonus, Specific Waiting Periods, Waiting Period for Pre-existing Diseases,\nMoratorium Period, etc. from the existing Insurer to the acquiring Insurer in the previous Policy.\nFor Detailed Guidelines on Portability, refer:\nhttps://content.sbigeneral.in//uploads/c6a2844dd65446019b130ffbae1fa20f.pdf\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 24 of 39",
+      "text_fingerprint": "ec16ed17dd18f9b2cc28976998ed12a7ead928452f3ab57161cda0c4d2e7f2e3",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 98,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::25#99",
+      "clause_id": "25",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "25. Moratorium Period: After completion of sixty continuous months of coverage (including\nportability and migration) in health insurance Policy, no Policy and claim shall be contestable by\nthe Insurer on grounds of non-disclosure, misrepresentation, except on grounds of established\nfraud. This period of sixty continuous months is called as moratorium period. The moratorium\nwould be applicable for the Sums Insured of the first Policy. Wherever the Sum Insured is\nenhanced, completion of sixty continuous months would be applicable from the date of\nenhancement of Sums Insured only on the enhanced limits.",
+      "text_fingerprint": "aaee64ee7f65f77f2c5037c49702143f9e55a8d655f03d16070db65f5e87bfe1",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 99,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::26#100",
+      "clause_id": "26",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "26. Possibility of Revision of Terms of the Policy Including the Premium Rates: The\nCompany, with prior approval of IRDAI, may revise or modify the terms of the policy including\nthe premium rates. The insured person shall be notified three months before the changes are\neffected.",
+      "text_fingerprint": "5120b191951b5024a925c94d35a40bafc7c725347e0acc16768279b3c4283f2f",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 100,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::27#101",
+      "clause_id": "27",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "27. Disclaimer: If Insurer shall disclaim liability to the Insured for any claim hereunder and if the\nInsured shall not within 12 calendar months from the date of receipt of the notice of such\ndisclaimer notify Insurer in writing that he does not accept such disclaimer and intends to recover\nhis claim from Insurer then the claim shall for all purposes be deemed to have been abandoned\nand shall not thereafter be recoverable hereunder.",
+      "text_fingerprint": "f0b09587fc94178724d7da366cc3c8481bfebea22fb03702c4b1664c33268745",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 101,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::28#102",
+      "clause_id": "28",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "28. Geographical limits: All medical/surgical treatments under this policy shall have to be taken in\nIndia and admissible claims thereof shall be payable in Indian currency.",
+      "text_fingerprint": "0ff4cd56b80d01cdba24db1892243be17bc9c8d9d1b10ca44c15999b4b39c474",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 102,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::29#103",
+      "clause_id": "29",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "29. Redressal of Grievance:\nStage 1: If you are dissatisfied with the resolution provided above or for lack of response, you\nmay write to head.customercare@sbigeneral.in. We will look into the matter and decide the same\nexpeditiously within 14 days from the date of receipt of your complaint. For Senior Citizens:\nSenior Citizens can reach us at seniorcitizengrievances@sbigeneral.in; Toll Free — 1800 22 1111 /\n1800 102 1111, Monday to Saturday (8am–8pm).\nStage 2: In case you are not satisfied with the decision/resolution communicated by the above\noffice, or have not received any response within 14 days, you may send your Appeal addressed to\nthe Grievance Redressal Officer at: gro@sbigeneral.in or contact at 022-45138021. Address:\nGrievance Redressal Officer, 9th Floor, A & B Wing, Fulcrum Building, Sahar Road, Andheri\n(East), Mumbai 400 099. List of Grievance Redressal Officers at Branch:\nhttps://content.sbigeneral.in/uploads/0449cac1bcd144bbb160d3f6b714fbbd.pdf/\nStage 3: In case you are not satisfied with the decision/resolution communicated by the above\noffice, or have not received any response within 14 days, you may register your complaint with\nIRDAI on: https://bimabharosa.irdai.gov.in/Home/Home\nStage 4: If your grievance remains unresolved from the date of filing your first complaint or is\npartially resolved, you may approach the Insurance Ombudsman falling in your jurisdiction for\nRedressal of your Grievance. The details of the Insurance Ombudsman can be accessed at\nhttps://www.cioins.co.in/Ombudsman\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 25 of 39\nOffice of the Insurance Ombudsman Jurisdiction of Office\nShri Collu Vikas Rao, Insurance Ombudsman, Office of the Gujarat, Dadra & Nagar Haveli, Daman and Diu.\nInsurance Ombudsman, Jeevan Prakash Building, 6th floor,\nTilak Marg, Relief Road, Ahmedabad - 380001. Tel.: 079-\n25501201/02/05/06 | Email:\nbimalokpal.ahmedabad@cioins.co.in\nMr Vipin Anand, Insurance Ombudsman, Office of the Karnataka.\nInsurance Ombudsman, Jeevan Soudha Building, PID No. 57-\n27-N19, Ground Floor, 19/19, 24th Main Road, JP Nagar, 1st\nPhase, Bengaluru - 560 078. Tel.: 080-26652048/26652049 |\nEmail: bimalokpal.bengaluru@cioins.co.in\nShri R. M. Singh, Insurance Ombudsman, Office of the Madhya Pradesh, Chhattisgarh.\nInsurance Ombudsman, 1st floor, \"Jeevan Shikha\", 60-B,\nHoshangabad Road, Opp. Gayatri Mandir, Bhopal - 462 011.\nTel.: 0755-2769201/2769202 | Email:\nbimalokpal.bhopal@cioins.co.in\nShri Manoj Kumar Parida, Insurance Ombudsman, Office Orissa (Odisha).\nof the Insurance Ombudsman, 62, Forest Park, Bhubaneswar -",
+      "text_fingerprint": "13eea49f65c960c486916e9303c108e9a44639a13733de8101edbf023c01eaae",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 103,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::751009#104",
+      "clause_id": "751009",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "751009. Tel.: 0674-2596461/2596455 | Email:\nbimalokpal.bhubaneswar@cioins.co.in\nMr Atul Jerath, Insurance Ombudsman, Office of the Punjab, Haryana (excluding Gurugram,\nInsurance Ombudsman, Jeevan Deep Building SCO 20-27, Faridabad, Sonepat and Bahadurgarh),\nGround Floor Sector-17 A, Chandigarh - 160017. Tel.: 0172- Himachal Pradesh, Union Territories of Jammu\n4646394/2706468 | Email: & Kashmir, Ladakh & Chandigarh.\nbimalokpal.chandigarh@cioins.co.in\nShri Somnath Ghosh, Insurance Ombudsman, Office of the Tamil Nadu, Pondicherry Town and Karaikal\nInsurance Ombudsman, Fatima Akhtar Court, 4th Floor, 453, (which are part of Pondicherry).\nAnna Salai, Teynampet, Chennai - 600 018. Tel.: 044-\n24333668/24333678 | Email:\nbimalokpal.chennai@cioins.co.in\nMs Sunita Sharma, Insurance Ombudsman, Office of the Delhi & following Districts of Haryana —\nInsurance Ombudsman, 2/2 A, Universal Insurance Building, Gurugram, Faridabad, Sonepat & Bahadurgarh.\nAsaf Ali Road, New Delhi - 110002. Tel.: 011-\n23232481/23213504 | Email: bimalokpal.delhi@cioins.co.in\nShri Somnath Ghosh, Insurance Ombudsman, Office of the Assam, Meghalaya, Manipur, Mizoram,\nInsurance Ombudsman, Jeevan Nivesh, 5th Floor, Nr. Arunachal Pradesh, Nagaland and Tripura.\nPanbazar over bridge, S.S. Road, Guwahati - 781001 (ASSAM).\nTel.: 0361-2632204/2602205 | Email:\nbimalokpal.guwahati@cioins.co.in\nShri N. Sankaran, Insurance Ombudsman, Office of the Andhra Pradesh, Telangana, Yanam and part of\nInsurance Ombudsman, 6-2-46, 1st floor, \"Moin Court\", Lane Union Territory of Pondicherry.\nOpp. Saleem Function Palace, A. C. Guards, Lakdi-Ka-Pool,\nHyderabad - 500 004. Tel.: 040-23312122 | Email:\nbimalokpal.hyderabad@cioins.co.in\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 26 of 39\nOffice of the Insurance Ombudsman Jurisdiction of Office\nShri Rajiv Dutt Sharma, Insurance Ombudsman, Office of Rajasthan.\nthe Insurance Ombudsman, Jeevan Nidhi - II Bldg., Gr. Floor,\nBhawani Singh Marg, Jaipur - 302 005. Tel.: 0141-2740363 |\nEmail: bimalokpal.jaipur@cioins.co.in\nShri G. Radhakrishnan, Insurance Ombudsman, Office of Kerala, Lakshadweep, Mahe — a part of Union\nthe Insurance Ombudsman, 2nd Floor, Pulinat Bldg., Opp. Territory of Pondicherry.\nCochin Shipyard, M. G. Road, Ernakulam - 682 015. Tel.:\n0484-2358759/2359338 | Email:\nbimalokpal.ernakulam@cioins.co.in\nMs Kiran Sahdev, Insurance Ombudsman, Office of the West Bengal, Sikkim, Andaman & Nicobar\nInsurance Ombudsman, Hindustan Bldg. Annexe, 7th Floor, 4, Islands.\nC.R. Avenue, Kolkata - 700 072. Tel.: 033-\n22124339/22124340 | Email: bimalokpal.kolkata@cioins.co.in\nShri Atul Sahai, Insurance Ombudsman, Office of the Districts of Uttar Pradesh: Lalitpur, Jhansi,\nInsurance Ombudsman, 6th Floor, Jeevan Bhawan, Phase-II, Mahoba, Hamirpur, Banda, Chitrakoot,\nNawal Kishore Road, Hazratganj, Lucknow - 226 001. Tel.: Allahabad, Mirzapur, Sonbhadra, Fatehpur,\n0522-2231330/2231331 | Email: Pratapgarh, Jaunpur, Varanasi, Ghazipur,\nbimalokpal.lucknow@cioins.co.in Jalaun, Kanpur, Lucknow, Unnao, Sitapur,\nLakhimpur, Bahraich, Barabanki, Raebareli,\nShravasti, Gonda, Faizabad, Amethi,\nKaushambi, Balrampur, Basti, Ambedkarnagar,\nSultanpur, Maharajganj, Santkabirnagar,\nAzamgarh, Kushinagar, Gorakhpur, Deoria,\nMau, Chandauli, Ballia, Siddharthnagar.\nMs Susmita Mukherjee, Insurance Ombudsman, Office of Goa, Mumbai Metropolitan Region (excluding\nthe Insurance Ombudsman, 3rd Floor, Jeevan Seva Annexe, S. Navi Mumbai & Thane).\nV. Road, Santacruz (W), Mumbai - 400 054. Tel.: 022-\n69038800/27/29/31/32/33 | Email:\nbimalokpal.mumbai@cioins.co.in\nShri Bimbadhar Pradhan, Insurance Ombudsman, Office State of Uttarakhand and the following Districts\nof the Insurance Ombudsman, Bhagwan Sahai Palace, 4th of Uttar Pradesh: Agra, Aligarh, Baghpat,\nFloor, Main Road, Naya Bans, Sector 15, Distt: Gautam Buddh Bareilly, Bijnor, Budaun, Bulandshahr, Etah,\nNagar, U.P. - 201301. Tel.: 0120-2514252/2514253 | Email: Etawah, Kannauj, Mainpuri, Mathura, Meerut,\nbimalokpal.noida@cioins.co.in Moradabad, Muzaffarnagar, Auraiya, Pilibhit,\nFarrukhabad, Firozabad, Gautam Buddh Nagar,\nGhaziabad, Hardoi, Shahjahanpur, Hapur,\nShamli, Rampur, Kasganj, Sambhal, Amroha,\nHathras, Kanshiramnagar, Saharanpur.\nMs Susmita Mukherjee, Insurance Ombudsman, Office of Bihar, Jharkhand.\nthe Insurance Ombudsman, 2nd Floor, Lalit Bhawan, Bailey\nRoad, Patna - 800 001. Tel.: 0612-2547068 | Email:\nbimalokpal.patna@cioins.co.in\nShri Sunil Jain, Insurance Ombudsman, Office of the Maharashtra, Area of Navi Mumbai and Thane\nInsurance Ombudsman, Jeevan Darshan Bldg., 3rd Floor, (excluding Mumbai Metropolitan Region).\nC.T.S. Nos. 195 to 198, N.C. Kelkar Road, Narayan Peth, Pune -",
+      "text_fingerprint": "82312d83779f1d6bcf03fcd02def001bcfe0568cde32a8bc8467a620e3d8cb27",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 104,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::411030#105",
+      "clause_id": "411030",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "411030. Tel.: 020-41312555 | Email:\nbimalokpal.pune@cioins.co.in\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 27 of 39\nThe updated details of Insurance Ombudsman are available on IRDAI website: www.irdai.gov.in, on\nthe website of General Insurance Council: www.gicouncil.in, and our website www.sbigeneral.in\n(Source: CIO — cioins.co.in).\nANNEXURE I — DAY CARE LIST\nThe following are the listed Day Care procedures and such other Surgical Procedures that necessitate\nless than 24 hours Hospitalisation due to medical/technological advancement/infrastructure facilities\nand the coverage of which is subject to the terms, conditions and exclusions of the policy.\nSl. No. Category Day Care Procedure / Surgery\n1–7 Microsurgical operations on the 1. Stapedectomy; 2. Revision of a stapedectomy; 3. Other\nmiddle ear operations on the auditory ossicles; 4. Myringoplasty (Type-I\nTympanoplasty); 5. Tympanoplasty (closure of an eardrum\nperforation/reconstruction of the auditory ossicles); 6. Revision\nof a tympanoplasty; 7. Other microsurgical operations on the\nmiddle ear.\n8–17 Other operations on the middle & 8. Myringotomy; 9. Removal of a tympanic drain; 10. Incision of\ninternal ear the mastoid process and middle ear; 11. Mastoidectomy; 12.\nReconstruction of the middle ear; 13. Other excisions of the\nmiddle and inner ear; 14. Fenestration of the inner ear; 15.\nRevision of a fenestration of the inner ear; 16. Incision (opening)\nand destruction (elimination) of the inner ear; 17. Other\noperations on the middle and inner ear.\n18–21 Operations on the nose & nasal 18. Excision and destruction of diseased tissue of the nose; 19.\nsinuses Operations on the turbinates (nasal concha); 20. Other\noperations on the nose; 21. Nasal sinus aspiration.\n22–38 Operations on the eyes 22. Incision of tear glands; 23. Other operations on the tear\nducts; 24. Incision of diseased eyelids; 25. Excision and\ndestruction of diseased tissue of the eyelid; 26. Tarsorrhaphy /\ncorrective eyelid incision; 27. Operations on the canthus and\nepicanthus; 28. Corrective surgery for entropion and ectropion;",
+      "text_fingerprint": "ff51b9cbcf2eb5062611bdc46e7b6820738de692938ed2c62a1d7c7f3f7762d7",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 105,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::29#106",
+      "clause_id": "29",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "29. Corrective surgery for blepharoptosis; 30. Removal of a\nforeign body from the conjunctiva; 31. Removal of a foreign body\nfrom the cornea; 32. Incision of the cornea; 33. Operations for\npterygium; 34. Other operations on the cornea; 35. Removal of a\nforeign body from the lens of the eye; 36. Removal of a foreign\nbody from the posterior chamber of the eye; 37. Removal of a\nforeign body from the orbit and eyeball; 38. Operation of\ncataract.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 28 of 39\nSl. No. Category Day Care Procedure / Surgery\n39–50 Operations on the skin & 39. Incision of a pilonidal sinus; 40. Other incisions of the skin\nsubcutaneous tissues and subcutaneous tissues; 41. Surgical wound toilet (wound\ndebridement) and removal of diseased tissue of the skin and\nsubcutaneous tissues; 42. Local excision of diseased tissue of the\nskin and subcutaneous tissues; 43. Other excisions of the skin\nand subcutaneous tissues; 44. Simple restoration of surface\ncontinuity of the skin and subcutaneous tissues; 45. Free skin\ntransplantation, donor site; 46. Free skin transplantation,\nrecipient site; 47. Revision of skin plasty; 48. Other restoration\nand reconstruction of the skin and subcutaneous tissues; 49.\nChemosurgery to the skin; 50. Destruction of diseased tissue in\nthe skin and subcutaneous tissues.\n51–55 Operations on the tongue 51. Incision, excision and destruction of diseased tissue of the\ntongue; 52. Partial glossectomy; 53. Glossectomy; 54.\nReconstruction of the tongue; 55. Other operations on the\ntongue.\n56–60 Operations on the salivary glands 56. Incision and lancing of a salivary gland and a salivary duct;\n& ducts 57. Excision of diseased tissue of a salivary gland and a salivary\nduct; 58. Resection of a salivary gland; 59. Reconstruction of a\nsalivary gland and a salivary duct; 60. Other operations on the\nsalivary glands and salivary ducts.\n61–67 Other operations on the mouth & 61. External incision and drainage in the region of the mouth,\nface jaw and face; 62. Incision of the hard and soft palate; 63.\nExcision and destruction of diseased hard and soft palate; 64.\nIncision, excision and destruction in the mouth; 65. Plastic\nsurgery to the floor of the mouth; 66. Palatoplasty; 67. Other\noperations in the mouth.\n68–72 Operations on the tonsils & 68. Transoral incision and drainage of a pharyngeal abscess; 69.\nadenoids Tonsillectomy without adenoidectomy; 70. Tonsillectomy with\nadenoidectomy; 71. Excision and destruction of a lingual tonsil;",
+      "text_fingerprint": "a51398c81c1d1cc3116f5998dd528472eeb24f9b577a200943032033f2a904d3",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 106,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::72#107",
+      "clause_id": "72",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "72. Other operations on the tonsils and adenoids.\n73–77 Trauma surgery & orthopaedics 73. Incision on bone, septic and aseptic; 74. Closed reduction on\nfracture, luxation or epiphyseolysis with osteosynthesis; 75.\nSuture and other operations on tendons and tendon sheath; 76.\nReduction of dislocation under GA; 77. Arthroscopic knee\naspiration.\n78–79 Operations on the breast 78. Incision of the breast; 79. Operations on the nipple.\n80–87 Operations on the digestive tract 80. Incision and excision of tissue in the perianal region; 81.\nSurgical treatment of anal fistulas; 82. Surgical treatment of\nhaemorrhoids; 83. Division of the anal sphincter\n(sphincterotomy); 84. Other operations on the anus; 85.\nUltrasound guided aspirations; 86. Sclerotherapy etc.; 87.\nLaparoscopic cholecystectomy.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 29 of 39\nSl. No. Category Day Care Procedure / Surgery\n88–100 Operations on the female sexual 88. Incision of the ovary; 89. Insufflation of the Fallopian tubes;\norgans 90. Other operations on the Fallopian tube; 91. Dilatation of the\ncervical canal; 92. Conisation of the uterine cervix; 93. Other\noperations on the uterine cervix; 94. Incision of the uterus\n(hysterotomy); 95. Therapeutic curettage; 96. Culdotomy; 97.\nIncision of the vagina; 98. Local excision and destruction of\ndiseased tissue of the vagina and the pouch of Douglas; 99.\nIncision of the vulva; 100. Operations on Bartholin's glands\n(cyst).\n101–109 Operations on the prostate & 101. Incision of the prostate; 102. Transurethral excision and\nseminal vesicles destruction of prostate tissue; 103. Transurethral and\npercutaneous destruction of prostate tissue; 104. Open surgical\nexcision and destruction of prostate tissue; 105. Radical\nprostatovesiculectomy; 106. Other excision and destruction of\nprostate tissue; 107. Operations on the seminal vesicles; 108.\nIncision and excision of periprostatic tissue; 109. Other\noperations on the prostate.\n110–114 Operations on the scrotum & 110. Incision of the scrotum and tunica vaginalis testis; 111.\ntunica vaginalis testis Operation on a testicular hydrocele; 112. Excision and\ndestruction of diseased scrotal tissue; 113. Plastic reconstruction\nof the scrotum and tunica vaginalis testis; 114. Other operations\non the scrotum and tunica vaginalis testis.\n115–124 Operations on the testes 115. Incision of the testes; 116. Excision and destruction of\ndiseased tissue of the testes; 117. Unilateral orchidectomy; 118.\nBilateral orchidectomy; 119. Orchidopexy; 120. Abdominal\nexploration in cryptorchidism; 121. Surgical repositioning of an\nabdominal testis; 122. Reconstruction of the testis; 123.\nImplantation, exchange and removal of a testicular prosthesis;",
+      "text_fingerprint": "7f5a379a9224712878e221f91c4573ccd5687576259fb0c3722e925a8c49171d",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 107,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::124#108",
+      "clause_id": "124",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "124. Other operations on the testis.\n125–130 Operations on the spermatic cord, 125. Surgical treatment of a varicocele and a hydrocele of the\nepididymis & ductus deferens spermatic cord; 126. Excision in the area of the epididymis; 127.\nEpididymectomy; 128. Reconstruction of the spermatic cord;",
+      "text_fingerprint": "c962efe2d3db518b442fe3635cf9ffd7b96935829bbba228754f884842715970",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 108,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::129#109",
+      "clause_id": "129",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "129. Reconstruction of the ductus deferens and epididymis; 130.\nOther operations on the spermatic cord, epididymis and ductus\ndeferens.\n131–135 Operations on the penis 131. Operations on the foreskin; 132. Local excision and\ndestruction of diseased tissue of the penis; 133. Amputation of\nthe penis; 134. Plastic reconstruction of the penis; 135. Other\noperations on the penis.\n136 Operations on the urinary system 136. Cystoscopical removal of stones.\n137–141 Other Operations 137. Lithotripsy; 138. Coronary angiography; 139.\nHaemodialysis; 140. Radiotherapy for Cancer; 141. Cancer\nChemotherapy.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 30 of 39\nANNEXURE II — NON-PAYABLE & SUBSUMED ITEMS\nList I — Items for which coverage is not available in the policy\nSl. No. Item Sl. No. Item\n1 BABY FOOD 35 OXYGEN CYLINDER FOR USAGE\nOUTSIDE THE HOSPITAL\n2 BABY UTILITIES CHARGES 36 SPACER\n3 BEAUTY SERVICES 37 SPIROMETER\n4 BELTS/BRACES 38 NEBULIZER KIT\n5 BUDS 39 STEAM INHALER\n6 COLD PACK/HOT PACK 40 ARM SLING\n7 CARRY BAGS 41 THERMOMETER\n8 EMAIL/INTERNET CHARGES 42 CERVICAL COLLAR\n9 FOOD CHARGES OTHER THAN 43 SPLINT\nPATIENT'S DIET PROVIDED BY\nHOSPITAL\n10 LEGGINGS 44 DIABETIC FOOTWEAR\n11 LAUNDRY CHARGES 45 KNEE BRACES\nLONG/SHORT/HINGED\n12 MINERAL WATER 46 KNEE IMMOBILIZER/SHOULDER\nIMMOBILIZER\n13 SANITARY PAD 47 LUMBO SACRAL BELT\n14 TELEPHONE CHARGES 48 NIMBUS BED OR WATER OR AIR BED\nCHARGES\n15 GUEST SERVICES 49 AMBULANCE COLLAR\n16 CREPE BANDAGE 50 AMBULANCE EQUIPMENT\n17 DIAPER OF ANY TYPE 51 ABDOMINAL BINDER\n18 EYELET COLLAR 52 PRIVATE NURSES CHARGES —\nSPECIAL NURSING CHARGES\n19 SLINGS 53 SUGAR FREE TABLETS\n20 BLOOD GROUPING AND CROSS 54 CREAMS POWDERS LOTIONS\nMATCHING OF DONORS SAMPLES (Toiletries are not payable, only\nprescribed medical pharmaceuticals\npayable)\n21 SERVICE CHARGES WHERE NURSING 55 ECG ELECTRODES\nCHARGE ALSO CHARGED\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 31 of 39\nSl. No. Item Sl. No. Item\n22 TELEVISION CHARGES 56 GLOVES\n23 SURCHARGES 57 NEBULISATION KIT\n24 ATTENDANT CHARGES 58 ANY KIT WITH NO DETAILS\nMENTIONED [DELIVERY KIT,\nORTHOKIT, RECOVERY KIT, ETC.]\n25 EXTRA DIET OF PATIENT (OTHER 59 KIDNEY TRAY\nTHAN THAT WHICH FORMS PART OF\nBED CHARGE)\n26 BIRTH CERTIFICATE 60 MASK\n27 CERTIFICATE CHARGES 61 OUNCE GLASS\n28 COURIER CHARGES 62 OXYGEN MASK\n29 CONVEYANCE CHARGES 63 PELVIC TRACTION BELT\n30 MEDICAL CERTIFICATE 64 PAN CAN\n31 MEDICAL RECORDS 65 TROLLEY COVER\n32 PHOTOCOPIES CHARGES 66 UROMETER, URINE JUG\n33 MORTUARY CHARGES 67 AMBULANCE (unless covered under\nEndorsement 1)\n34 WALKING AIDS CHARGES 68 VASOFIX SAFETY\nList II — Items that are to be subsumed into Room charges\nNo. Item No. Item\n1 BABY CHARGES UNLESS 20 LUXURY TAX\nSPECIFIED/INDICATED\n2 HAND WASH 21 HVAC\n3 SHOE COVER 22 HOUSE KEEPING CHARGES\n4 CAPS 23 AIR CONDITIONER CHARGES\n5 CRADLE CHARGES 24 IM / IV INJECTION CHARGES\n6 COMB 25 CLEAN SHEET\n7 EAU-DE-COLOGNE/ROOM 26 BLANKET/WARMER BLANKET\nFRESHENERS\n8 FOOT COVER 27 ADMISSION KIT\n9 GOWN 28 DIABETIC CHART CHARGES\n10 SLIPPERS 29 DOCUMENTATION CHARGES /\nADMINISTRATIVE EXPENSES\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 32 of 39\nNo. Item No. Item\n11 TISSUE PAPER 30 DISCHARGE PROCEDURE CHARGES\n12 TOOTH-PASTE 31 DAILY CHART CHARGES\n13 TOOTH-BRUSH 32 ENTRANCE PASS / VISITORS PASS\nCHARGES\n14 BED PAN 33 EXPENSES RELATED TO\nPRESCRIPTION ON DISCHARGE\n15 FACE MASK 34 FILE OPENING CHARGES\n16 FLEXI MASK 35 INCIDENTAL EXPENSES/MISC.\nCHARGES NOT EXPLAINED\n17 HAND HOLDER 36 PATIENT IDENTIFICATION BAND /\nNAME TAG\n18 SPUTUM CUP 37 PULSE OXIMETER CHARGES\n19 DISINFECTANT LOTIONS — —\nList III — Items that are to be subsumed into Procedure Charges\nNo. Item No. Item\n1 HAIR REMOVAL CREAM 13 SURGICAL DRILL\n2 DISPOSABLE RAZORS CHARGES (for 14 EYE KIT\nsite preparations)\n3 EYE PAD 15 EYE DRAPE\n4 EYE SHIELD 16 X-RAY FILM\n5 CAMERA COVER 17 BOYLES APPARATUS CHARGES\n6 DVD, CD CHARGES 18 COTTON\n7 GAUZE SOFT 19 COTTON BANDAGE\n8 GAUZE 20 SURGICAL TAPE\n9 WARD AND THEATRE BOOKING 21 APRON\nCHARGES\n10 ARTHROSCOPY AND ENDOSCOPY 22 TOURNIQUET\nINSTRUMENTS\n11 MICROSCOPE COVER 23 ORTHOBUNDLE, GYNAEC BUNDLE\n12 SURGICAL BLADES, HARMONIC — —\nSCALPEL, SHAVER\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 33 of 39\nList IV — Items that are to be subsumed into costs of treatment\nNo. Item No. Item\n1 ADMISSION/REGISTRATION 10 HIV KIT\nCHARGES\n2 HOSPITALISATION FOR 11 ANTISEPTIC MOUTHWASH\nEVALUATION/DIAGNOSTIC PURPOSE\n3 URINE CONTAINER 12 LOZENGES\n4 BLOOD RESERVATION CHARGES AND 13 MOUTH PAINT\nANTE NATAL BOOKING CHARGES\n5 BIPAP MACHINE 14 VACCINATION CHARGES\n6 CPAP/CAPD EQUIPMENTS 15 ALCOHOL SWABS\n7 INFUSION PUMP-COST 16 SCRUB SOLUTION/STERILLIUM\n8 HYDROGEN 17 GLUCOMETER & STRIPS\nPEROXIDE/SPIRIT/DISINFECTANTS\nETC.\n9 NUTRITION PLANNING CHARGES — 18 URINE BAG\nDIETICIAN CHARGES — DIET\nCHARGES\nENDORSEMENTS\nIt is hereby agreed that any or all endorsements issued with this Policy or endorsed thereon shall be\nexpressly subject to the terms and conditions and exclusions of this Policy, except to the extent\nexpressly varied by the endorsement and shall become applicable only upon endorsement and after\nour receipt of requisite additional premiums. All other Policy terms, conditions and exclusions shall\nremain unchanged.",
+      "text_fingerprint": "f5b811f349b8c89940170300985644f9d66f9b706af195e3c0b5a46b616b756b",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 109,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::1#110",
+      "clause_id": "1",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "1. Ambulance expenses cover: It is hereby declared and agreed that we will reimburse 1% of\nSum Insured per Person per Policy period up to a maximum of Rs. 3,500/- towards the utilisation\nof a road or air ambulance for the Insured Person being transported to the hospital for emergency\ntreatment of the illness/disease/injury and upon producing the bills in original. Ambulance\nservices used are to be of a licensed operator. All other terms and conditions under the policy\nremain unaltered.",
+      "text_fingerprint": "d01d08559143d31b1ca9b559e242f855615f24b09bf93018158df2b6490ccf7e",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 110,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 7
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::2#111",
+      "clause_id": "2",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "2. Annual medical check-up: We will reimburse the reasonable and customary charges incurred\nby an Insured Person for a health check-up at any of the Insurer's empanelled diagnostic centre or\nat any other diagnostic centre, provided that: (a) The Health Check-up is to be undertaken within\nthe Policy Period; (b) Our maximum liability under this Endorsement will be limited to 1% of sum\ninsured up to a maximum of Rs. 5,000/- per Policy Period. All other terms and conditions under\nthe policy remain unaltered.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 34 of 39",
+      "text_fingerprint": "a915897e6e14dbe56dd58a1f3453cc860667f28d1f5058c9b9e6bc5b93a9665b",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 111,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 7
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::3#112",
+      "clause_id": "3",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "3. Maternity Benefit Extension with waiting period of 9 months: It is hereby declared and\nagreed that Exclusion No. 19 of the \"Exclusions\" stands deleted and Insurer will reimburse\nmedical expenses up to the limits and sub-limits as mentioned in the Schedule against the Insured\nPersons. Expenses incurred towards the normal baby care after delivery are not covered under\nthis benefit. Option for Maternity Benefits has to be exercised at the inception of the policy period\nand no refund is allowable in case of Insured's cancellation of this option during the term of the\npolicy. These Benefits are admissible only if the expenses are incurred in a Hospital as an in-\npatient in India. The benefit under this Policy shall be payable after a period of 9 months from the\ndate of inception of the Policy in so far as the period of 9 months applicable for payment of any\nclaim under this benefit. However, Insurer may at its absolute discretion relax the above period of\n9 months in case of a medical emergency or accident resulting in delivery, miscarriage or abortion.\nClaim in respect of delivery for only first two living children and/or operations associated\ntherewith will be considered in respect of any one Insured Person. Those Insured Persons who are\nalready having two or more living children will not be eligible for this benefit. Expenses incurred\nin connection with voluntary medical termination of pregnancy are not covered. Pre-natal and\npost-natal expenses are not covered unless the same require Hospitalisation and within the\nmeaning of hospitalisation as defined under the standard policy wordings. This benefit is available\nas a part of Maternity Sublimit. All other terms and conditions under the policy remain unaltered.",
+      "text_fingerprint": "1f01fdbd0f91f2c27bb1724d922ef53a8f96c4d20f4e64051686850658f940ad",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 112,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 6
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::4#113",
+      "clause_id": "4",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "4. Maternity Benefit Extension without waiting period of 9 months: It is hereby declared\nand agreed that Exclusion No. 19 of the \"Exclusions\" stands deleted and Insurer will reimburse\nmedical expenses up to the limits and sub-limits as mentioned in the Schedule against the Insured\nPersons. Expenses incurred towards the normal baby care after delivery are not covered under\nthis benefit. Option for Maternity Benefits has to be exercised at the inception of the policy period\nand no refund is allowable in case of Insured's cancellation of this option during the term of the\npolicy. These Benefits are admissible only if the expenses are incurred in a Hospital as an in-\npatient in India. Claim in respect of delivery for only first two living children and/or operations\nassociated therewith will be considered in respect of any one Insured Person. Those Insured\nPersons who are already having two or more living children will not be eligible for this benefit.\nExpenses incurred in connection with voluntary medical termination of pregnancy are not\ncovered. Pre-natal and post-natal expenses are not covered unless the same require\nHospitalisation and within the meaning of hospitalisation as defined under the standard policy\nwordings. This benefit is available as a part of Maternity Sublimit. All other terms and conditions\nunder the policy remain unaltered.",
+      "text_fingerprint": "1aaff4dee4f60b31b28d6391a3c5307c7ca983dc73bd4e1f4a7baa8527363d63",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 113,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 6
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::5#114",
+      "clause_id": "5",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "5. New Born Cover from Day One: It is hereby declared and agreed that we will cover the new\nborn babies of any Insured Person from the date of birth of the baby, for any\ndisease/sickness/ailment/Injury. The limit opted for this cover is distinct and is not inclusive of\nthe maternity cover limit opted. All other terms and conditions under the policy remain unaltered.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 35 of 39",
+      "text_fingerprint": "84b5ec7f9e5ae0a640fdc1847a2370a019d174543a254057b5b84ea18525cc55",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 114,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 4
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::6#115",
+      "clause_id": "6",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "6. Critical Illness Cover: It is hereby declared and agreed that we will reimburse the Reasonable\nand Customary Charges incurred for the treatment of \"Critical Illness\" as defined below and under\nthe policy up to an additional Sum Insured limit equal to his/her Basic Sum Insured. This benefit\nwill be available to the insured persons only upon exhaustion of the Basic Sum Insured under the\nstandard hospitalisation benefit available under the policy. All the monetary sub-limits as\napplicable under the policy would be applicable for this cover also. Provided that: (1) The Insured\nPerson is first diagnosed as suffering from a Critical Illness during the Policy Period; (2) Critical\nIllness means:",
+      "text_fingerprint": "ed93e0e4d8f5c078db9c86e3296741267a1470a680d1f74675a404bd958652a7",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 115,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 4
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::1#116",
+      "clause_id": "1",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "1. Cancer of specified severity: A malignant tumour characterised by the uncontrolled\ngrowth & spread of malignant cells with invasion & destruction of normal tissues, supported by\nhistological evidence and confirmed by a pathologist (including leukemia, lymphoma and\nsarcoma). Excluded: carcinoma in situ, premalignant/non-invasive tumours (including CIN-1,\nCIN-2, CIN-3), skin cancer other than invasive malignant melanoma, prostate tumours with\nGleason score ≤ 6 or below clinical T2N0M0, papillary micro-carcinoma of the thyroid < 1 cm,\nchronic lymphocytic leukaemia below RAI stage 3, microcarcinoma of the bladder, and all\ntumours in the presence of HIV infection.",
+      "text_fingerprint": "16d22282381c147581bc259b0a69dc41ae5f11286e8580e26345d1bb1a505a58",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 116,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 8
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::2#117",
+      "clause_id": "2",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "2. Open Chest CABG: Actual undergoing of open chest surgery for the correction of one or\nmore coronary arteries by coronary artery bypass graft (CABG), supported by coronary\nangiography and confirmed by a specialist medical practitioner. Excluded: angioplasty, intra-\narterial procedures, key-hole or laser surgery.",
+      "text_fingerprint": "639b322f2be11966942d4cd32b6fec4fe3b50b2fdf1adb6be4b54cbd3312da41",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 117,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 8
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::3#118",
+      "clause_id": "3",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "3. Aorta Graft Surgery: Actual undergoing of surgery for disease of the thoracic or abdominal\naorta (excluding branches) needing excision and surgical replacement with a graft. Excluded:\ntraumatic injury, peripheral vascular disease of aortic branches, and minimally\ninvasive/endovascular stent grafts.",
+      "text_fingerprint": "38fd37b0a11505ebeebd67d47b430b2a9dd76ae0915203ffd9340d1242d238b6",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 118,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 7
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::4#119",
+      "clause_id": "4",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "4. Open Heart Replacement or Repair of Heart Valves: Actual undergoing of open-heart\nvalve surgery to replace or repair one or more heart valves, supported by echocardiography\nand confirmed by a specialist medical practitioner. Excluded: catheter-based techniques\nincluding balloon valvotomy/valvuloplasty.",
+      "text_fingerprint": "bf532dfc23e346ce30fc1f3cbcaa97ec2067f1cb666c17909920ceed39992d6b",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 119,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 7
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::5#120",
+      "clause_id": "5",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "5. Stroke Resulting in Permanent Symptoms: Any cerebrovascular incident producing\npermanent neurological sequelae lasting at least 3 months, confirmed by a specialist medical\npractitioner and evidenced by CT Scan or MRI. Excluded: Transient Ischemic Attacks (TIA),\ntraumatic brain injury, and vascular disease affecting only the eye, optic nerve or vestibular\nfunctions.",
+      "text_fingerprint": "35fcf6f8b8e623a2bed774c5cbd20059a2971754bba6cd5b463b797c95d7695c",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 120,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 5
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::6#121",
+      "clause_id": "6",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "6. First Heart Attack — Of Specified Severity: First occurrence of myocardial infarction\nevidenced by typical clinical symptoms, new characteristic ECG changes, and elevated\nTroponins or biochemical markers. Excluded: NSTEMI with elevation of Troponin I or T, other\nacute Coronary Syndromes, and angina pectoris.",
+      "text_fingerprint": "876b72fc89762816cab112fb6ce132022ac4e281544158b10d5dbc86e43516df",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 121,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 5
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::7#122",
+      "clause_id": "7",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "7. Kidney Failure Requiring Regular Dialysis: End-stage renal disease presenting as\nchronic irreversible failure of both kidneys requiring regular hemodialysis/peritoneal dialysis\nor renal transplantation, confirmed by a specialist medical practitioner.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 36 of 39",
+      "text_fingerprint": "7791e5cf29b88b7cf1a9afe0113dd11fafa25e8a409df03f2f89a0ce6a05df79",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 122,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 4
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::7#123",
+      "clause_id": "7",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "7. 8. Primary Pulmonary Arterial Hypertension: Elevated pulmonary artery pressure (> 30\nmm Hg on Cardiac Catheterization) with no apparent cause and substantial right ventricular\nenlargement confirmed by a Cardiologist, resulting in permanent irreversible physical\nimpairment of at least NYHA Class IV (unable to engage in any physical activity without\ndiscomfort; symptoms may be present even at rest).",
+      "text_fingerprint": "335d07f1ce5c8f12836c9ed2799854de2444f736468db33ebcfc9f069701a237",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 123,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 5
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::9#124",
+      "clause_id": "9",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "9. Major Organ/Bone Marrow Transplant: Actual undergoing of a transplant of heart,\nlung, liver, kidney, or pancreas due to irreversible end-stage failure, or human bone marrow\nusing haematopoietic stem cells, confirmed by a specialist medical practitioner. Excluded:\nother stem-cell transplants and islets of Langerhans transplants.",
+      "text_fingerprint": "7ac1b7bc60cd00705cbb9e147a918631dcba44d8f60fb3448b064ec9eb74787c",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 124,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 4
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::10#125",
+      "clause_id": "10",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "10. Multiple Sclerosis with Persisting Symptoms: Definite occurrence supported by typical\nMRI and CSF findings, continuous clinical motor/sensory impairment for at least 6 months,\nand at least two clinically documented episodes at least one month apart. Excluded:\nneurological damage from SLE and HIV.",
+      "text_fingerprint": "e627cae774a8c8fdc818a3fa1e6f0ec433ec7fe2fd8f88453dfd3ffee2ed61cc",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 125,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 4
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::11#126",
+      "clause_id": "11",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "11. Coma of Specified Severity: State of unconsciousness with no response to external stimuli\ncontinuously for at least 96 hours, requiring life support measures, and resulting in permanent\nneurological deficit assessed at least 30 days after onset, confirmed by a specialist medical\npractitioner. Excluded: coma resulting directly from alcohol or drug abuse.",
+      "text_fingerprint": "0d9e790bb6c9581a3553a1a6e8e104dd4abdaab16d64ab49e72b4b65d722f35f",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 126,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 3
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::12#127",
+      "clause_id": "12",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "12. Total Blindness: Total, permanent and irreversible loss of all sight in both eyes as a result of\nsickness or accident, confirmed by an ophthalmologist and evidenced by specific test results.",
+      "text_fingerprint": "f233eaa4585cf2dd3cb5a6a9910f7dc574845687cb0c7125e9a280ee76609914",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 127,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 3
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::13#128",
+      "clause_id": "13",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "13. Permanent Paralysis of Limbs: Total and irreversible loss of use of two or more limbs as a\nresult of injury or disease of the brain or spinal cord, confirmed by a specialist medical\npractitioner as permanent and present for more than 3 months.",
+      "text_fingerprint": "51d7017b6b9e6d304c65fc5da6ecb27776dbea067afeff72a68056d1cb4f8a85",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 128,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 3
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::8#129",
+      "clause_id": "8",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "8. Pre-existing Disease Exclusion Waiver: It is hereby declared and agreed that Exclusion No.\n1 of the \"Exclusions\" stands deleted and Insurer will pay the expenses up to the limits and sub-\nlimits as mentioned in the Schedule against the insured persons. All other terms and conditions\nunder the policy remain unaltered.",
+      "text_fingerprint": "9bbdadcfc654db21b339015641eeb5519489019b3820d542ad948edbe21fcd7b",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 129,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 4
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::9#130",
+      "clause_id": "9",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "9. First 30 Days Exclusions Waiver: It is hereby declared and agreed that Exclusion No. 3 of the\n\"Exclusions\" stands deleted and Insurer will pay the expenses up to the limits and sub-limits as\nmentioned in the Schedule against the insured persons. All other terms and conditions under the\npolicy remain unaltered.",
+      "text_fingerprint": "2f85f4a59fdf64c104558a0538b03c3b60986d03826f09a64d4ec22815b0efce",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 130,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 5
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::10#131",
+      "clause_id": "10",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "10. Specified Disease Waiting Period Waiver: It is hereby declared and agreed that Exclusion\nNo. 2 of the \"Exclusions\" stands deleted and Insurer will pay the expenses up to the limits and\nsub-limits as mentioned in the Schedule against the insured persons. All other terms and\nconditions under the policy remain unaltered.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 37 of 39",
+      "text_fingerprint": "68485415806280c722296153eb2b0094b118e6389b7df3066b001855759029c7",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 131,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 5
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::11#132",
+      "clause_id": "11",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "11. Coverage for Ayurvedic Medicine: It is hereby declared and agreed that Ayurvedic Treatment\nis covered up to Sum Insured, subject to and for treatment taken as inpatient in a government\nhospital or in any institute recognised by government and/or accredited by Quality Council of\nIndia / National Accreditation Board on Health (NABH). The hospitalisation should be for a\nminimum period of 24 hours for being eligible for the reimbursement. All other terms and\nconditions under the policy remain unaltered.",
+      "text_fingerprint": "586267764b82ceb8a7dc6769d383d4a6e2fdaecc5b13c1441170d1d11b2cdaa2",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 132,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 4
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::12#133",
+      "clause_id": "12",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "12. Coverage for Homeopathic and Unani system of medicine: It is hereby declared and\nagreed that Homeopathy and Unani Treatment cover is covered up to Sum Insured, subject to and\nfor treatment taken as inpatient in a government hospital or in any institute recognised by\ngovernment and/or accredited by Quality Council of India / National Accreditation Board on\nHealth (NABH). The hospitalisation should be for a minimum period of 24 hours for being eligible\nfor the reimbursement. All other terms and conditions under the policy remain unaltered.",
+      "text_fingerprint": "aeda04984ef2c3079748fd928d972ec9a251e1027f93d6235398be70c24725f7",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 133,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 4
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::13#134",
+      "clause_id": "13",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "13. Exclusion of Domiciliary Hospitalisation: It is hereby declared and agreed that\nnotwithstanding anything to the contrary contained in the within written policy, the coverage\nunder this policy shall exclude any expenses for Domiciliary Hospitalisation. Subject otherwise to\nthe terms and conditions of this policy. All other terms and conditions under the policy remain\nunaltered.",
+      "text_fingerprint": "e018f1093d5179b6a6cb7dff0e1a3fea09f369bddedf9e024ddec8ce543e6065",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 134,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 4
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::14#135",
+      "clause_id": "14",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "14. Exclusion of Pre and Post Hospitalisation cover: It is hereby declared and agreed that\nnotwithstanding anything to the contrary contained in the within written policy, the coverage\nunder this policy shall exclude the expenses arising out of Pre & Post Hospitalisation. Subject\notherwise to the terms and conditions of this policy. All other terms and conditions under the\npolicy remain unaltered.",
+      "text_fingerprint": "92a27fd0f865f1657ab50dd7e88b82279c438d59cfe6925d85a4a6f2dcfef375",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 135,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::15#136",
+      "clause_id": "15",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "15. Coverage for Out Patient Treatment: It is hereby declared and agreed that We will cover\nOutpatient Treatment for the Insured Person, provided that: (i) Our maximum liability under this\nEndorsement for reimbursement of expenses will be limited to a maximum of 2% of the sum\ninsured during the entire policy period. Subject otherwise to the terms and conditions of this\npolicy. All other terms and conditions under the policy remain unaltered.",
+      "text_fingerprint": "51636c52002d39d1f5eade33b8ce2395a2dca197794c1609fca2e00011f2e092",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 136,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::16#137",
+      "clause_id": "16",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "16. Coverage for Dental Expenses: It is hereby declared and agreed that We will pay/reimburse\nthe Reasonable and Customary charges of any necessary dental treatment during the Policy Period\ntaken from a dentist by an Insured Person and Exclusion No. 13 stands deleted for all Insured\nPersons to this extent, provided that: (i) We will only pay for X-rays, extractions, amalgam or\ncomposite fillings, root canal treatments and prescribed drugs for the same; (ii) We will not pay\nfor any dental treatment that comprises cosmetic surgery, dentures, dental prosthesis, dental\nimplants, orthodontics, orthognathic surgery, jaw alignment or treatment for the\ntemporomandibular (jaw) joint, or upper and lower jaw bone surgery unless necessitated by an\nacute traumatic injury or cancer; and (iii) Our maximum liability under this Endorsement will be\nlimited to a maximum reimbursement of 2% of the sum insured for the entire policy period. All\nother terms and conditions under the policy remain unaltered.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 38 of 39",
+      "text_fingerprint": "f907c8fca055ba6723c9ffc24cc7b1f61f935ab533ef993afe54581ff75a4aab",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 137,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::17#138",
+      "clause_id": "17",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "17. Corporate Buffer (Additional Sum Insured for the total Group): It is hereby declared\nand agreed that an additional sum insured as stipulated in the schedule of the policy will be\navailable to the Insured which is in addition to the basic sum insured reflected in the policy\nschedule per person/family. We will provide a Corporate Floater as stated in the Policy Schedule\nduring the Policy Period subject to the following sub-limits: (a) This sum insured will be available\nfor those insured persons who have already exhausted their sum insured limit subject to a per\nperson limit; (b) However, the amount is restricted to coverage as stated in the Policy Schedule of\neach and every Illness in respect of each and every Insured person or His family (if applicable).\nThe Corporate Buffer will not be available for Maternity & Non-Allopathic Treatment / Claims. All\nother terms and conditions under the policy remain unaltered.",
+      "text_fingerprint": "e9f6267c97fa5bdfe0572bd691d8b313cf049285658b392ae3aeaac1688b7ecb",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 138,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::18#139",
+      "clause_id": "18",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "18. Coverage for Congenital External Defects: It is hereby agreed and declared that the\ncongenital external illness/disease/defect portion of Exclusion No. 14 under the policy stands\ndeleted (Internal Congenital Diseases being already covered under Scope of Cover Clause 12). All\nother terms and conditions of the policy remain unaltered.",
+      "text_fingerprint": "4753bd2387568c337bee2b55bad671e87405993370f66527b970fdeccd301adf",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 139,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::19#140",
+      "clause_id": "19",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "19. Voluntary Co-pay option: For all admissible claims insured person shall bear [__]% of all\neligible and admissible claims as per terms and conditions of insurance and as stated in the policy\nschedule. All other terms and conditions of the policy remain unaltered.",
+      "text_fingerprint": "ba26ccffeef3c37321568125a5b87afe5650cbfd8bcd4eab2b46f603a81566a2",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 140,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::20#141",
+      "clause_id": "20",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "20. Enhancement of Room rent sub-limits: It is hereby agreed and declared that Room, Board\n& Nursing Charges as provided by the hospital/nursing home stands enhanced to [__]% of the\nSum Insured max Rs. [____]/- for Normal Room per day and up to [__]% of the Sum Insured\nper day max Rs. [____]/- if admitted to Intensive Care Unit. All other terms and conditions of the\npolicy remain unaltered.",
+      "text_fingerprint": "c0a3a099654663ae864bfe73e084f00d9f5b9fc3e2929cbda896710c743a7d09",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 141,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    },
+    {
+      "stable_clause_id": "Health_v1::root::none::21#142",
+      "clause_id": "21",
+      "doc_id": "Health_v1",
+      "version_num": 2,
+      "text": "21. Family Floater Cover: It is hereby agreed and declared that this policy covers the Primary\nInsured and his Family as defined in the policy on a Family Floater basis under which the Policy\ndefinition of the Sum Insured shall be replaced with the following: Sum Insured means the sum\nshown in the Schedule which represents Our maximum liability for any and all claims made by the\nPrimary Insured and all Dependents during the Policy Period, except where a particular benefit is\nexpressed to be subject to its own limit in which case that limit, which is subject to the Sum\nInsured, represents Our maximum liability for any and all claims made by the Primary Insured\nand all Dependents in respect of that benefit.\nSBI General Insurance Company Limited | Corporate & Registered Office: Fulcrum Building, 9th Floor, A & B Wing,\nSahar Road, Andheri (East), Mumbai - 400099. | CIN: U66000MH2009PLC190546 | Toll-free: 1800 102 1111 | Email:\ncustomer.care@sbigeneral.in | Website: www.sbigeneral.in | IRDAI Reg. No.: 144 | Group Health Insurance Policy\nUIN: SBIHLGP21330V022021. SBI Logo displayed belongs to State Bank of India and is used by SBI General\nInsurance Company Limited under license. SBI General Insurance and SBI are separate legal entities, and SBI is\nworking as Corporate Agent of the company for sourcing of insurance products.\nSBI General Insurance — Group Health Insurance Policy Wording (Revised) Page 39 of 39",
+      "text_fingerprint": "68b70527a6873fba8f6e1f21043c90b2002b79cda286c7f6026fc6db9042b578",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 142,
+      "metadata": {
+        "source_doc": "group_health_insurance_policy_wording_revised.pdf",
+        "occurrence_index": 2
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "group_health_insurance_policy_wording_revised.pdf",
+    "source": "incremental_update",
+    "user_id": "user_8fc8e2272bf7988c780aeb65"
+  }
+}

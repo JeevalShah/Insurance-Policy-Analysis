@@ -1,0 +1,40 @@
+{
+  "document_id": "MOTOR_CLAIMS_POLICY_001",
+  "record_count": 1,
+  "records": [
+    {
+      "update_id": "e386cffd-ebce-4570-9da3-b7922787b3b3",
+      "document_id": "MOTOR_CLAIMS_POLICY_001",
+      "session_id": "session_user_0ab4337958f1096df7d4d911_1794674263",
+      "old_version": 1,
+      "new_version": 2,
+      "timestamp": 1794674266.4519608,
+      "status": "failed",
+      "added_count": 0,
+      "modified_count": 0,
+      "deleted_count": 0,
+      "unchanged_count": 0,
+      "nodes_created": 0,
+      "nodes_updated": 0,
+      "nodes_deactivated": 0,
+      "relationships_deactivated": 0,
+      "relationships_created": 0,
+      "duration_seconds": 3.14,
+      "errors": [
+        "Transaction closed"
+      ],
+      "manifest_id": null,
+      "manifest_summary": {
+        "added_count": 1,
+        "modified_count": 4,
+        "deleted_count": 1,
+        "unchanged_count": 12,
+        "split_count": 0,
+        "merged_count": 0,
+        "ambiguous_count": 0,
+        "total_changes": 6
+      },
+      "details": {}
+    }
+  ]
+}

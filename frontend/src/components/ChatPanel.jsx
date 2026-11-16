@@ -1,5 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { sendChatMessage, extractErrorMessage } from '../api.js'
+import {
+  sendChatMessage,
+  getUserDocuments,
+  getRegulatoryBaselines,
+  getDocumentVersions,
+  extractErrorMessage
+} from '../api.js'
 
 export default function ChatPanel({ sessionId }) {
   const [messages, setMessages] = useState([])
@@ -7,6 +13,66 @@ export default function ChatPanel({ sessionId }) {
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState(null)
   const logRef = useRef(null)
+
+  // Document and version selectors
+  const [savedDocs, setSavedDocs] = useState([])
+  const [selectedDocId, setSelectedDocId] = useState(null)
+  const [docVersions, setDocVersions] = useState([])
+  const [selectedVersion, setSelectedVersion] = useState(null)
+
+  // Regulatory baseline selector
+  const [baselines, setBaselines] = useState([])
+  const [selectedBaselineId, setSelectedBaselineId] = useState(null)
+  const [loadingDocs, setLoadingDocs] = useState(true)
+
+  // Fetch documents and baselines on mount
+  useEffect(() => {
+    async function loadMetadata() {
+      setLoadingDocs(true)
+      try {
+        const [docs, baseList] = await Promise.all([
+          getUserDocuments(),
+          getRegulatoryBaselines()
+        ])
+        setSavedDocs(docs)
+        setBaselines(baseList)
+
+        // Find active baseline
+        const activeBase = baseList.find((b) => b.is_active === 1) || baseList[0]
+        if (activeBase) setSelectedBaselineId(activeBase.baseline_id)
+
+        // Find initial policy doc
+        const policyDocs = docs.filter((d) => d.doc_type === 'policy')
+        const initialDoc = policyDocs.length > 0 ? policyDocs[0] : docs[0]
+        if (initialDoc) {
+          setSelectedDocId(initialDoc.doc_id)
+          setSelectedVersion(initialDoc.current_version)
+        }
+      } catch (e) {
+        console.warn('Failed to load chat metadata:', e)
+      } finally {
+        setLoadingDocs(false)
+      }
+    }
+    loadMetadata()
+  }, [])
+
+  // When selectedDocId changes, load available versions
+  useEffect(() => {
+    if (!selectedDocId) {
+      setDocVersions([])
+      return
+    }
+    getDocumentVersions(selectedDocId)
+      .then((vers) => {
+        setDocVersions(vers)
+        if (vers.length > 0) {
+          const doc = savedDocs.find((d) => d.doc_id === selectedDocId)
+          setSelectedVersion(doc?.current_version || vers[vers.length - 1].version_num)
+        }
+      })
+      .catch((e) => console.warn('Could not fetch versions for doc:', e))
+  }, [selectedDocId, savedDocs])
 
   useEffect(() => {
     if (logRef.current) {
@@ -18,14 +84,30 @@ export default function ChatPanel({ sessionId }) {
     const message = input.trim()
     if (!message || isSending) return
 
+    if (!selectedDocId) {
+      setError('Select a saved policy document before asking a question.')
+      return
+    }
+
     setMessages((prev) => [...prev, { role: 'user', content: message }])
     setInput('')
     setIsSending(true)
     setError(null)
 
     try {
-      const data = await sendChatMessage(sessionId, message)
-      setMessages((prev) => [...prev, { role: 'assistant', content: data.answer, sources: data.sources }])
+      const data = await sendChatMessage(
+        sessionId,
+        message,
+        [],
+        selectedDocId,
+        selectedVersion,
+        selectedBaselineId
+      )
+      setMessages((prev) => [...prev, {
+        role: 'assistant',
+        content: data.answer,
+        sources: data.sources || []
+      }])
     } catch (err) {
       setError(extractErrorMessage(err))
     } finally {
@@ -33,44 +115,188 @@ export default function ChatPanel({ sessionId }) {
     }
   }
 
+  const selectedDoc = savedDocs.find((d) => d.doc_id === selectedDocId)
+  const selectedBase = baselines.find((b) => b.baseline_id === selectedBaselineId)
+
   return (
     <div className="chat-panel">
-      <span className="eyebrow">Step 03</span>
-      <h1 className="page-title">Query the file</h1>
+      <span className="eyebrow">Graph RAG Intelligence</span>
+      <h1 className="page-title">Version-Aware Regulatory Chatbot</h1>
       <p className="page-lede">
-        Ask about specific clauses, why a relationship was classified a certain
-        way, or what else the regulation touches. Answers are grounded in the
-        retrieved policy clauses.
+        Query how specific policy clauses comply with, conflict with, or support regulatory requirements.
+        Answers are grounded in pre-computed knowledge graph relationships and source clauses.
       </p>
+
+      {/* Selectors Bar */}
+      <div style={{
+        marginBottom: '16px',
+        padding: '12px 14px',
+        backgroundColor: 'var(--surface, #f8fafc)',
+        border: '1px solid var(--line, #e2e8f0)',
+        borderRadius: '4px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '12px',
+        flexWrap: 'wrap'
+      }}>
+        {/* Policy Document */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted, #64748b)', textTransform: 'uppercase' }}>
+            Policy Doc:
+          </span>
+          {loadingDocs ? (
+            <span style={{ fontSize: '12px', color: 'var(--muted, #64748b)' }}>Loading…</span>
+          ) : savedDocs.length === 0 ? (
+            <span style={{ fontSize: '12px', color: '#dc2626' }}>No documents uploaded.</span>
+          ) : (
+            <select
+              value={selectedDocId || ''}
+              onChange={(e) => {
+                setSelectedDocId(e.target.value || null)
+                setMessages([])
+                setError(null)
+              }}
+              style={{
+                padding: '4px 8px',
+                fontSize: '12px',
+                border: '1px solid var(--line, #e2e8f0)',
+                borderRadius: '3px',
+                backgroundColor: '#fff',
+                minWidth: '180px'
+              }}
+            >
+              {savedDocs.map((d) => (
+                <option key={d.doc_id} value={d.doc_id}>
+                  {d.filename || d.title} ({d.doc_type})
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        {/* Policy Version */}
+        {docVersions.length > 0 && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted, #64748b)', textTransform: 'uppercase' }}>
+              Version:
+            </span>
+            <select
+              value={selectedVersion || ''}
+              onChange={(e) => setSelectedVersion(Number(e.target.value))}
+              style={{
+                padding: '4px 8px',
+                fontSize: '12px',
+                border: '1px solid var(--line, #e2e8f0)',
+                borderRadius: '3px',
+                backgroundColor: '#fff'
+              }}
+            >
+              {docVersions.map((v) => (
+                <option key={v.version_num} value={v.version_num}>
+                  v{v.version_num} {v.is_active ? '(Active)' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {/* Regulatory Baseline */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted, #64748b)', textTransform: 'uppercase' }}>
+            Regulatory Baseline:
+          </span>
+          {baselines.length === 0 ? (
+            <span style={{ fontSize: '12px', color: 'var(--muted)' }}>Default (All active regulations)</span>
+          ) : (
+            <select
+              value={selectedBaselineId || ''}
+              onChange={(e) => {
+                setSelectedBaselineId(e.target.value || null)
+                setMessages([])
+              }}
+              style={{
+                padding: '4px 8px',
+                fontSize: '12px',
+                border: '1px solid var(--line, #e2e8f0)',
+                borderRadius: '3px',
+                backgroundColor: '#fff',
+                minWidth: '200px'
+              }}
+            >
+              {baselines.map((b) => (
+                <option key={b.baseline_id} value={b.baseline_id}>
+                  {b.baseline_name} {b.is_active ? '★ (Active)' : ''}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      </div>
 
       {error && <div className="error-banner">{error}</div>}
 
       <div className="chat-log" ref={logRef}>
         {messages.length === 0 && (
-          <div className="chat-typing">No questions yet — ask about a clause or classification above.</div>
+          <div className="chat-typing">
+            {savedDocs.length === 0
+              ? 'Upload a regulatory baseline and policy document via Document Management to begin.'
+              : selectedDocId
+              ? `Querying: ${selectedDoc?.filename || selectedDocId} (v${selectedVersion || 1}) against ${selectedBase?.baseline_name || 'Active Baseline'}. Ask any compliance or dependency question.`
+              : 'Select a saved policy document above to start.'}
+          </div>
         )}
         {messages.map((m, i) => (
           <div className={`chat-bubble ${m.role}`} key={i}>
-            {m.content}
+            <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.5' }}>{m.content}</div>
             {m.role === 'assistant' && m.sources && m.sources.length > 0 && (
-              <div className="chat-sources">
-                Grounded in: {m.sources.map((s) => `Clause ${s.clause_id}`).join(', ')}
+              <div style={{
+                marginTop: '10px',
+                paddingTop: '8px',
+                borderTop: '1px solid rgba(0,0,0,0.1)',
+                fontSize: '11px'
+              }}>
+                <div style={{ fontWeight: 600, color: 'var(--ink)', marginBottom: '4px' }}>
+                  Grounded Evidence Paths:
+                </div>
+                {m.sources.map((s, idx) => (
+                  <div key={idx} style={{
+                    marginBottom: '4px',
+                    padding: '4px 8px',
+                    backgroundColor: 'rgba(0,0,0,0.03)',
+                    borderRadius: '3px'
+                  }}>
+                    <strong>Policy {s.policy_id}</strong> &rarr;{' '}
+                    <span style={{
+                      fontWeight: 600,
+                      color: s.relationship === 'CONFLICTS_WITH' ? '#c0392b' : s.relationship === 'COMPLIES_WITH' ? '#27ae60' : '#2980b9'
+                    }}>
+                      [{s.relationship}]
+                    </span>{' '}
+                    &rarr; Regulatory {s.regulatory_id}
+                    {s.reasoning && <div style={{ color: 'var(--muted)', marginTop: '2px' }}>{s.reasoning}</div>}
+                  </div>
+                ))}
               </div>
             )}
           </div>
         ))}
-        {isSending && <div className="chat-typing">Thinking…</div>}
+        {isSending && <div className="chat-typing">Reasoning against knowledge graph & clauses…</div>}
       </div>
 
       <div className="chat-input-row">
         <input
           type="text"
-          placeholder="e.g. Why was Clause 2.1 marked redundant?"
+          placeholder={selectedDocId ? 'e.g. Which policy clauses are affected by the latest waiting period amendment?' : 'Select a document above first'}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') handleSend() }}
+          disabled={!selectedDocId || savedDocs.length === 0}
         />
-        <button className="btn btn-primary" onClick={handleSend} disabled={isSending || !input.trim()}>
+        <button
+          className="btn btn-primary"
+          onClick={handleSend}
+          disabled={isSending || !input.trim() || !selectedDocId || savedDocs.length === 0}
+        >
           Ask
         </button>
       </div>

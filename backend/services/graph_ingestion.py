@@ -35,6 +35,8 @@ from reasoning.graph_store import (
     ALL_COMPLIANCE_RELS,
     ensure_indexes,
 )
+from reasoning.llm_cache import llm_cache
+from embeddings.embedding_cache import compute_text_fingerprint
 
 logger = logging.getLogger(__name__)
 
@@ -361,29 +363,52 @@ class GraphIngestionPipeline:
             for c in data.get('candidates', [])
         ]
 
-        response_schema = {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "policy_id": {"type": "string", "enum": [str(c["policy_id"]) for c in policy_candidates]},
-                    "relationship": {
-                        "type": "string",
-                        "enum": ["CONFLICTS_WITH", "COMPLIES_WITH", "SUPPORTS", "IS_REDUNDANT", "NONE"],
-                    },
-                    "reasoning": {"type": "string"},
-                },
-                "required": ["policy_id", "relationship", "reasoning"],
-                "additionalProperties": False,
-            },
-            "minItems": len(policy_candidates),
-            "maxItems": len(policy_candidates),
+        edges_written = 0
+        unrelated_written = 0
+        candidate_ids = {
+            str(candidate.get("clause_id") or candidate.get("id") or "")
+            for candidate in data.get("candidates", [])
         }
-        # line 347 replace if not working
-        # Policies:
-                #  {json.dumps([{'policy_id': c['clause_id'], 'text': c['text']} for c in data['candidates']], indent=2)}
+        candidate_ids.discard("")
 
-        prompt = f"""
+        reg_fp = compute_text_fingerprint(data['reg_text'])
+        classifications = []
+        uncached_candidates = []
+
+        # Check LLM Classification Cache for each candidate
+        for c in policy_candidates:
+            pol_fp = compute_text_fingerprint(c['text'])
+            cached = llm_cache.get(reg_fp, pol_fp, self.model)
+            if cached:
+                classifications.append({
+                    "policy_id": c["policy_id"],
+                    "relationship": cached["relationship"],
+                    "reasoning": cached["reasoning"]
+                })
+            else:
+                uncached_candidates.append(c)
+
+        if uncached_candidates:
+            response_schema = {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "policy_id": {"type": "string", "enum": [str(c["policy_id"]) for c in uncached_candidates]},
+                        "relationship": {
+                            "type": "string",
+                            "enum": ["CONFLICTS_WITH", "COMPLIES_WITH", "SUPPORTS", "IS_REDUNDANT", "NONE"],
+                        },
+                        "reasoning": {"type": "string"},
+                    },
+                    "required": ["policy_id", "relationship", "reasoning"],
+                    "additionalProperties": False,
+                },
+                "minItems": len(uncached_candidates),
+                "maxItems": len(uncached_candidates),
+            }
+
+            prompt = f"""
         Compare the regulatory clause with every policy clause. These clauses concern the same subject because they were retrieved as candidates. Classify their substantive relationship; do not label a pair NONE merely because the wording differs.
 
         Use CONFLICTS_WITH when requirements cannot both be satisfied, including different deadlines or limits. Use COMPLIES_WITH when the policy meets the regulatory requirement. Use SUPPORTS when the policy adds a compatible control that advances the requirement. Use IS_REDUNDANT when it repeats the same obligation without adding a distinct control. Use NONE only when the clauses have no meaningful compliance relationship.
@@ -393,7 +418,7 @@ class GraphIngestionPipeline:
 
         
         Policies:
-        {json.dumps(policy_candidates, ensure_ascii=False)}
+        {json.dumps(uncached_candidates, ensure_ascii=False)}
         
         Evaluate each policy against the regulation. Return a structured JSON array. 
         For each policy, provide:
@@ -403,108 +428,109 @@ class GraphIngestionPipeline:
         
         Output ONLY valid, raw JSON. Do not include markdown backticks (```), explanations, or conversational filler. Your entire response must be parsable by json.loads.
         """
-        
-        edges_written = 0
-        unrelated_written = 0
-        candidate_ids = {
-            str(candidate.get("clause_id") or candidate.get("id") or "")
-            for candidate in data.get("candidates", [])
-        }
-        candidate_ids.discard("")
-        try:
-            client = self.classifier.llm if hasattr(self.classifier, 'llm') else self.classifier
-            
-            # Constrain the response to one result per retrieved candidate.
-            # Fall back to ordinary JSON mode for older Ollama versions that
-            # do not accept JSON Schema as the format argument.
-            try:
-                response = client.predict(prompt, format=response_schema).strip()
-            except Exception as schema_error:
-                logger.warning(
-                    "Structured output was rejected for reg %s; retrying in JSON mode: %s",
-                    reg_id,
-                    schema_error,
-                )
-                response = client.predict(prompt, format="json").strip()
-            
-            # Sanitize the LLM Output Before Parsing
-            clean_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", response, flags=re.MULTILINE)
-            match = re.search(r"(\{.*\}|\[.*\])", clean_text, re.DOTALL)
-            if match:
-                clean_text = match.group(1)
-            
-            classifications = json.loads(clean_text)
-            
-            # FIX: Ensure classifications is always a list
-            if isinstance(classifications, dict):
-                classifications = [classifications]
-            elif not isinstance(classifications, list):
-                classifications = []
 
-            # Some model versions still omit items despite the schema. Keep
-            # every retrieved candidate classified so it does not appear as
-            # silently unclassified in the graph/dashboard.
-            returned_ids = {
-                str(item.get("policy_id", "")).strip()
-                for item in classifications
-                if isinstance(item, dict)
-            }
-            missing_ids = candidate_ids - returned_ids
-            if missing_ids:
-                logger.warning(
-                    "Classifier omitted %d candidate(s) for reg %s; marking omitted results NOT_RELATED",
-                    len(missing_ids),
-                    reg_id,
-                )
-                classifications.extend(
-                    {
-                        "policy_id": policy_id,
-                        "relationship": "NONE",
-                        "reasoning": "The classifier returned no result for this retrieved candidate; it is recorded as unrelated pending review.",
-                    }
-                    for policy_id in sorted(missing_ids)
-                )
-            
-            with driver.session() as session:
-                for item in classifications:
-                    # FIX: Guard against string outputs or malformed list items
-                    if not isinstance(item, dict):
-                        continue
-                        
-                    raw_label = str(item.get("relationship", "")).upper().strip()
-                    rel_type = LABEL_TO_REL_TYPE.get(raw_label, REL_NOT_RELATED)
-                    reasoning = item.get("reasoning", "")
-                    pol_id = str(item.get("policy_id", "")).strip()
-                    
-                    if not rel_type or not pol_id or pol_id not in candidate_ids:
-                        continue
-                        
-                    query = f"""
-                        MATCH (r:{NODE_REGULATORY} {{id: $rid, session_id: $sid}})
-                        MATCH (p:{NODE_POLICY}     {{id: $pid, session_id: $sid}})
-                        MERGE (r)-[e:{rel_type}]->(p)
-                        SET   e.classified_at = $ts,
-                              e.model         = $model,
-                              e.reasoning     = $reasoning
-                        """
-                    parameters = {
-                        "rid": reg_id,
-                        "sid": session_id,
-                        "pid": pol_id,
-                        "ts": int(time.time()),
-                        "model": self.model,
-                        "reasoning": reasoning
-                    }
-                    self._run_experiment_write(
-                        session, "neo4j_compliance_edge_writes", query, parameters
+            try:
+                client = self.classifier.llm if hasattr(self.classifier, 'llm') else self.classifier
+                try:
+                    response = client.predict(prompt, format=response_schema).strip()
+                except Exception as schema_error:
+                    logger.warning(
+                        "Structured output was rejected for reg %s; retrying in JSON mode: %s",
+                        reg_id,
+                        schema_error,
                     )
-                    edges_written += 1
-                    if rel_type == REL_NOT_RELATED:
-                        unrelated_written += 1
+                    response = client.predict(prompt, format="json").strip()
+                
+                # Sanitize the LLM Output Before Parsing
+                clean_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", response, flags=re.MULTILINE)
+                match = re.search(r"(\{.*\}|\[.*\])", clean_text, re.DOTALL)
+                if match:
+                    clean_text = match.group(1)
+                
+                new_classifications = json.loads(clean_text)
+                if isinstance(new_classifications, dict):
+                    new_classifications = [new_classifications]
+                elif not isinstance(new_classifications, list):
+                    new_classifications = []
+
+                # Cache newly classified pairs
+                cand_text_by_id = {str(c["policy_id"]): c["text"] for c in uncached_candidates}
+                for item in new_classifications:
+                    if isinstance(item, dict):
+                        p_id = str(item.get("policy_id", "")).strip()
+                        rel = str(item.get("relationship", "")).upper().strip()
+                        reason = item.get("reasoning", "")
+                        if p_id in cand_text_by_id:
+                            pol_fp = compute_text_fingerprint(cand_text_by_id[p_id])
+                            llm_cache.put(reg_fp, pol_fp, self.model, rel, reason)
+
+                classifications.extend(new_classifications)
+            except Exception as e:
+                logger.error(f"Failed to process batch for reg {reg_id}: {e}")
+                raise e
+        else:
+            logger.info(f"All {len(policy_candidates)} candidates for reg {reg_id} retrieved from LLM cache.")
+
+        # Some model versions still omit items despite the schema. Keep
+        # every retrieved candidate classified so it does not appear as
+        # silently unclassified in the graph/dashboard.
+        returned_ids = {
+            str(item.get("policy_id", "")).strip()
+            for item in classifications
+            if isinstance(item, dict)
+        }
+        missing_ids = candidate_ids - returned_ids
+        if missing_ids:
+            logger.warning(
+                "Classifier omitted %d candidate(s) for reg %s; marking omitted results NOT_RELATED",
+                len(missing_ids),
+                reg_id,
+            )
+            classifications.extend(
+                {
+                    "policy_id": policy_id,
+                    "relationship": "NONE",
+                    "reasoning": "The classifier returned no result for this retrieved candidate; it is recorded as unrelated pending review.",
+                }
+                for policy_id in sorted(missing_ids)
+            )
+        
+        with driver.session() as session:
+            for item in classifications:
+                # FIX: Guard against string outputs or malformed list items
+                if not isinstance(item, dict):
+                    continue
                     
-        except Exception as e:
-            logger.error(f"Failed to process batch for reg {reg_id}: {e}")
-            raise e
+                raw_label = str(item.get("relationship", "")).upper().strip()
+                rel_type = LABEL_TO_REL_TYPE.get(raw_label, REL_NOT_RELATED)
+                reasoning = item.get("reasoning", "")
+                pol_id = str(item.get("policy_id", "")).strip()
+                
+                if not rel_type or not pol_id or pol_id not in candidate_ids:
+                    continue
+                    
+                query = f"""
+                    MATCH (r:{NODE_REGULATORY} {{id: $rid, session_id: $sid}})
+                    MATCH (p:{NODE_POLICY}    {{id: $pid, session_id: $sid}})
+                    MERGE (r)-[e:{rel_type}]->(p)
+                    SET   e.classified_at = $ts,
+                          e.model         = $model,
+                          e.reasoning     = $reasoning
+                    """
+                parameters = {
+                    "rid": reg_id,
+                    "sid": session_id,
+                    "pid": pol_id,
+                    "ts": int(time.time()),
+                    "model": self.model,
+                    "reasoning": reasoning
+                }
+                self._run_experiment_write(
+                    session, "neo4j_compliance_edge_writes", query, parameters
+                )
+                edges_written += 1
+                if rel_type == REL_NOT_RELATED:
+                    unrelated_written += 1
             
         return edges_written, unrelated_written
 

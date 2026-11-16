@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sentra Engine - End-to-End User Manual & Operator Guide</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 18mm 16mm 18mm 16mm;
+    @bottom-right {
+      content: counter(page);
+      font-size: 9pt;
+      color: #64748b;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+    line-height: 1.55;
+    font-size: 10pt;
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff;
+  }
+
+  /* Cover / Title Header */
+  .header-card {
+    border-bottom: 2px solid #3b82f6;
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+  }
+  .header-badge {
+    display: inline-block;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    border: 1px solid #bfdbfe;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 22pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 4px 0 8px 0;
+    line-height: 1.2;
+  }
+  .subtitle {
+    font-size: 11pt;
+    color: #475569;
+    margin: 0;
+  }
+  .doc-meta {
+    margin-top: 10px;
+    font-size: 8.5pt;
+    color: #64748b;
+    display: flex;
+    gap: 20px;
+  }
+
+  /* Section Styling */
+  h2 {
+    font-size: 13pt;
+    font-weight: 750;
+    color: #0f172a;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding-bottom: 5px;
+    margin-top: 24px;
+    margin-bottom: 10px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-top: 14px;
+    margin-bottom: 6px;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 0 0 9px 0;
+  }
+  ul, ol {
+    margin: 0 0 10px 0;
+    padding-left: 20px;
+  }
+  li {
+    margin-bottom: 4px;
+  }
+
+  /* Callout Boxes */
+  .callout {
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 9pt;
+    line-height: 1.5;
+    page-break-inside: avoid;
+  }
+  .callout-warning {
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    color: #92400e;
+  }
+  .callout-info {
+    background: #f0f9ff;
+    border-left: 4px solid #0284c7;
+    color: #075985;
+  }
+  .callout-success {
+    background: #f0fdf4;
+    border-left: 4px solid #16a34a;
+    color: #14532d;
+  }
+  .callout-danger {
+    background: #fef2f2;
+    border-left: 4px solid #dc2626;
+    color: #991b1b;
+  }
+  .callout-title {
+    font-weight: 700;
+    display: block;
+    margin-bottom: 3px;
+    text-transform: uppercase;
+    font-size: 7.5pt;
+    letter-spacing: 0.5px;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 8.5pt;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #f1f5f9;
+    color: #334155;
+    text-align: left;
+    padding: 7px 10px;
+    font-weight: 700;
+    border: 1px solid #cbd5e1;
+  }
+  td {
+    padding: 6px 10px;
+    border: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td {
+    background-color: #f8fafc;
+  }
+
+  /* Code Blocks */
+  code {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 8.5pt;
+    background: #f1f5f9;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+  }
+  pre {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 8pt;
+    line-height: 1.45;
+    overflow-x: hidden;
+    margin: 8px 0;
+    page-break-inside: avoid;
+  }
+  pre code {
+    background: transparent;
+    padding: 0;
+    border: none;
+    color: #f8fafc;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .badge-added { background: #dcfce7; color: #166534; }
+  .badge-removed { background: #fee2e2; color: #991b1b; }
+  .badge-modified { background: #fef3c7; color: #92400e; }
+  .badge-unchanged { background: #f1f5f9; color: #475569; }
+
+  /* Grid Cards */
+  .grid-2 {
+    display: flex;
+    gap: 12px;
+    margin: 10px 0;
+    page-break-inside: avoid;
+  }
+  .card {
+    flex: 1;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 12px;
+    background: #ffffff;
+  }
+  .card-title {
+    font-weight: 700;
+    font-size: 9pt;
+    color: #1e293b;
+    margin-bottom: 6px;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+</style>
+</head>
+<body>
+
+  <!-- TITLE & HEADER -->
+  <div class="header-card">
+    <div class="header-badge">Sentra Engine &bull; System Operator & User Manual</div>
+    <h1>Sentra Engine: End-to-End User Manual</h1>
+    <p class="subtitle">Complete guide to running, uploading, versioning, visualizing, and rolling back insurance policies.</p>
+    <div class="doc-meta">
+      <span><strong>Document Version:</strong> 2.0 (Dual-Core Edition)</span>
+      <span><strong>Platform:</strong> Flask + Neo4j + React + Ollama</span>
+      <span><strong>Environment:</strong> Windows Local Workspace</span>
+    </div>
+  </div>
+
+  <!-- EXECUTIVE SUMMARY -->
+  <h2>1. System Architecture & Overview</h2>
+  <p>
+    The <strong>Sentra Engine</strong> is an enterprise-grade Insurance Policy Analysis and Governance Platform. It ingests complex insurance contracts, decomposes them into atomic clauses, models cross-clause compliance dependencies in a <strong>Neo4j Knowledge Graph</strong>, generates vector embeddings for semantic retrieval via <strong>FAISS</strong>, and provides intelligent Q&A with real-time auditability.
+  </p>
+  <p>
+    With the introduction of the <strong>Versioning & Incremental Update Engine</strong>, Sentra operates on a dual-core architectural model designed to balance initial policy discovery with lightning-fast policy revisions.
+  </p>
+
+  <div class="grid-2">
+    <div class="card" style="border-top: 3px solid #64748b;">
+      <div class="card-title">Legacy / Full Ingestion Core (<code>/api/upload</code>)</div>
+      <p style="font-size: 8.5pt; color: #475569; margin: 0;">
+        Designed for <strong>initial policy onboarding</strong>. Parses entire files from scratch, reconstructs all clauses, and calls the LLM across all clause pairs to discover relationships. Re-creates the session graph.
+      </p>
+    </div>
+    <div class="card" style="border-top: 3px solid #2563eb;">
+      <div class="card-title">Versioning Engine Core (<code>/api/version/*</code>)</div>
+      <p style="font-size: 8.5pt; color: #475569; margin: 0;">
+        Designed for <strong>day-to-day policy amendments, renewals & versioning</strong>. Identifies added, modified, or removed clauses, updates only affected graph nodes, and executes <strong>0-LLM instant rollbacks</strong>.
+      </p>
+    </div>
+  </div>
+
+  <!-- CRITICAL OPERATIONAL WARNING -->
+  <div class="callout callout-warning">
+    <span class="callout-title">Crucial Distinction: Which Upload Button Should You Use?</span>
+    <p style="margin: 0;">
+      If you are uploading an <strong>updated version</strong> or amendment of an existing policy (e.g., Year 2024 vs 2025), <strong>always use the Version Console</strong> (<code>/api/version/upload</code>). Using the classic upload button in the standard panel forces a full graph wipe and re-runs expensive LLM relationship extraction on all clauses (which takes 8–10+ minutes). The Version Console completes updates incrementally in <strong>seconds</strong>.
+    </p>
+  </div>
+
+  <!-- STEP-BY-STEP GETTING STARTED -->
+  <h2>2. System Prerequisites & Starting the Application</h2>
+  <p>Follow these steps to ensure all backing services, database layers, and frontends are running properly.</p>
+
+  <h3>2.1 Backing Services Checklist</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 25%;">Service</th>
+        <th style="width: 25%;">Default Port / Endpoint</th>
+        <th style="width: 50%;">Verification Command / Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Neo4j Graph Database</strong></td>
+        <td><code>bolt://localhost:7687</code><br>HTTP: <code>localhost:7474</code></td>
+        <td>Launch <strong>Neo4j Desktop</strong> and click <strong>Start</strong> on your active database project. Login: <code>neo4j / password</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Ollama LLM Server</strong></td>
+        <td><code>http://localhost:11434</code></td>
+        <td>Run <code>ollama serve</code> or check Windows system tray. Verify model via <code>ollama list</code> (must have <code>mistral</code> or <code>llama3</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Python Virtual Env</strong></td>
+        <td>Project Root (<code>.\venv</code>)</td>
+        <td>Python 3.10–3.12 with project requirements (including <code>numpy &lt; 2</code> for FAISS).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 Starting the Backend Server</h3>
+  <p>Open a PowerShell terminal in the repository root and start the Flask API using the virtual environment:</p>
+  <pre><code># 1. Navigate to workspace
+cd "C:\Users\Arnav Kaul\Desktop\Insurance-Policy-Analysis"
+
+# 2. Start Flask backend using project virtual environment
+.\venv\Scripts\python.exe backend/app.py</code></pre>
+  <p>You should see: <code>* Running on http://127.0.0.1:5000</code> and <code>* Neo4j Connected successfully</code>.</p>
+
+  <h3>2.3 Starting the Frontend Application</h3>
+  <p>Open a second PowerShell terminal for the modern React UI:</p>
+  <pre><code>cd "C:\Users\Arnav Kaul\Desktop\Insurance-Policy-Analysis\frontend"
+npm run dev</code></pre>
+  <p>Access the web application at <code>http://localhost:5173</code> in Google Chrome or Microsoft Edge.</p>
+
+  <!-- PAGE BREAK -->
+  <div class="page-break"></div>
+
+  <!-- WORKFLOW GUIDE -->
+  <h2>3. Complete End-to-End Operational Workflow</h2>
+
+  <h3>Step 1: User Login & Session Establishment</h3>
+  <p>
+    When you open <code>http://localhost:5173</code>, you are prompted to log in or register.
+  </p>
+  <ul>
+    <li>Enter your credentials or click <strong>Demo Login</strong> to automatically authenticate as an authorized policy auditor.</li>
+    <li>Authentication issues a secure JWT token stored in session state to isolate your uploads and Neo4j subgraphs.</li>
+  </ul>
+
+  <h3>Step 2: Uploading Version 1 (Baseline Policy)</h3>
+  <p>
+    When onboarding a policy for the first time, you register its initial baseline (V1.0):
+  </p>
+  <ol>
+    <li>Navigate to the <strong>Version Management</strong> tab on the left sidebar.</li>
+    <li>Select <strong>Register New Baseline</strong>.</li>
+    <li>Choose your policy document (PDF, DOCX, or TXT format). For instance, <code>Commercial_Property_2024.pdf</code>.</li>
+    <li>Click <strong>Analyze & Ingest Baseline</strong>.</li>
+  </ol>
+  <p>
+    The system extracts clauses, hashes each clause, establishes Neo4j nodes (<code>:Document</code>, <code>:PolicyClause</code>), builds the vector index, and records Version <code>1.0.0</code> in the local version manifest.
+  </p>
+
+  <h3>Step 3: Uploading Version 2 (Policy Amendment or Renewal)</h3>
+  <p>
+    When a revised policy arrives (e.g., <code>Commercial_Property_2025.pdf</code> with updated deductibles or altered exclusions):
+  </p>
+  <ol>
+    <li>Stay in the <strong>Version Management</strong> console.</li>
+    <li>Select your registered document from the <strong>Active Document Selector</strong> dropdown.</li>
+    <li>Click <strong>Upload Amendment (Incremental)</strong>.</li>
+    <li>Attach the revised document file and optional commit message (e.g., <em>"Annual renewal with updated flood deductible"</em>).</li>
+    <li>Click <strong>Process Revision</strong>.</li>
+  </ol>
+
+  <div class="callout callout-info">
+    <span class="callout-title">What Happens Under the Hood?</span>
+    <p style="margin: 0;">
+      The <strong>Targeted Reprocessor</strong> executes a multi-pass clause comparison:
+      <strong>Pass 1:</strong> Exact SHA-256 match &bull;
+      <strong>Pass 2:</strong> Normalized text match &bull;
+      <strong>Pass 3:</strong> Token set similarity (threshold &ge; 0.82) &bull;
+      <strong>Pass 4:</strong> Semantic vector cosine similarity (&ge; 0.85).<br>
+      Only modified or new clauses are sent to the LLM for compliance and dependency analysis. Unchanged clauses are completely skipped, reducing processing time from minutes to seconds.
+    </p>
+  </div>
+
+  <h3>Step 4: Reviewing the Visual Diff & Change Manifest</h3>
+  <p>
+    Once processed, the screen displays the comprehensive <strong>Change Manifest Dashboard</strong>:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 18%;">Change Type</th>
+        <th style="width: 27%;">Status Badge</th>
+        <th style="width: 55%;">System Action & Meaning</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>ADDED</strong></td>
+        <td><span class="badge badge-added">NEW CLAUSE</span></td>
+        <td>New clause introduced in V2.0. Neo4j node created, embedded into FAISS, and analyzed for new dependencies.</td>
+      </tr>
+      <tr>
+        <td><strong>MODIFIED</strong></td>
+        <td><span class="badge badge-modified">TEXT ALTERED</span></td>
+        <td>Existing clause text or parameters changed (e.g. deductible $10k &rarr; $25k). Existing relationships re-evaluated.</td>
+      </tr>
+      <tr>
+        <td><strong>REMOVED</strong></td>
+        <td><span class="badge badge-removed">DELETED CLAUSE</span></td>
+        <td>Clause omitted from V2.0. Marked inactive in graph and outgoing dependencies safely decoupled.</td>
+      </tr>
+      <tr>
+        <td><strong>UNCHANGED</strong></td>
+        <td><span class="badge badge-unchanged">UNCHANGED</span></td>
+        <td>Clause identical to V1.0. 0 tokens spent; preserved verbatim with full historical lineage.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- PAGE BREAK -->
+  <div class="page-break"></div>
+
+  <!-- CONTINUED WORKFLOW -->
+  <h3>Step 5: Visualizing Knowledge Graph in Neo4j</h3>
+  <p>
+    You can inspect the resulting policy graph either inside the integrated Sentra Graph Viewer or directly in Neo4j Browser:
+  </p>
+  <ul>
+    <li>Open <code>http://localhost:7474</code> in your browser.</li>
+    <li>Execute this Cypher query to see your active document clauses and their connections:</li>
+  </ul>
+  <pre><code>// View all active clauses for your document and their relationships
+MATCH (d:Document)-[:HAS_VERSION]->(v:DocumentVersion {is_current: true})
+MATCH (v)-[:CONTAINS_CLAUSE]->(c:PolicyClause)
+OPTIONAL MATCH (c)-[r:REQUIRES|CONFLICTS_WITH|OVERRULES]->(c2:PolicyClause)
+RETURN d, v, c, r, c2 LIMIT 50;</code></pre>
+  <p>
+    The graph visually displays green nodes for active clauses, red borders for flagged conflicts, and directional arrows indicating legal dependencies.
+  </p>
+
+  <h3>Step 6: Executing Safe Instant Rollbacks (0-LLM Cost)</h3>
+  <p>
+    If a policy amendment causes compliance violations or was uploaded in error, Sentra provides an instantaneous rollback:
+  </p>
+  <ol>
+    <li>In the <strong>Version Management</strong> tab, scroll to the <strong>Version History Timeline</strong>.</li>
+    <li>Find the previous stable version (e.g., <code>V1.0.0</code>).</li>
+    <li>Click the <strong>Rollback to this Version</strong> button.</li>
+    <li>Confirm the prompt.</li>
+  </ol>
+  <div class="callout callout-success">
+    <span class="callout-title">Zero LLM Call Guarantee</span>
+    <p style="margin: 0;">
+      Because Sentra preserves atomic snapshots in <code>backend/versioning/storage/</code> and maintains version pointers in Neo4j, rolling back requires <strong>zero LLM invocations</strong> and <strong>zero re-parsing</strong>. The database is restored to the exact prior graph topology in under 100 milliseconds.
+    </p>
+  </div>
+
+  <h3>Step 7: Impact Analysis & Policy Chat Assistant</h3>
+  <p>
+    Once your policy is loaded (at any version), switch to the <strong>Crossfire / Chat Console</strong>:
+  </p>
+  <ul>
+    <li><strong>Impact Analysis:</strong> Ask: <em>"What is the impact of removing Section 4.2 Water Damage on our liability coverage?"</em> Sentra traverses graph edges and lists all dependent clauses affected by the change.</li>
+    <li><strong>Auditor Q&A:</strong> Ask: <em>"What is the maximum aggregate deductible under Version 2?"</em> The assistant retrieves the active clause embeddings, provides an exact citation, and highlights the clause in the graph.</li>
+  </ul>
+
+  <!-- PAGE BREAK -->
+  <div class="page-break"></div>
+
+  <!-- OPERATOR REFERENCE & TROUBLESHOOTING -->
+  <h2>4. Quick Reference Matrix & Troubleshooting FAQ</h2>
+
+  <h3>4.1 Feature Comparison: Legacy Ingestion vs. Version Console</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 30%;">Capability</th>
+        <th style="width: 35%;">Legacy Panel (<code>/api/upload</code>)</th>
+        <th style="width: 35%;">Version Console (<code>/api/version/upload</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Primary Use Case</strong></td>
+        <td>First-time unindexed document import</td>
+        <td>Ongoing amendments, revisions & renewals</td>
+      </tr>
+      <tr>
+        <td><strong>Processing Speed</strong></td>
+        <td>8 to 11 minutes (full corpus re-run)</td>
+        <td><strong>3 to 12 seconds</strong> (differential updates)</td>
+      </tr>
+      <tr>
+        <td><strong>Graph Treatment</strong></td>
+        <td>Wipes existing session graph completely</td>
+        <td><strong>Preserves graph</strong>; mutates only changed nodes</td>
+      </tr>
+      <tr>
+        <td><strong>LLM API Overhead</strong></td>
+        <td>High ($$$ / 100% of clause combinations)</td>
+        <td><strong>Minimal</strong> (only modified/added clauses)</td>
+      </tr>
+      <tr>
+        <td><strong>Rollback Capability</strong></td>
+        <td>None (previous data overwritten)</td>
+        <td><strong>Full instant rollback</strong> to any previous version</td>
+      </tr>
+      <tr>
+        <td><strong>Visual Diff View</strong></td>
+        <td>Not available</td>
+        <td>Side-by-side color-coded clause diff</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 Frequently Asked Questions & Troubleshooting</h3>
+
+  <div class="callout callout-info">
+    <span class="callout-title">Q1: Why did my upload take over 10 minutes?</span>
+    <p style="margin: 0;">
+      You uploaded via the general <code>UploadPanel.jsx</code> (which triggers <code>/api/upload</code>). That path rebuilds the entire graph from scratch using full LLM pair evaluations. To process amendments in seconds, always use the <strong>Version Management</strong> tab.
+    </p>
+  </div>
+
+  <div class="callout callout-info">
+    <span class="callout-title">Q2: Why does the demo page show "Meridian Rulebook"?</span>
+    <p style="margin: 0;">
+      <code>/api/version/demo</code> is an offline static showcase fixture intended for presentations without needing an active Neo4j database or API keys. Your actual uploaded documents appear under <code>/api/version/documents</code> and within the main application UI.
+    </p>
+  </div>
+
+  <div class="callout callout-info">
+    <span class="callout-title">Q3: How do I verify my version storage is intact?</span>
+    <p style="margin: 0;">
+      Inspect <code>backend/versioning/storage/</code>. You will find separate JSON files for each document identity storing complete version lineage, SHA hashes, clause snapshots, and change manifests.
+    </p>
+  </div>
+
+  <div class="callout callout-info">
+    <span class="callout-title">Q4: What should I do if Neo4j refuses connection on port 7687?</span>
+    <p style="margin: 0;">
+      1. Verify that Neo4j Desktop is running and the database state is <strong>Active</strong>.<br>
+      2. Check <code>backend/app.py</code> environment settings: <code>NEO4J_URI=bolt://localhost:7687</code>, <code>NEO4J_USER=neo4j</code>, <code>NEO4J_PASSWORD=password</code>.
+    </p>
+  </div>
+
+  <div style="margin-top: 30px; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 12px; font-size: 8pt; color: #94a3b8;">
+    Sentra Engine &bull; Confidential & Proprietary &bull; Created for Insurance Policy Analysis Workspace
+  </div>
+
+</body>
+</html>

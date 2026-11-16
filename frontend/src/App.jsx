@@ -138,14 +138,21 @@ export default function App() {
           style={{ padding: '6px 14px', fontSize: '13px' }}
           onClick={() => setAppMode('versioning')}
         >
-          📂 Dynamic Version & Graph Management
+          📂 Version & Knowledge Graph Management
+        </button>
+        <button
+          className={appMode === 'chat' ? 'btn btn-primary' : 'btn btn-secondary'}
+          style={{ padding: '6px 14px', fontSize: '13px' }}
+          onClick={() => setAppMode('chat')}
+        >
+          💬 Version-Aware Graph RAG Intelligence
         </button>
         <button
           className={appMode === 'analysis' ? 'btn btn-primary' : 'btn btn-secondary'}
           style={{ padding: '6px 14px', fontSize: '13px' }}
           onClick={() => setAppMode('analysis')}
         >
-          ⚖️ Regulatory Impact & Crossfire Console
+          ⚖️ Regulatory Crossfire & Risk Console
         </button>
       </div>
 
@@ -153,6 +160,10 @@ export default function App() {
       {appMode === 'versioning' ? (
         <main style={{ padding: '24px 32px', maxWidth: '1200px', margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
           <VersionConsole user={currentUser} />
+        </main>
+      ) : appMode === 'chat' ? (
+        <main style={{ padding: '24px 32px', maxWidth: '1000px', margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
+          <ChatPanel sessionId={sessionId} />
         </main>
       ) : (
         <div className="app-shell" style={{ flex: 1 }}>

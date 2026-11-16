@@ -23,8 +23,10 @@ from reasoning.dependency_graph import build_dependency_graph
 from embeddings.embedder import PolicyEmbedder
 from parsing import pdf_parsing, docx_parsing
 from clause_extraction.clause_split import split_into_clauses
-from versioning.version_routes import version_bp
+from versioning.version_routes import version_bp, init_version_services
 from services.auth_routes import auth_bp
+from services.user_document_registry import document_registry
+from services.auth_service import require_auth
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("App")
@@ -74,6 +76,9 @@ graph_pipeline = GraphIngestionPipeline(
 )
 
 pipeline_service = UploadPipelineService(session_store=store, graph_pipeline=graph_pipeline)
+
+# Wire live embedder and LLM classifier into the versioning pipeline
+init_version_services(embedder=embedder, classifier=llm_client)
 
 # Fixed: Pass the `store` instance directly, not `store.vector_store` (which is None at startup)
 chat_service = ChatService(llm_client=llm_client, session_store=store, embedder=embedder)
@@ -232,18 +237,49 @@ def analyze():
         logger.error(traceback.format_exc())
         return internal_error_response()
 
+@app.route("/api/documents", methods=["GET"])
+@require_auth
+def get_user_documents():
+    """Returns the authenticated user's saved documents from the registry."""
+    from flask import g
+    docs = document_registry.list_user_documents(g.user_id)
+    return jsonify({"status": "success", "documents": docs})
+
+
 @app.route("/api/chat", methods=["POST"])
 def chat_endpoint():
     payload = request.get_json(silent=True) or {}
     session_id = payload.get("session_id")
     message = (payload.get("message") or "").strip()
     chat_history = payload.get("chat_history", [])
-    
+    doc_id = payload.get("doc_id")
+    policy_version = payload.get("policy_version")
+    baseline_id = payload.get("baseline_id")
+
     if not session_id or not message:
         return error_response("Missing 'session_id' or 'message'.")
-        
+
+    # If doc_id provided, validate ownership before answering
+    user_id = None
+    if doc_id:
+        from services.auth_service import get_token_from_request, auth_service as _auth_svc
+        token = get_token_from_request()
+        if not token:
+            return error_response("Authentication required to query a saved document.", 401)
+        user_data = _auth_svc.verify_token(token)
+        if not user_data:
+            return error_response("Invalid or expired token.", 401)
+        user_id = user_data.get("user_id")
+        owned_doc = document_registry.get_document(user_id, doc_id)
+        if not owned_doc:
+            return error_response("Document not found or not owned by you.", 404)
+
     try:
-        result = chat_service.generate_response(session_id, message, chat_history)
+        result = chat_service.generate_response(
+            session_id, message, chat_history,
+            doc_id=doc_id, user_id=user_id,
+            policy_version=policy_version, baseline_id=baseline_id
+        )
         if result.get("status") == "error":
             return internal_error_response()
         return jsonify(result)

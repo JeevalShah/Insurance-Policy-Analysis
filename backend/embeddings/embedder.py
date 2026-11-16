@@ -9,6 +9,11 @@ import faiss
 import ollama
 from typing import List, Dict, Tuple, Optional, Any
 
+try:
+    from .embedding_cache import embedding_cache, compute_text_fingerprint
+except ImportError:
+    from embeddings.embedding_cache import embedding_cache, compute_text_fingerprint
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -107,9 +112,8 @@ class PolicyEmbedder:
     def embed_query(self, text: str) -> List[float]:
         """Embeds a single free-text query (regulatory trigger or chat message).
 
-        Cached per-embedder-instance: if the same session re-queries the same
-        text (e.g. re-running analysis, or a repeated chat question), no new
-        Ollama call is made.
+        Cached per-embedder-instance and persistently in SQLite: if the same
+        query is repeated, no new Ollama call is made.
         """
         clean_text = (text or "").strip()
         if not clean_text:
@@ -125,6 +129,14 @@ class PolicyEmbedder:
         if cached is not None:
             return cached
 
+        # Check persistent cache
+        content_hash = compute_text_fingerprint(clean_text)
+        persistent_cached = embedding_cache.get(content_hash, self.model_name)
+        if persistent_cached is not None:
+            with self._cache_lock:
+                self._query_embedding_cache[cache_key] = persistent_cached
+            return persistent_cached
+
         self._increment_embed_calls()
         response = ollama.embeddings(model=self.model_name, prompt=clean_text)
         embedding = response.get("embedding")
@@ -132,6 +144,7 @@ class PolicyEmbedder:
             normalized = _normalize_vector(np.array(embedding, dtype="float32")).tolist()
             with self._cache_lock:
                 self._query_embedding_cache[cache_key] = normalized
+            embedding_cache.put(content_hash, self.model_name, normalized)
             return normalized
         return embedding
 
@@ -168,24 +181,66 @@ class PolicyEmbedder:
         embeddings: List[List[float]] = []
         valid_clauses: List[Dict[str, Any]] = []
 
-        logger.info(f"Generating embeddings for {len(clauses)} clauses using {self.max_workers} threads...")
-        t0 = time.perf_counter()
+        # 1. Check persistent SQLite cache by clause text fingerprint
+        clause_hashes = []
+        for c in clauses:
+            t = (c.get("text") or "").strip()
+            ch = compute_text_fingerprint(t) if t else ""
+            clause_hashes.append(ch)
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=self.max_workers) as executor:
-            # Map futures to preserve order if needed, or simply use as_completed
-            futures = {executor.submit(self._embed_single, clause): clause for clause in clauses}
-            
-            for future in concurrent.futures.as_completed(futures):
-                try:
-                    result = future.result()
-                    if result is not None:
-                        clause, embedding = result
-                        embeddings.append(embedding)
-                        valid_clauses.append(clause)
-                except Exception as e:
-                    logger.error(f"Error resolving future result: {e}")
+        valid_hashes = [h for h in clause_hashes if h]
+        cached_vectors = embedding_cache.get_many(valid_hashes, self.model_name)
 
-        elapsed = time.perf_counter() - t0
+        uncached_items = []
+        for idx, (clause, ch) in enumerate(zip(clauses, clause_hashes)):
+            if not ch:
+                continue
+            if ch in cached_vectors:
+                # Reused directly from cache
+                embeddings.append(cached_vectors[ch])
+                valid_clauses.append(clause)
+            else:
+                uncached_items.append((clause, ch))
+
+        reused_count = len(valid_clauses)
+        if uncached_items:
+            logger.info(
+                f"Embedding cache: {reused_count} reused, {len(uncached_items)} uncached. "
+                f"Generating embeddings using {self.max_workers} threads..."
+            )
+            t0 = time.perf_counter()
+            new_cache_items = []
+            with concurrent.futures.ThreadPoolExecutor(max_workers=self.max_workers) as executor:
+                futures = {
+                    executor.submit(self._embed_single, item[0]): item
+                    for item in uncached_items
+                }
+                for future in concurrent.futures.as_completed(futures):
+                    try:
+                        result = future.result()
+                        if result is not None:
+                            clause, embedding = result
+                            normalized = _normalize_vector(np.array(embedding, dtype="float32")).tolist()
+                            embeddings.append(normalized)
+                            valid_clauses.append(clause)
+                            orig_clause, orig_hash = futures[future]
+                            if orig_hash:
+                                new_cache_items.append((orig_hash, self.model_name, normalized))
+                    except Exception as e:
+                        logger.error(f"Error resolving future result: {e}")
+
+            if new_cache_items:
+                embedding_cache.put_many(new_cache_items)
+
+            elapsed = time.perf_counter() - t0
+            logger.info(
+                f"[PERF] New embeddings generated: {len(new_cache_items)} in {elapsed:.2f}s "
+                f"({reused_count} reused from cache)"
+            )
+        else:
+            logger.info(
+                f"[PERF] 100% of embeddings ({reused_count} clauses) reused from cache in 0.00s"
+            )
 
         if not embeddings:
             logger.error("Zero clauses were successfully embedded.")
@@ -193,11 +248,6 @@ class PolicyEmbedder:
 
         vectors = np.array(embeddings, dtype="float32")
         vectors = _normalize_rows(vectors)
-        logger.info(
-            f"Successfully generated {len(valid_clauses)} embeddings out of {len(clauses)} chunks."
-        )
-        logger.info(f"[PERF] Policy embedding: {elapsed:.2f}s ({len(valid_clauses)} clauses, "
-                     f"{elapsed / max(len(valid_clauses), 1):.3f}s/clause avg)")
         return vectors, valid_clauses
 
     def build_index(self, vectors: np.ndarray) -> faiss.IndexFlatL2:

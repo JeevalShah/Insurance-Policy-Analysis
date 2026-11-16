@@ -8,6 +8,9 @@ import {
   computeVersionDiff,
   executeVersionRollback,
   getVersionGraph,
+  getRegulatoryBaselines,
+  getActiveRegulatoryBaseline,
+  setActiveRegulatoryBaseline,
   extractErrorMessage,
 } from '../api.js'
 
@@ -20,11 +23,17 @@ export default function VersionConsole({ user }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
+  // Regulatory Baselines State
+  const [baselines, setBaselines] = useState([])
+  const [selectedBaselineId, setSelectedBaselineId] = useState(null)
+
   // Upload Form State
   const [uploadMode, setUploadMode] = useState('new') // 'new' | 'update'
   const [targetDocId, setTargetDocId] = useState('')
   const [docType, setDocType] = useState('policy')
   const [explicitDocId, setExplicitDocId] = useState('')
+  const [isAmendment, setIsAmendment] = useState(false)
+  const [parentDocId, setParentDocId] = useState('')
   const [selectedFile, setSelectedFile] = useState(null)
   const [uploadProgressStep, setUploadProgressStep] = useState(null)
   const [uploadResult, setUploadResult] = useState(null)
@@ -39,16 +48,32 @@ export default function VersionConsole({ user }) {
   // Graph State
   const [graphData, setGraphData] = useState({ nodes: [], links: [] })
   const [graphLoading, setGraphLoading] = useState(false)
+  const [selectedGraphVersion, setSelectedGraphVersion] = useState(null)
+  const [selectedGraphElement, setSelectedGraphElement] = useState(null)
+  const [selectedBase, setSelectedBase] = useState(null);
 
-  // Load user documents on mount or user change
+  // Load user documents and baselines on mount or user change
   useEffect(() => {
     if (user) {
       loadDocuments()
+      loadBaselines()
     } else {
       setDocuments([])
       setSelectedDocId(null)
+      setBaselines([])
     }
   }, [user])
+
+  async function loadBaselines() {
+    try {
+      const baseList = await getRegulatoryBaselines()
+      setBaselines(baseList)
+      const activeBase = baseList.find((b) => b.is_active === 1) || baseList[0]
+      if (activeBase && !selectedBaselineId) setSelectedBaselineId(activeBase.baseline_id)
+    } catch (e) {
+      console.warn('Could not load baselines:', e)
+    }
+  }
 
   async function loadDocuments() {
     setLoading(true)
@@ -76,6 +101,9 @@ export default function VersionConsole({ user }) {
       ])
       setDocVersions(versions)
       setDocHistory(history)
+      if (versions.length > 0) {
+        setSelectedGraphVersion(versions[versions.length - 1].version_num)
+      }
       if (versions.length >= 2) {
         setDiffOldVer(versions[versions.length - 2].version_num)
         setDiffNewVer(versions[versions.length - 1].version_num)
@@ -91,6 +119,7 @@ export default function VersionConsole({ user }) {
   function handleSelectDoc(docId) {
     setSelectedDocId(docId)
     setTargetDocId(docId)
+    setSelectedGraphElement(null)
     loadDocDetails(docId)
   }
 
@@ -116,6 +145,11 @@ export default function VersionConsole({ user }) {
       formData.append('doc_id', explicitDocId)
     }
 
+    if (docType === 'regulatory' && isAmendment) {
+      formData.append('is_amendment', 'true')
+      if (parentDocId) formData.append('parent_doc_id', parentDocId)
+    }
+
     try {
       setTimeout(() => setUploadProgressStep('Comparing content fingerprints & detecting changes…'), 300)
       setTimeout(() => setUploadProgressStep('Executing targeted graph update & reusing embeddings…'), 700)
@@ -125,8 +159,8 @@ export default function VersionConsole({ user }) {
       setUploadProgressStep(null)
       setSelectedFile(null)
 
-      // Refresh documents
-      await loadDocuments()
+      // Refresh documents and baselines
+      await Promise.all([loadDocuments(), loadBaselines()])
       if (result.document_id) {
         setSelectedDocId(result.document_id)
         loadDocDetails(result.document_id)
@@ -161,7 +195,7 @@ export default function VersionConsole({ user }) {
       const report = await executeVersionRollback(selectedDocId, parseInt(diffOldVer), dryRun)
       setRollbackReport(report)
       if (!dryRun) {
-        await loadDocuments()
+        await Promise.all([loadDocuments(), loadBaselines()])
         loadDocDetails(selectedDocId)
       }
     } catch (err) {
@@ -171,12 +205,13 @@ export default function VersionConsole({ user }) {
     }
   }
 
-  // Load Document Graph
+  // Load Document Knowledge Graph for Selected Baseline & Version
   async function handleLoadGraph() {
     if (!selectedDocId) return
     setGraphLoading(true)
+    setSelectedGraphElement(null)
     try {
-      const data = await getVersionGraph(selectedDocId)
+      const data = await getVersionGraph(selectedDocId, selectedBaselineId, selectedGraphVersion)
       setGraphData(data)
     } catch (err) {
       console.error('Failed to load version graph', err)
@@ -189,7 +224,7 @@ export default function VersionConsole({ user }) {
     if (activeTab === 'graph' && selectedDocId) {
       handleLoadGraph()
     }
-  }, [activeTab, selectedDocId])
+  }, [activeTab, selectedDocId, selectedBaselineId, selectedGraphVersion])
 
   if (!user) {
     return (
@@ -531,6 +566,48 @@ export default function VersionConsole({ user }) {
               </div>
             )}
 
+            {uploadMode === 'new' && docType === 'regulatory' && (
+              <div style={{ padding: '12px 14px', backgroundColor: '#fdf2f8', border: '1px solid #fbcfe8', borderRadius: '4px', marginBottom: '16px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 600 }}>
+                  <input
+                    type="checkbox"
+                    checked={isAmendment}
+                    onChange={(e) => setIsAmendment(e.target.checked)}
+                  />
+                  This is a Regulatory Amendment or Circular modifying a parent regulation
+                </label>
+                {isAmendment && (
+                  <div style={{ marginTop: '10px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', color: 'var(--muted)', marginBottom: '4px' }}>
+                      Associated Parent Regulation
+                    </label>
+                    <select
+                      value={parentDocId}
+                      onChange={(e) => setParentDocId(e.target.value)}
+                      style={{ width: '100%', padding: '6px 10px', fontSize: '13px', borderRadius: '3px', border: '1px solid var(--line)' }}
+                    >
+                      <option value="">-- Auto-link to default active regulation --</option>
+                      {regulatoryDocs.map((r) => (
+                        <option key={r.doc_id} value={r.doc_id}>
+                          {r.filename} ({r.doc_id})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {uploadMode === 'new' && docType === 'policy' && (
+              <div style={{ padding: '10px 14px', backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '4px', marginBottom: '16px', fontSize: '12px', color: '#166534' }}>
+                Governing Regulatory Baseline:{' '}
+                <strong>{selectedBase ? selectedBase.baseline_name : 'Latest Active Baseline'}</strong>
+                <div style={{ color: '#15803d', fontSize: '11px', marginTop: '2px' }}>
+                  Policy will be evaluated directly against this regulatory baseline.
+                </div>
+              </div>
+            )}
+
             <div style={{ marginBottom: '20px' }}>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>
                 Select File (.pdf, .docx, .txt)
@@ -616,6 +693,49 @@ export default function VersionConsole({ user }) {
                   <div style={{ fontWeight: 600, fontSize: '14px' }}>{uploadResult.llm_calls_made ?? 0}</div>
                 </div>
               </div>
+
+              {/* Scenario C incremental detail metrics */}
+              {uploadResult.processing_mode === 'incremental' && (
+                <div style={{ marginTop: '12px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--muted)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    Incremental Processing Detail
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', fontSize: '12px' }}>
+                    <div style={{ backgroundColor: '#f0fdf4', padding: '7px', borderRadius: '3px', border: '1px solid #bbf7d0' }}>
+                      <div style={{ color: 'var(--muted)' }}>Unchanged Clauses</div>
+                      <div style={{ fontWeight: 600, fontSize: '14px', color: '#16a34a' }}>{uploadResult.unchanged_clauses ?? '—'}</div>
+                    </div>
+                    <div style={{ backgroundColor: '#fefce8', padding: '7px', borderRadius: '3px', border: '1px solid #fde68a' }}>
+                      <div style={{ color: 'var(--muted)' }}>Modified Clauses</div>
+                      <div style={{ fontWeight: 600, fontSize: '14px', color: '#d97706' }}>{uploadResult.modified_clauses ?? '—'}</div>
+                    </div>
+                    <div style={{ backgroundColor: '#eff6ff', padding: '7px', borderRadius: '3px', border: '1px solid #bfdbfe' }}>
+                      <div style={{ color: 'var(--muted)' }}>Added Clauses</div>
+                      <div style={{ fontWeight: 600, fontSize: '14px', color: '#2563eb' }}>{uploadResult.added_clauses ?? '—'}</div>
+                    </div>
+                    <div style={{ backgroundColor: '#fef2f2', padding: '7px', borderRadius: '3px', border: '1px solid #fecaca' }}>
+                      <div style={{ color: 'var(--muted)' }}>Deleted Clauses</div>
+                      <div style={{ fontWeight: 600, fontSize: '14px', color: '#dc2626' }}>{uploadResult.deleted_clauses ?? '—'}</div>
+                    </div>
+                    <div style={{ backgroundColor: '#f0fdf4', padding: '7px', borderRadius: '3px', border: '1px solid #bbf7d0' }}>
+                      <div style={{ color: 'var(--muted)' }}>Relationships Reused</div>
+                      <div style={{ fontWeight: 600, fontSize: '14px', color: '#16a34a' }}>{uploadResult.relationships_reused ?? '—'}</div>
+                    </div>
+                    <div style={{ backgroundColor: '#fefce8', padding: '7px', borderRadius: '3px', border: '1px solid #fde68a' }}>
+                      <div style={{ color: 'var(--muted)' }}>Re-evaluated</div>
+                      <div style={{ fontWeight: 600, fontSize: '14px', color: '#d97706' }}>{uploadResult.relationships_re_evaluated ?? '—'}</div>
+                    </div>
+                    <div style={{ backgroundColor: '#eff6ff', padding: '7px', borderRadius: '3px', border: '1px solid #bfdbfe' }}>
+                      <div style={{ color: 'var(--muted)' }}>New Relationships</div>
+                      <div style={{ fontWeight: 600, fontSize: '14px', color: '#2563eb' }}>{uploadResult.relationships_added ?? '—'}</div>
+                    </div>
+                    <div style={{ backgroundColor: '#fef2f2', padding: '7px', borderRadius: '3px', border: '1px solid #fecaca' }}>
+                      <div style={{ color: 'var(--muted)' }}>Deactivated</div>
+                      <div style={{ fontWeight: 600, fontSize: '14px', color: '#dc2626' }}>{uploadResult.relationships_deactivated ?? '—'}</div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -764,37 +884,174 @@ export default function VersionConsole({ user }) {
       {/* ------------------------------------------------------------- */}
       {activeTab === 'graph' && (
         <div style={{ backgroundColor: '#fff', border: '1px solid var(--line)', padding: '20px', borderRadius: '4px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+          {/* Version-Pair Selector Controls */}
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '16px',
+            flexWrap: 'wrap',
+            gap: '12px',
+            paddingBottom: '16px',
+            borderBottom: '1px solid var(--line)'
+          }}>
             <div>
               <h3 style={{ margin: 0, fontSize: '16px' }}>
-                Document Graph: <span style={{ color: 'var(--ink)' }}>{selectedDoc?.filename || selectedDocId}</span>
+                Version-Pair Knowledge Graph
               </h3>
               <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '4px' }}>
-                Isolated to {user.username} &middot; Active nodes: {graphData.nodes?.length || 0} &middot; Edges: {graphData.links?.length || 0}
+                User: <strong>{user.username}</strong> &middot; Nodes: {graphData.nodes?.length || 0} &middot; Edges: {graphData.links?.length || 0}
               </div>
             </div>
-            <button className="btn btn-secondary" onClick={handleLoadGraph} disabled={graphLoading}>
-              {graphLoading ? 'Refreshing…' : 'Refresh Graph'}
-            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              {/* Policy Doc Selector */}
+              <div>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--muted)' }}>
+                  Policy Document
+                </label>
+                <select
+                  value={selectedDocId || ''}
+                  onChange={(e) => handleSelectDoc(e.target.value)}
+                  style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '3px', border: '1px solid var(--line)' }}
+                >
+                  {documents.map((d) => (
+                    <option key={d.doc_id} value={d.doc_id}>
+                      {d.filename} ({d.doc_type})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Policy Version Selector */}
+              {docVersions.length > 0 && (
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--muted)' }}>
+                    Policy Version
+                  </label>
+                  <select
+                    value={selectedGraphVersion || ''}
+                    onChange={(e) => setSelectedGraphVersion(Number(e.target.value))}
+                    style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '3px', border: '1px solid var(--line)' }}
+                  >
+                    {docVersions.map((v) => (
+                      <option key={v.version_num} value={v.version_num}>
+                        v{v.version_num} {v.is_active ? '(Active)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {/* Regulatory Baseline Selector */}
+              {baselines.length > 0 && (
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--muted)' }}>
+                    Regulatory Baseline
+                  </label>
+                  <select
+                    value={selectedBaselineId || ''}
+                    onChange={(e) => setSelectedBaselineId(e.target.value)}
+                    style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '3px', border: '1px solid var(--line)' }}
+                  >
+                    {baselines.map((b) => (
+                      <option key={b.baseline_id} value={b.baseline_id}>
+                        {b.baseline_name} {b.is_active ? '★ (Active)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div style={{ alignSelf: 'flex-end' }}>
+                <button className="btn btn-secondary" onClick={handleLoadGraph} disabled={graphLoading} style={{ fontSize: '12px', padding: '5px 12px' }}>
+                  {graphLoading ? 'Loading…' : 'Refresh Graph'}
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div style={{ height: '520px', border: '1px solid var(--line)', borderRadius: '4px', backgroundColor: '#fafafa' }}>
+          {/* Graph Visualization Canvas */}
+          <div style={{ height: '520px', border: '1px solid var(--line)', borderRadius: '4px', backgroundColor: '#fafafa', position: 'relative' }}>
             {graphData.nodes?.length > 0 ? (
               <ForceGraph2D
                 graphData={graphData}
                 nodeAutoColorBy="group"
-                nodeLabel="label"
+                nodeLabel={(n) => `${n.label}: ${n.text ? n.text.substring(0, 100) + '...' : ''}`}
                 linkDirectionalArrowLength={3.5}
                 linkDirectionalArrowRelPos={1}
                 linkColor="color"
-                linkLabel="label"
+                linkLabel={(l) => `${l.label}${l.reasoning ? ': ' + l.reasoning : ''}`}
+                onNodeClick={(node) => setSelectedGraphElement({ type: 'node', data: node })}
+                onLinkClick={(link) => setSelectedGraphElement({ type: 'link', data: link })}
               />
             ) : (
-              <div className="empty-state" style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <p>No graph nodes found for this document snapshot yet.</p>
+              <div className="empty-state" style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                <p style={{ fontWeight: 600 }}>No graph nodes found for this version pair.</p>
+                <p style={{ fontSize: '12px', color: 'var(--muted)', maxWidth: '400px', textAlign: 'center' }}>
+                  Upload a regulatory baseline and evaluate a policy document against it to view compliance and dependency relationships.
+                </p>
               </div>
             )}
           </div>
+
+          {/* Element Inspector Drawer */}
+          {selectedGraphElement && (
+            <div style={{
+              marginTop: '16px',
+              padding: '14px 18px',
+              backgroundColor: '#f8fafc',
+              border: '1px solid #cbd5e1',
+              borderRadius: '4px'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ink)', textTransform: 'uppercase' }}>
+                  {selectedGraphElement.type === 'node' ? 'Clause Inspector' : 'Relationship Inspector'}
+                </span>
+                <button
+                  onClick={() => setSelectedGraphElement(null)}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '14px', color: 'var(--muted)' }}
+                >
+                  &times;
+                </button>
+              </div>
+
+              {selectedGraphElement.type === 'node' ? (
+                <div>
+                  <div style={{ display: 'flex', gap: '12px', marginBottom: '6px', fontSize: '12px' }}>
+                    <span><strong>ID:</strong> {selectedGraphElement.data.clause_id || selectedGraphElement.data.id}</span>
+                    <span><strong>Group:</strong> {selectedGraphElement.data.group}</span>
+                    <span><strong>Version:</strong> v{selectedGraphElement.data.version_num || 1}</span>
+                    <span><strong>Status:</strong> {selectedGraphElement.data.status || 'active'}</span>
+                  </div>
+                  <div style={{ fontSize: '13px', color: '#1e293b', lineHeight: '1.5', whiteSpace: 'pre-wrap' }}>
+                    {selectedGraphElement.data.text}
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <div style={{ display: 'flex', gap: '12px', marginBottom: '6px', fontSize: '12px' }}>
+                    <span><strong>Source:</strong> {typeof selectedGraphElement.data.source === 'object' ? selectedGraphElement.data.source.id : selectedGraphElement.data.source}</span>
+                    <span><strong>Target:</strong> {typeof selectedGraphElement.data.target === 'object' ? selectedGraphElement.data.target.id : selectedGraphElement.data.target}</span>
+                    <span>
+                      <strong>Relationship:</strong>{' '}
+                      <span style={{
+                        fontWeight: 600,
+                        color: selectedGraphElement.data.label === 'CONFLICTS_WITH' ? '#c0392b' : selectedGraphElement.data.label === 'COMPLIES_WITH' ? '#27ae60' : '#2980b9'
+                      }}>
+                        {selectedGraphElement.data.label}
+                      </span>
+                    </span>
+                  </div>
+                  {selectedGraphElement.data.reasoning && (
+                    <div style={{ fontSize: '13px', color: '#334155', fontStyle: 'italic', marginTop: '4px' }}>
+                      &ldquo;{selectedGraphElement.data.reasoning}&rdquo;
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
     </section>

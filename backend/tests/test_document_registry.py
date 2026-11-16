@@ -94,5 +94,103 @@ class TestUserDocumentRegistry(unittest.TestCase):
         with self.assertRaises(AmbiguousDocumentIdentityError):
             self.registry.resolve_user_document_identity("user_Y", filename="my_policy.pdf", allow_unconfirmed=False)
 
+    def test_regulatory_baseline_registration_and_activation(self):
+        # Register a parent regulatory document
+        self.registry.register_document(
+            user_id="user_reg",
+            doc_id="REG_PARENT",
+            filename="IRDAI_Master_Regulation.pdf",
+            doc_type="regulatory",
+            title="IRDAI Master Regulation"
+        )
+
+        # Create Baseline v1
+        base_v1 = self.registry.register_regulatory_baseline(
+            user_id="user_reg",
+            family_id="IRDAI_HEALTH",
+            parent_doc_id="REG_PARENT",
+            parent_version=1,
+            baseline_name="IRDAI Master Health Baseline v1",
+            version_number=1,
+            set_active=True
+        )
+        self.assertIsNotNone(base_v1)
+        self.assertEqual(base_v1["version_number"], 1)
+        self.assertEqual(base_v1["is_active"], 1)
+
+        # Active baseline query
+        active = self.registry.get_active_regulatory_baseline("user_reg", "IRDAI_HEALTH")
+        self.assertEqual(active["baseline_id"], base_v1["baseline_id"])
+
+        # Add an amendment and create Baseline v2
+        self.registry.register_document(
+            user_id="user_reg",
+            doc_id="REG_AMEND_1",
+            filename="IRDAI_Circular_2027.pdf",
+            doc_type="regulatory",
+            title="IRDAI Amendment Circular 2027",
+            parent_doc_id="REG_PARENT",
+            is_amendment=True
+        )
+
+        base_v2 = self.registry.register_regulatory_baseline(
+            user_id="user_reg",
+            family_id="IRDAI_HEALTH",
+            parent_doc_id="REG_PARENT",
+            parent_version=1,
+            baseline_name="IRDAI Master + Circular 2027 Baseline v2",
+            version_number=2,
+            amendments=[{"amendment_doc_id": "REG_AMEND_1", "amendment_version": 1}],
+            set_active=True
+        )
+        self.assertEqual(len(base_v2["amendments"]), 1)
+        self.assertEqual(base_v2["amendments"][0]["amendment_doc_id"], "REG_AMEND_1")
+
+        # Now active baseline is v2
+        active_now = self.registry.get_active_regulatory_baseline("user_reg")
+        self.assertEqual(active_now["baseline_id"], base_v2["baseline_id"])
+
+        # Roll back active baseline to v1
+        switched = self.registry.set_active_regulatory_baseline("user_reg", base_v1["baseline_id"])
+        self.assertTrue(switched)
+        active_rolled = self.registry.get_active_regulatory_baseline("user_reg")
+        self.assertEqual(active_rolled["baseline_id"], base_v1["baseline_id"])
+
+    def test_graph_snapshot_registration_and_lookup(self):
+        # Register a version-pair graph state
+        snap = self.registry.register_graph_snapshot(
+            user_id="user_graph",
+            regulatory_baseline_id="baseline_user_graph_IRDAI_v1",
+            policy_doc_id="DOC_POLICY_A",
+            policy_version_id=1,
+            node_count=45,
+            edge_count=32,
+            status="completed",
+            metrics={"reused_embeddings": 0, "llm_calls": 12}
+        )
+        self.assertIsNotNone(snap)
+        self.assertIn("graph_user_graph_baseline_user_graph_IRDAI_v1_DOC_POLICY_A_v1", snap["graph_id"])
+
+        # Lookup by pair
+        found = self.registry.get_graph_snapshot(
+            user_id="user_graph",
+            regulatory_baseline_id="baseline_user_graph_IRDAI_v1",
+            policy_doc_id="DOC_POLICY_A",
+            policy_version_id=1
+        )
+        self.assertIsNotNone(found)
+        self.assertEqual(found["node_count"], 45)
+        self.assertEqual(found["edge_count"], 32)
+        self.assertEqual(found["metrics"]["llm_calls"], 12)
+
+        # Another user cannot see this graph
+        other = self.registry.get_graph_snapshot(
+            user_id="other_user",
+            regulatory_baseline_id="baseline_user_graph_IRDAI_v1",
+            policy_doc_id="DOC_POLICY_A",
+            policy_version_id=1
+        )
+        self.assertIsNone(other)
+
 if __name__ == "__main__":
     unittest.main()

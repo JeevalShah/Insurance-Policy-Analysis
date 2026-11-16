@@ -1,0 +1,78 @@
+{
+  "doc_id": "rule_change1",
+  "version_num": 2,
+  "content_fingerprint": "b53a60183b863afa4ce86d2d4f2847d172d661127bcd048ae15350da5e79d803",
+  "upload_timestamp": 1794851478.6493158,
+  "previous_version_num": 1,
+  "version_tag": "v2",
+  "doc_type": "regulatory",
+  "status": "archived",
+  "clause_count": 4,
+  "clauses": [
+    {
+      "stable_clause_id": "rule_change1::root::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "rule_change1",
+      "version_num": 2,
+      "text": "MASTER CIRCULAR ON HEALTH INSURANCE\nBUSINESS\nRef: IRDAI/HLT/CIR/PRO/84/5/2024 (Updated Revision)\nInsurance Regulatory and Development Authority of India\nTo: All General Insurers, Health Insurers and Life Insurers\nDate: 29.05.2024 (Enhanced Provisions)\nKey Policy Enhancements & Revised Parameters\nThis master circular incorporates revised regulatory standards designed to optimize policyholder\nprotection, fast-track service delivery, and enforce rigorous accountability across all insurance providers.\nOriginal\nProvision Category Updated Regulatory Standard\nStandard\n45 days from receipt of policy document for",
+      "text_fingerprint": "2814febaa851ed0ca441371b986ad2fb838aaea61362b6448a61bff42b9188ec",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "master_circular_on_health_insurance_business_updated.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "rule_change1::root::none::1#1",
+      "clause_id": "1",
+      "doc_id": "rule_change1",
+      "version_num": 2,
+      "text": "1. Free Look Period 30 days\ncomprehensive term review.",
+      "text_fingerprint": "eeb48e9cfb45cc5889924103a1025af0f3bc6371808aa8a8971c84550c21de66",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "master_circular_on_health_insurance_business_updated.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "rule_change1::root::none::2#2",
+      "clause_id": "2",
+      "doc_id": "rule_change1",
+      "version_num": 2,
+      "text": "2. Cashless 30 minutes maximum from receipt of request for\n1 hour maximum\nAuthorization TAT immediate cashless approval.\nRs. 5,000/- per Rs. 10,000/- per day payable for non-compliance",
+      "text_fingerprint": "f25170d962f510cac11f0ef22f4c77acb6cea56ce4652741320c9ae027c9c844",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "master_circular_on_health_insurance_business_updated.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "rule_change1::root::none::3#3",
+      "clause_id": "3",
+      "doc_id": "rule_change1",
+      "version_num": 2,
+      "text": "3. Ombudsman Penalty\nday with Ombudsman awards.\nRegulatory Compliance Note: Insurers must ensure that all internal systems, workflow automation,\ncustomer information sheets (CIS), and underwriting policies are updated to reflect these enhanced\ntimelines and penalty frameworks immediately.\nImplementation Guidelines\nCustomer Empowerment: The extended 45-day free look period provides policyholders sufficient\nwindow to evaluate contract terms and cancel without penalty if unsatisfied.\nOperational Speed: Hospitals and network providers must be interconnected with digital portals to\nmeet the stricter 30-minute cashless turnaround requirement.\nEnforcement: Failure to honor Ombudsman awards within 30 days will attract the revised daily\nfinancial penalty of INR 10,000/-.\nIRDAI Master Circular on Health Insurance (Updated) Page 1 of 1",
+      "text_fingerprint": "49d1f1ed6a6aeccebde5596f57de4b0a22fcd62ad55f6d34ec6c9e57d4f5303c",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "master_circular_on_health_insurance_business_updated.pdf",
+        "occurrence_index": 0
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "master_circular_on_health_insurance_business_updated.pdf",
+    "source": "incremental_update",
+    "user_id": "user_ecf187c1c1d222520611d796"
+  }
+}

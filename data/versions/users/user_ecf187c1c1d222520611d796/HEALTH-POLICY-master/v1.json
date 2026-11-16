@@ -1,0 +1,231 @@
+{
+  "doc_id": "HEALTH-POLICY-master",
+  "version_num": 1,
+  "content_fingerprint": "794876890fd92d000e733ca151e76c2852e8070c0eb934f74827fad0e4545940",
+  "upload_timestamp": 1794852479.4235368,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "policy",
+  "status": "active",
+  "clause_count": 14,
+  "clauses": [
+    {
+      "stable_clause_id": "HEALTH-POLICY-master::root::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "HEALTH-POLICY-master",
+      "version_num": 1,
+      "text": "MERIDIAN COMPREHENSIVE HEALTH INSURANCE POLICY 2027\nPolicy Contract Document & Schedule of Benefits\nThis policy contract is issued by Meridian Insurance Company to the Insured Policyholder. It sets forth the terms, conditions, waiting periods, claim protocols, and coverage schedules governing health insurance benefits.\nSECTION 1: PREAMBLE & DEFINITIONS",
+      "text_fingerprint": "c1b51e0ea50515c4704d9025b81dc4b5c8160ee2a54118adaf5dabcc60e9b3f5",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "meridian_comprehensive_health_policy_2027.docx",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH-POLICY-master::root::none::1.1#1",
+      "clause_id": "1.1",
+      "doc_id": "HEALTH-POLICY-master",
+      "version_num": 1,
+      "text": "Clause 1.1 — Entire Contract Preamble\nThis Policy constitutes the entire legal contract between Meridian Insurance Company and the Insured Policyholder.",
+      "text_fingerprint": "abd6eb52550ff392b8dda69ed8e2c47d87b141731cee64660463188ab1f5a2e5",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "meridian_comprehensive_health_policy_2027.docx",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH-POLICY-master::root::none::1.2#2",
+      "clause_id": "1.2",
+      "doc_id": "HEALTH-POLICY-master",
+      "version_num": 1,
+      "text": "Clause 1.2 — Policyholder Obligations\nThe insured must maintain accurate disclosures and abide by all premium payment schedules.\nSECTION 2: CLAIMS SETTLEMENT & PROCEDURES",
+      "text_fingerprint": "e2dcfc06db215155b2cc1e88d2d5670ae2d8c867002aa1c10e719e6679b5af5e",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "meridian_comprehensive_health_policy_2027.docx",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH-POLICY-master::root::none::2.1#3",
+      "clause_id": "2.1",
+      "doc_id": "HEALTH-POLICY-master",
+      "version_num": 1,
+      "text": "Clause 2.1 — Claim Settlement Timeline\nThe Insurer shall settle all verified and documented claims within thirty (30) calendar days from the receipt of all survey reports and hospital records.",
+      "text_fingerprint": "268909da32c5542f67719e0e665ab4bf3b5e22419afb43e1df806887a56fbe7e",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "meridian_comprehensive_health_policy_2027.docx",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH-POLICY-master::root::none::2.2#4",
+      "clause_id": "2.2",
+      "doc_id": "HEALTH-POLICY-master",
+      "version_num": 1,
+      "text": "Clause 2.2 — Independent Surveyor Requirement\nProof of loss must be certified by an IRDAI-licensed independent surveyor for all claims exceeding INR 50,000.",
+      "text_fingerprint": "0fe53540c9f30aad1d26d968d39b2e99f7a64914c84662b7548c542d8ffbab53",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "meridian_comprehensive_health_policy_2027.docx",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH-POLICY-master::root::none::2.3#5",
+      "clause_id": "2.3",
+      "doc_id": "HEALTH-POLICY-master",
+      "version_num": 1,
+      "text": "Clause 2.3 — Cashless Authorization Window\nCashless requests will be processed within forty-five (45) minutes of electronic receipt.",
+      "text_fingerprint": "0d34dd070e54649556b07d417eb82e49d5b8d51bde53677520ed3724e24953eb",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "meridian_comprehensive_health_policy_2027.docx",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH-POLICY-master::root::none::2.4#6",
+      "clause_id": "2.4",
+      "doc_id": "HEALTH-POLICY-master",
+      "version_num": 1,
+      "text": "Clause 2.4 — Multiple Policy Coordination\nIn case multiple indemnity policies are held, the primary insurer shall coordinate with secondary insurers to settle remaining balances as governed by Clause 2.1.\nSECTION 3: WAITING PERIODS & PRE-EXISTING CONDITIONS",
+      "text_fingerprint": "4768a6372a273c948eaaf870aeb96008842583d959a07ad9eb52884cc6884d11",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 6,
+      "metadata": {
+        "source_doc": "meridian_comprehensive_health_policy_2027.docx",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH-POLICY-master::root::none::3.1#7",
+      "clause_id": "3.1",
+      "doc_id": "HEALTH-POLICY-master",
+      "version_num": 1,
+      "text": "Clause 3.1 — Pre-Existing Disease Waiting Period\nPre-existing diseases and chronic illnesses are subject to a mandatory waiting period of twenty-four (24) months of continuous coverage before benefits apply.",
+      "text_fingerprint": "276ac2696102e97dad15a4d4ed0d1a1896ef9031578cf9d50bb63b9791632cc6",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 7,
+      "metadata": {
+        "source_doc": "meridian_comprehensive_health_policy_2027.docx",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH-POLICY-master::root::none::3.2#8",
+      "clause_id": "3.2",
+      "doc_id": "HEALTH-POLICY-master",
+      "version_num": 1,
+      "text": "Clause 3.2 — Moratorium & Contestability\nContinuous coverage of sixty (60) months establishes absolute contestability protection and moratorium rights as mandated.",
+      "text_fingerprint": "adb3043e8dca7e37d369f8e1f77eb4b40d9a720b9f72728c620d2df1972f6a78",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 8,
+      "metadata": {
+        "source_doc": "meridian_comprehensive_health_policy_2027.docx",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH-POLICY-master::root::none::3.3#9",
+      "clause_id": "3.3",
+      "doc_id": "HEALTH-POLICY-master",
+      "version_num": 1,
+      "text": "Clause 3.3 — Notice of Claim Timelines\nNotice of claim must be tendered through the digital web portal within 48 hours of hospitalization, which is a prerequisite for claims processed under Clause 2.1.\nSECTION 4: GRIEVANCE REDRESSAL & DISPUTE RESOLUTION",
+      "text_fingerprint": "75e7613e574bd5ebe3bafc383993438bf60f176487b71ea65f5b1c7787abe30e",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 9,
+      "metadata": {
+        "source_doc": "meridian_comprehensive_health_policy_2027.docx",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH-POLICY-master::root::none::4.1#10",
+      "clause_id": "4.1",
+      "doc_id": "HEALTH-POLICY-master",
+      "version_num": 1,
+      "text": "Clause 4.1 — Ombudsman Awards & Escalation\nGrievances not resolved internally shall be referred to the Insurance Ombudsman, and awards will be honoured within thirty (30) days with statutory penalties of INR 5,000 per day for delays.",
+      "text_fingerprint": "8c68cfc78f576ca11679aef801fa3ceb52359d50e04114d64f84e41408db6efa",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 10,
+      "metadata": {
+        "source_doc": "meridian_comprehensive_health_policy_2027.docx",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH-POLICY-master::root::none::4.2#11",
+      "clause_id": "4.2",
+      "doc_id": "HEALTH-POLICY-master",
+      "version_num": 1,
+      "text": "Clause 4.2 — Grievance Recordkeeping\nAll formal complaints must be logged into the Meridian digital grievance register within 24 hours of receipt.\nSECTION 5: ADVANCED MEDICAL TECHNOLOGIES & TELEMEDICINE",
+      "text_fingerprint": "fd5c5fbe978a85576aae3f4c77951613ef057697e6c5eb3b2f7200a1a78a4e1a",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 11,
+      "metadata": {
+        "source_doc": "meridian_comprehensive_health_policy_2027.docx",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH-POLICY-master::root::none::5.1#12",
+      "clause_id": "5.1",
+      "doc_id": "HEALTH-POLICY-master",
+      "version_num": 1,
+      "text": "Clause 5.1 — Advanced Treatment Coverage\nFull coverage is extended to robotic surgeries, stereotactic radiosurgeries, oral chemotherapy, and stem cell transplants for hematological conditions.",
+      "text_fingerprint": "808a1d9d0e59e3a361381128c8a67570762b9a5f5c259877a35fa2807544ba4e",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 12,
+      "metadata": {
+        "source_doc": "meridian_comprehensive_health_policy_2027.docx",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH-POLICY-master::root::none::5.2#13",
+      "clause_id": "5.2",
+      "doc_id": "HEALTH-POLICY-master",
+      "version_num": 1,
+      "text": "Clause 5.2 — Tele-Health Services\nInsured members may access 24/7 teleconsultations and AI-assisted preliminary diagnostics via the Meridian mobile application, subject to registration under Clause 3.3.",
+      "text_fingerprint": "a47683f7b49a32730fe8d447b1d225e157f2a4a4b327056bd78b5d6608645a83",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 13,
+      "metadata": {
+        "source_doc": "meridian_comprehensive_health_policy_2027.docx",
+        "occurrence_index": 0
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "meridian_comprehensive_health_policy_2027.docx",
+    "source": "upload",
+    "user_id": "user_ecf187c1c1d222520611d796",
+    "family_id": "HEALTH-POLICY-master",
+    "parent_doc_id": null,
+    "is_amendment": false
+  }
+}
