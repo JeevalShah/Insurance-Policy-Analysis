@@ -1,0 +1,22 @@
+=== IRDAI HEALTH MASTER REGULATION 2026 ===
+
+1.1 SCOPE_AND_APPLICABILITY
+These regulations govern all registered general and health insurance companies operating within the Republic of India. Every health insurance indemnity contract issued or renewed must strictly comply with the minimum standards set forth herein.
+
+2.1 PRE_EXISTING_CONDITIONS
+Pre-existing diseases and medical conditions declared by the policyholder shall be subject to a mandatory waiting period not exceeding twenty-four (24) months from the date of policy inception. Any policy clause imposing a waiting period greater than 24 months is illegal and void.
+
+3.1 CLAIMS_INTIMATION
+Insurers and their Third Party Administrators (TPAs) must acknowledge all cashless and reimbursement claim intimations in writing within 24 hours of receipt.
+
+3.2 GRACE_PERIOD
+A mandatory grace period of not less than thirty (30) consecutive calendar days shall be allowed for payment of renewal premiums across all retail health policies.
+
+4.1 AYUSH_TREATMENTS
+All indemnity health insurance policies shall provide equal coverage for in-patient medical hospitalization incurred under recognized AYUSH (Ayurveda, Yoga, Naturopathy, Unani, Siddha, and Homeopathy) systems in government or accredited hospitals.
+
+5.1 GRIEVANCE_RESOLUTION
+The insurer must resolve policyholder complaints and claims disputes within a statutory maximum turnaround time of thirty (30) days from receipt of grievance.
+
+6.1 SUICIDE_EXCLUSION
+Exclusion for death or hospitalization resulting from attempted suicide or intentional self-inflicted injury shall be strictly limited to twelve (12) months from the commencement date of the initial policy.

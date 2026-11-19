@@ -1,0 +1,19 @@
+=== STARCARE COMPREHENSIVE HEALTH POLICY V1 ===
+
+1.1 INSURING_AGREEMENT
+This contract provides hospitalization and inpatient medical expenses indemnity up to the maximum Sum Insured specified in the Policy Schedule.
+
+2.1 PRE_EXISTING_EXCLUSION
+Cover for any pre-existing disease or medical condition shall be strictly excluded for a mandatory waiting period of thirty-six (36) months from policy inception.
+
+3.1 CLAIMS_PROCEDURE
+The insured must submit written intimation of hospitalization to the Company or its designated TPA within 24 hours of hospital admission.
+
+4.1 PREMIUM_RENEWAL
+A grace period of fifteen (15) calendar days from the due date is allowed for payment of renewal premium.
+
+5.1 ALTERNATIVE_MEDICINE
+Expenses incurred on non-allopathic treatments, including Ayurveda, Homeopathy, Unani, Siddha, and Naturopathy (AYUSH), are strictly excluded from coverage.
+
+6.1 GENERAL_EXCLUSIONS
+The Company shall not be liable for hospitalization expenses arising directly from war, invasion, radiation, chemical contamination, or civil rebellion.
