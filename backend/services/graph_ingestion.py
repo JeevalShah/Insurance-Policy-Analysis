@@ -492,18 +492,21 @@ class GraphIngestionPipeline:
             }
 
             prompt = f"""
-        Compare the regulatory clause with every policy clause. Retrieval similarity is only a candidate hint; it is not evidence that the clauses govern the same subject. Check the actual scope, actor, action, and operative requirement in both texts. Definitions and title/authority wording are not obligations.
+        Compare the regulatory baseline clause with each policy/circular clause. Check the actual scope, actor, action, and operative requirement in both texts. Definitions and title/authority wording are not obligations and must never produce a conflict.
 
-        Use CONFLICTS_WITH only when both clauses state operative requirements about the same subject and regulated actor, and the text shows they cannot both be satisfied. Similar words, different document levels, different numbers without comparable units and scope, or a definition do not establish a conflict. When uncertain, use NONE. A stricter policy requirement is not inherently a conflict with a regulatory maximum.
-        Use COMPLIES_WITH when the policy meets the regulatory requirement. Use SUPPORTS when the policy adds a compatible control that advances the requirement. Use IS_REDUNDANT when it repeats the same obligation without adding a distinct control.
+        Classify each relationship as one of:
+        - CONFLICTS_WITH (or AMENDS): Direct numerical, timeline, or rule contradictions where both clauses govern the same operative subject and cannot both be satisfied (e.g. 15 days vs 30 days, 48 months vs 24 months, % interest vs fixed daily fee, exclusion vs mandatory coverage).
+        - SUPPORTS (or OPERATIONALIZES): Policy/child circular adds concrete numbers, operational SLAs, templates, or procedural steps to a broad baseline principle without contradicting it.
+        - COMPLIES_WITH: Aligned or identical rule adhering to the baseline requirement with no conflict.
+        - IS_REDUNDANT: Repeats the same obligation verbatim without adding a distinct control.
+        - NONE: Different, unrelated subjects. Lexical overlap alone is not a match.
 
         Regulation:
         {reg_text_safe}
 
-        
         Policies:
         {json.dumps(uncached_candidates, ensure_ascii=False)}
-        
+
         Evaluate each policy against the regulation. Return a structured JSON array. 
         For each policy, provide:
         - "policy_id": The ID of the policy

@@ -24,6 +24,7 @@ from .relationship_invalidator import RelationshipInvalidator
 from .targeted_reprocessor import TargetedReprocessor
 from .rollback_manager import RollbackManager
 from .evaluation_benchmark import IncrementalEvaluator
+from reasoning.relationship_guard import conflict_is_textually_supported, is_definition_clause, _shared_subject_terms
 from services.auth_service import require_auth
 from services.user_document_registry import document_registry
 from services.version_pipeline_service import version_pipeline
@@ -538,30 +539,75 @@ def get_version_graph(doc_id, baseline_id: Optional[str] = None, version_num: Op
                         "version_num": r.get("version_num", 1),
                         "text": r["text"][:250]
                     }
-                    if pol_version:
-                        for pol_c in pol_version.clauses:
-                            pol_lower = pol_c.text.lower()
-                            reg_lower = r["text"].lower()
-                            matched = [w for w in ["claim", "coverage", "deductible", "exclusion", "premium", "notice", "limit", "cancel"] if w in pol_lower and w in reg_lower]
-                            if matched:
+
+            # If snapshot exists with details.edges, use them
+            snap = document_registry.get_graph_snapshot(user_id, baseline_id, canonical_doc_id, target_ver_num)
+            saved_edges = []
+            if snap and isinstance(snap.get("metrics"), dict):
+                saved_edges = snap["metrics"].get("details", {}).get("edges", [])
+
+            if saved_edges:
+                for se in saved_edges:
+                    rel_type = se.get("rel") or "COMPLIES_WITH"
+                    edge_color = "#C0392B" if rel_type in ("CONFLICTS_WITH", "AMENDS") else "#3498DB" if rel_type in ("SUPPORTS", "OPERATIONALIZES") else "#2ECC71" if rel_type == "COMPLIES_WITH" else "#F39C12" if rel_type == "IS_REDUNDANT" else "#BDC3C7"
+                    edges.append({
+                        "source": f"RegulatoryClause:{se['rid']}",
+                        "target": f"PolicyClause:{se['pid']}",
+                        "label": rel_type,
+                        "reasoning": se.get("reasoning", ""),
+                        "color": edge_color
+                    })
+            elif reg_clauses and pol_version:
+                for r in reg_clauses:
+                    rid = r["clause_id"]
+                    if is_definition_clause(r["text"], r.get("section")):
+                        continue
+                    for pol_c in pol_version.clauses:
+                        if is_definition_clause(pol_c.text, pol_c.section):
+                            continue
+                        if conflict_is_textually_supported(r["text"], pol_c.text):
+                            edges.append({
+                                "source": f"RegulatoryClause:{rid}",
+                                "target": f"PolicyClause:{pol_c.clause_id}",
+                                "label": "CONFLICTS_WITH",
+                                "reasoning": "Direct textually supported contradiction between baseline and policy.",
+                                "color": "#C0392B"
+                            })
+                        else:
+                            shared_terms = _shared_subject_terms(r["text"], pol_c.text)
+                            if len(shared_terms) >= 2 or "ayush" in shared_terms:
+                                pol_lower = pol_c.text.lower()
+                                if any(term in pol_lower for term in ["hour", "portal", "template", "turnaround", "sla", "sop", "within", "procedure", "step"]):
+                                    label = "SUPPORTS"
+                                    color = "#3498DB"
+                                else:
+                                    label = "COMPLIES_WITH"
+                                    color = "#2ECC71"
                                 edges.append({
                                     "source": f"RegulatoryClause:{rid}",
                                     "target": f"PolicyClause:{pol_c.clause_id}",
-                                    "label": "COMPLIES_WITH",
-                                    "reasoning": f"Alignment on terms: {', '.join(matched)}",
-                                    "color": "#2ECC71"
+                                    "label": label,
+                                    "reasoning": f"Alignment on terms: {', '.join(sorted(shared_terms)[:3])}",
+                                    "color": color
                                 })
         except Exception as e:
             logger.warning(f"Offline graph reconstruction warning: {e}")
+
+    # Ensure all edges connect existing nodes to prevent frontend canvas crashes
+    valid_edges = [
+        e for e in edges
+        if e.get("source") in nodes and e.get("target") in nodes
+    ]
 
     return jsonify({
         "document_id": canonical_doc_id,
         "baseline_id": baseline_id,
         "version_num": req_version,
         "node_count": len(nodes),
-        "edge_count": len(edges),
+        "edge_count": len(valid_edges),
         "nodes": list(nodes.values()),
-        "links": edges
+        "edges": valid_edges,
+        "links": valid_edges
     })
 
 

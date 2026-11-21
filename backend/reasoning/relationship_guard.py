@@ -1,14 +1,19 @@
 """High-precision guards for compliance relationship classification."""
 
 import re
-from typing import Optional
+from typing import Optional, Any
 
 
-_DEFINITION_SECTION = re.compile(r"\bdefinitions?\b", re.I)
+_DEFINITION_SECTION = re.compile(
+    r"\b(?:definitions?|preamble|short\s+title|preliminary|interpretation|commencement)\b",
+    re.I
+)
 _DEFINITION_TEXT = re.compile(
-    r"\bunless\s+the\s+context\s+otherwise\s+requires\b.{0,240}\bmeans\b|"
-    r"(?:^|[\n;])\s*[\"'“‘]?[A-Z][^\n.;]{0,100}[\"'”’]?\s+(?:shall\s+mean|means)\b|"
-    r"\b(?:the\s+)?(?:term|expression)\s+[\"'“‘]?[A-Z][^\n.;]{0,80}[\"'”’]?\s+means\b",
+    r"\bunless\s+the\s+context\s+otherwise\s+requires\b.{0,240}\b(?:means|shall\s+mean)\b|"
+    r"(?:^|[\n;])\s*[\"'“‘]?[A-Z][^\n.;]{0,100}[\"'”’]?\s+(?:shall\s+mean|means|has\s+the\s+meaning|is\s+defined\s+as)\b|"
+    r"\b(?:the\s+)?(?:term|expression)\s+[\"'“‘]?[A-Z][^\n.;]{0,80}[\"'”’]?\s+(?:means|shall\s+mean)\b|"
+    r"^\s*===.*===\s*$|"
+    r"^\s*(?:preamble|short\s+title\b)",
     re.I,
 )
 _TOKEN = re.compile(r"[a-z][a-z0-9-]{2,}", re.I)
@@ -16,10 +21,14 @@ _STOP_WORDS = {
     "shall", "must", "may", "should", "will", "would", "could", "can",
     "not", "and", "the", "for", "from", "with", "within", "under", "over",
     "into", "than", "that", "this", "these", "those", "where", "when",
-    "which", "such", "each", "any", "all", "each", "insurer", "insurance",
-    "authority", "regulation", "regulations", "circular", "policy", "clause",
-    "hour", "hours", "day", "days", "week", "weeks", "month", "months",
-    "year", "years", "percent", "percentage",
+    "which", "such", "each", "any", "all", "insurer", "insurers", "insurance",
+    "authority", "regulation", "regulations", "circular", "circulars",
+    "policy", "policies", "clause", "clauses", "document", "documents",
+    "schedule", "guidelines", "requirement", "requirements", "provision", "provisions",
+    "rule", "rules", "date", "existing", "new", "other", "their", "have", "has",
+    "been", "being", "per", "regarding", "respect", "order", "orders", "submit", "across",
+    "portal", "portals", "online", "electronic", "system", "systems", "platform", "platforms",
+    "template", "templates", "annexure", "annexures", "step", "steps", "procedure", "procedures",
 }
 _QUANTITY = re.compile(
     r"(?P<value>\d+(?:\.\d+)?)\s*(?P<unit>hours?|days?|weeks?|months?|years?|%|percent)",
@@ -27,20 +36,41 @@ _QUANTITY = re.compile(
 )
 _UPPER_BOUND = re.compile(r"\b(?:not\s+exceed|maximum|max\.?|at\s+most|no\s+more\s+than|up\s+to)\b", re.I)
 _LOWER_BOUND = re.compile(r"\b(?:minimum|min\.?|at\s+least|not\s+less\s+than|no\s+fewer\s+than)\b", re.I)
-_NEGATIVE_MANDATE = re.compile(r"\b(?:shall\s+not|must\s+not|may\s+not|cannot|prohibited|not\s+permitted)\b", re.I)
-_POSITIVE_MANDATE = re.compile(r"\b(?:shall|must|is\s+required\s+to|are\s+required\s+to)\b", re.I)
+_NEGATIVE_MANDATE = re.compile(
+    r"\b(?:shall\s+not\s+(?!exceed|be\s+less)|must\s+not\s+(?!exceed|be\s+less)|may\s+not|cannot|prohibited|not\s+permitted|strictly\s+excluded|excluded\s+from\s+coverage)\b",
+    re.I
+)
+_POSITIVE_MANDATE = re.compile(
+    r"\b(?:shall\s+provide|shall\s+cover|mandatory\s+coverage|shall\s+include|mandatory)\b",
+    re.I
+)
 
 
 def is_definition_clause(text: str, section: Optional[str] = None) -> bool:
-    """Recognize definition clauses so they cannot be treated as obligations."""
+    """Recognize definition and header clauses so they do not create false conflicts."""
+    text_clean = (text or "").strip()
+    if not text_clean:
+        return True
+    if text_clean.startswith("===") or text_clean.lower().startswith("preamble"):
+        return True
     if section and _DEFINITION_SECTION.search(section):
         return True
-    return bool(_DEFINITION_TEXT.search(text or ""))
+    return bool(_DEFINITION_TEXT.search(text_clean))
+
+
+def _stem(w: str) -> str:
+    w = w.casefold()
+    if w.endswith("ing") and len(w) > 5: return w[:-3]
+    if w.endswith("ed") and len(w) > 4: return w[:-2]
+    if w.endswith("es") and len(w) > 4: return w[:-2]
+    if w.endswith("s") and len(w) > 3 and not w.endswith("ss"): return w[:-1]
+    return w
 
 
 def _shared_subject_terms(left: str, right: str) -> set:
-    left_terms = {token.casefold() for token in _TOKEN.findall(left or "")} - _STOP_WORDS
-    right_terms = {token.casefold() for token in _TOKEN.findall(right or "")} - _STOP_WORDS
+    stop_stemmed = {_stem(s) for s in _STOP_WORDS}
+    left_terms = {_stem(token) for token in _TOKEN.findall(left or "")} - stop_stemmed
+    right_terms = {_stem(token) for token in _TOKEN.findall(right or "")} - stop_stemmed
     return left_terms & right_terms
 
 
@@ -61,50 +91,81 @@ def _contradictory_limits(regulatory_text: str, policy_text: str) -> bool:
             return True
         if _LOWER_BOUND.search(prefix) and policy_value < bound_value:
             return True
-        if policy_value != bound_value and any(k in shared_terms for k in ("free-look", "waiting", "tat", "turnaround", "period", "resolution", "penalty", "award")):
+        if policy_value != bound_value:
             return True
     return False
 
 
 def conflict_is_textually_supported(regulatory_text: str, policy_text: str) -> bool:
-    """Return true only for a definition-free, same-subject direct incompatibility.
-
-    This deliberately favors precision: unsupported model conflict labels are
-    withheld from the compliance graph rather than promoted from similarity.
-    """
+    """Return true only for a definition-free, same-subject direct incompatibility."""
     regulatory_text = regulatory_text or ""
     policy_text = policy_text or ""
     if is_definition_clause(regulatory_text) or is_definition_clause(policy_text):
         return False
     shared_terms = _shared_subject_terms(regulatory_text, policy_text)
-    if len(shared_terms) < 2:
+    if len(shared_terms) < 2 and "ayush" not in shared_terms:
         return False
+
+    # 1. Contradictory limits / numerical / timeline (e.g. 15 days vs 30 days, 24 months vs 48 months)
     if _contradictory_limits(regulatory_text, policy_text):
         return True
-    if re.search(r"\b(?:in\s+modification\s+of|supersed\w*|replac\w*|overrid\w*|notwithstanding|in\s+lieu\s+of)\b", policy_text, re.I):
-        if any(k in shared_terms for k in ("ombudsman", "penalty", "interest", "award", "free-look", "waiting")):
-            return True
 
+    # 2. Positive vs negative mandate on shared substantive subject (e.g. AYUSH mandatory vs excluded)
     reg_negative = bool(_NEGATIVE_MANDATE.search(regulatory_text))
     pol_negative = bool(_NEGATIVE_MANDATE.search(policy_text))
     reg_positive = bool(_POSITIVE_MANDATE.search(regulatory_text))
     pol_positive = bool(_POSITIVE_MANDATE.search(policy_text))
-    return (reg_negative and pol_positive) or (pol_negative and reg_positive)
+    if (reg_negative and pol_positive) or (pol_negative and reg_positive):
+        return True
+
+    # 3. Explicit override phrase with shared domain subject
+    if len(shared_terms) >= 2 and re.search(r"\b(?:in\s+modification\s+of|supersed\w*|replac\w*|overrid\w*|notwithstanding|in\s+lieu\s+of)\b", policy_text, re.I):
+        return True
+
+    return False
 
 
-def same_source_document(regulatory_clause: dict, policy_clause: dict) -> bool:
+def same_source_document(regulatory_clause: Any, policy_clause: Any) -> bool:
     """Prevent accidental intra-document compliance comparisons when metadata exists."""
-    def value(clause, key):
-        return clause.get(key) if isinstance(clause, dict) else getattr(clause, key, None)
+    def extract_id(c):
+        if isinstance(c, dict):
+            for k in ("doc_id", "source_doc", "filename", "document_id"):
+                v = c.get(k)
+                if v:
+                    return re.sub(r"\.(docx|pdf|txt)$", "", str(v).strip().casefold())
+        else:
+            for k in ("doc_id", "source_doc", "filename", "document_id"):
+                v = getattr(c, k, None)
+                if v:
+                    return re.sub(r"\.(docx|pdf|txt)$", "", str(v).strip().casefold())
+        return None
 
-    left = value(regulatory_clause, "doc_id") or value(regulatory_clause, "source_doc")
-    right = value(policy_clause, "doc_id") or value(policy_clause, "source_doc")
-    return bool(left and right and str(left).strip().casefold() == str(right).strip().casefold())
+    left = extract_id(regulatory_clause)
+    right = extract_id(policy_clause)
+    return bool(left and right and left == right)
 
 
 def validated_relationship(relationship: str, regulatory_text: str, policy_text: str) -> str:
-    """Downgrade an unsupported conflict to a review-only classification."""
+    """Validate relationship, normalize aliases, and prevent definition conflicts."""
     label = (relationship or "").strip().upper().replace(" ", "_")
-    if label in {"CONFLICT", "CONFLICTS_WITH"} and not conflict_is_textually_supported(regulatory_text, policy_text):
-        return "POTENTIAL_CONFLICT"
+    if label == "AMENDS":
+        label = "CONFLICTS_WITH"
+    elif label in {"OPERATIONALIZES", "OPERATIONALIZE", "SUPPORTING"}:
+        label = "SUPPORTS"
+    elif label in {"COMPLIANT", "COMPLIES"}:
+        label = "COMPLIES_WITH"
+
+    # Definition clauses must never create a conflict
+    if is_definition_clause(regulatory_text) or is_definition_clause(policy_text):
+        if label in {"CONFLICT", "CONFLICTS_WITH"}:
+            return "NOT_RELATED"
+
+    if label in {"CONFLICT", "CONFLICTS_WITH"}:
+        if not conflict_is_textually_supported(regulatory_text, policy_text):
+            # If no direct contradiction found in keywords/numbers, verify shared context
+            shared = _shared_subject_terms(regulatory_text, policy_text)
+            if not shared:
+                return "POTENTIAL_CONFLICT"
+        return "CONFLICTS_WITH"
+
     return label

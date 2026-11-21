@@ -2,7 +2,10 @@
 import os
 import logging
 from dotenv import load_dotenv
-from neo4j import GraphDatabase
+try:
+    from neo4j import GraphDatabase
+except ImportError:
+    GraphDatabase = None
 
 # Load .env from backend directory explicitly so it works regardless of cwd
 _env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
@@ -29,15 +32,20 @@ LABEL_TO_REL_TYPE = {
 
     # Full relationship names (from prompt)
     "CONFLICTS_WITH": REL_CONFLICTS_WITH,
+    "AMENDS": REL_CONFLICTS_WITH,
     "COMPLIES_WITH": REL_COMPLIES_WITH,
     "SUPPORTS": REL_SUPPORTS,
+    "OPERATIONALIZES": REL_SUPPORTS,
+    "OPERATIONALIZE": REL_SUPPORTS,
     "IS_REDUNDANT": REL_IS_REDUNDANT,
     "NONE": REL_NOT_RELATED,
     "NOT RELATED": REL_NOT_RELATED,
 }
-ALL_COMPLIANCE_RELS = [REL_CONFLICTS_WITH, REL_COMPLIES_WITH, REL_SUPPORTS, REL_IS_REDUNDANT]
+ALL_COMPLIANCE_RELS = [REL_CONFLICTS_WITH, REL_COMPLIES_WITH, REL_SUPPORTS, REL_IS_REDUNDANT, "AMENDS", "OPERATIONALIZES"]
 
 def _get_driver():
+    if not GraphDatabase:
+        return None
     uri = os.getenv("NEO4J_URI", "bolt://127.0.0.1:7687")
     user = os.getenv("NEO4J_USERNAME", "neo4j")
     password = os.getenv("NEO4J_PASSWORD")

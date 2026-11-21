@@ -89,7 +89,7 @@ export default function VersionConsole({ user }) {
     try {
       const docs = await getUserDocuments()
       setDocuments(docs)
-      const comparisonDocs = docs.filter((doc) => doc.doc_type === 'policy')
+      const comparisonDocs = docs.filter((doc) => doc.doc_type !== 'regulatory')
       const graphDoc = comparisonDocs.find((doc) => doc.doc_id === selectedGraphDocId) || comparisonDocs[0]
       if (graphDoc) {
         setSelectedGraphDocId(graphDoc.doc_id)
@@ -97,7 +97,7 @@ export default function VersionConsole({ user }) {
       } else if (comparisonDocs.length === 0) {
         setSelectedGraphDocId(null)
         setGraphDocVersions([])
-        setGraphData({ nodes: [], links: [] })
+        setGraphData({ nodes: [], links: [], edges: [] })
       }
       if (docs.length > 0 && !selectedDocId) {
         setSelectedDocId(docs[0].doc_id)
@@ -247,14 +247,27 @@ export default function VersionConsole({ user }) {
   // Load Document Knowledge Graph for Selected Baseline & Version
   async function handleLoadGraph() {
     if (!selectedGraphDocId) {
-      setGraphData({ nodes: [], links: [] })
+      setGraphData({ nodes: [], links: [], edges: [] })
       return
     }
     setGraphLoading(true)
     setSelectedGraphElement(null)
     try {
       const data = await getVersionGraph(selectedGraphDocId, selectedBaselineId, selectedGraphVersion)
-      setGraphData(data)
+      const rawNodes = Array.isArray(data?.nodes) ? data.nodes : []
+      const rawEdges = Array.isArray(data?.edges) ? data.edges : (Array.isArray(data?.links) ? data.links : [])
+      const nodeIds = new Set(rawNodes.map(n => n.id))
+      const validLinks = rawEdges.filter(l => {
+        const src = typeof l.source === 'object' ? l.source?.id : l.source
+        const tgt = typeof l.target === 'object' ? l.target?.id : l.target
+        return nodeIds.has(src) && nodeIds.has(tgt)
+      })
+      setGraphData({
+        ...data,
+        nodes: rawNodes,
+        links: validLinks,
+        edges: validLinks
+      })
     } catch (err) {
       console.error('Failed to load version graph', err)
     } finally {
@@ -961,9 +974,9 @@ export default function VersionConsole({ user }) {
                   value={selectedGraphDocId || ''}
                   onChange={(e) => handleSelectGraphDoc(e.target.value)}
                   style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '3px', border: '1px solid var(--line)' }}
-                  disabled={documents.filter((doc) => doc.doc_type === 'policy').length === 0}
+                  disabled={documents.filter((doc) => doc.doc_type !== 'regulatory').length === 0}
                 >
-                  {documents.filter((doc) => doc.doc_type === 'policy').map((d) => (
+                  {documents.filter((doc) => doc.doc_type !== 'regulatory').map((d) => (
                     <option key={d.doc_id} value={d.doc_id}>
                       {d.filename}
                     </option>
@@ -1037,7 +1050,7 @@ export default function VersionConsole({ user }) {
               <div className="empty-state" style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
                 <p style={{ fontWeight: 600 }}>No graph nodes found for this version pair.</p>
                 <p style={{ fontSize: '12px', color: 'var(--muted)', maxWidth: '400px', textAlign: 'center' }}>
-                  {documents.some((doc) => doc.doc_type === 'policy')
+                  {documents.some((doc) => doc.doc_type !== 'regulatory')
                     ? baselines.length > 0
                       ? 'Choose a Main Regulatory Document from the baseline selector above.'
                       : 'Upload a Main Regulatory Document to create a comparison baseline.'
@@ -1071,33 +1084,33 @@ export default function VersionConsole({ user }) {
               {selectedGraphElement.type === 'node' ? (
                 <div>
                   <div style={{ display: 'flex', gap: '12px', marginBottom: '6px', fontSize: '12px' }}>
-                    <span><strong>ID:</strong> {selectedGraphElement.data.clause_id || selectedGraphElement.data.id}</span>
-                    <span><strong>Group:</strong> {selectedGraphElement.data.group}</span>
-                    <span><strong>Version:</strong> v{selectedGraphElement.data.version_num || 1}</span>
-                    <span><strong>Status:</strong> {selectedGraphElement.data.status || 'active'}</span>
+                    <span><strong>ID:</strong> {selectedGraphElement.data?.clause_id || selectedGraphElement.data?.id}</span>
+                    <span><strong>Group:</strong> {selectedGraphElement.data?.group}</span>
+                    <span><strong>Version:</strong> v{selectedGraphElement.data?.version_num || 1}</span>
+                    <span><strong>Status:</strong> {selectedGraphElement.data?.status || 'active'}</span>
                   </div>
                   <div style={{ fontSize: '13px', color: '#1e293b', lineHeight: '1.5', whiteSpace: 'pre-wrap' }}>
-                    {selectedGraphElement.data.text}
+                    {selectedGraphElement.data?.text}
                   </div>
                 </div>
               ) : (
                 <div>
                   <div style={{ display: 'flex', gap: '12px', marginBottom: '6px', fontSize: '12px' }}>
-                    <span><strong>Source:</strong> {typeof selectedGraphElement.data.source === 'object' ? selectedGraphElement.data.source.id : selectedGraphElement.data.source}</span>
-                    <span><strong>Target:</strong> {typeof selectedGraphElement.data.target === 'object' ? selectedGraphElement.data.target.id : selectedGraphElement.data.target}</span>
+                    <span><strong>Source:</strong> {typeof selectedGraphElement.data?.source === 'object' ? (selectedGraphElement.data?.source?.id || selectedGraphElement.data?.source?.clause_id) : selectedGraphElement.data?.source}</span>
+                    <span><strong>Target:</strong> {typeof selectedGraphElement.data?.target === 'object' ? (selectedGraphElement.data?.target?.id || selectedGraphElement.data?.target?.clause_id) : selectedGraphElement.data?.target}</span>
                     <span>
                       <strong>Relationship:</strong>{' '}
                       <span style={{
                         fontWeight: 600,
-                        color: selectedGraphElement.data.label === 'CONFLICTS_WITH' ? '#c0392b' : selectedGraphElement.data.label === 'COMPLIES_WITH' ? '#27ae60' : '#2980b9'
+                        color: selectedGraphElement.data?.label === 'CONFLICTS_WITH' ? '#c0392b' : selectedGraphElement.data?.label === 'COMPLIES_WITH' ? '#27ae60' : '#2980b9'
                       }}>
-                        {selectedGraphElement.data.label}
+                        {selectedGraphElement.data?.label}
                       </span>
                     </span>
                   </div>
-                  {selectedGraphElement.data.reasoning && (
+                  {selectedGraphElement.data?.reasoning && (
                     <div style={{ fontSize: '13px', color: '#334155', fontStyle: 'italic', marginTop: '4px' }}>
-                      &ldquo;{selectedGraphElement.data.reasoning}&rdquo;
+                      &ldquo;{selectedGraphElement.data?.reasoning}&rdquo;
                     </div>
                   )}
                 </div>

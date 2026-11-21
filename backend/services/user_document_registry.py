@@ -186,8 +186,9 @@ class UserDocumentRegistry:
         return self.get_document(user_id, doc_id)
 
     def get_document(self, user_id: str, doc_id: str) -> Optional[Dict[str, Any]]:
-        if not doc_id:
+        if not user_id or not doc_id:
             return None
+        stem = os.path.splitext(doc_id)[0]
         with self._connection() as conn:
             cur = conn.execute("""
                 SELECT user_id, doc_id, filename, doc_type, title, description,
@@ -196,13 +197,16 @@ class UserDocumentRegistry:
                 FROM user_documents
                 WHERE user_id = ? AND (
                     doc_id = ?
-                    OR lower(filename) = lower(?)
-                    OR doc_id = ?
                     OR lower(doc_id) = lower(?)
+                    OR lower(filename) = lower(?)
+                    OR lower(filename) = lower(? || '.docx')
+                    OR lower(filename) = lower(? || '.pdf')
+                    OR lower(doc_id) = lower(?)
+                    OR lower(replace(replace(filename, '.docx', ''), '.pdf', '')) = lower(?)
                 )
                 ORDER BY CASE WHEN doc_id = ? THEN 0 ELSE 1 END, updated_at DESC
                 LIMIT 1
-            """, (user_id, doc_id, doc_id, os.path.splitext(doc_id)[0], os.path.splitext(doc_id)[0], doc_id))
+            """, (user_id, doc_id, doc_id, doc_id, stem, stem, stem, stem, doc_id))
             row = cur.fetchone()
         if not row:
             return None

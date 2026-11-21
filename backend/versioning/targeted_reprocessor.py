@@ -27,8 +27,12 @@ try:
         NODE_REGULATORY
     )
     from reasoning.llm_cache import llm_cache
-    from reasoning.relationship_guard import is_definition_clause, same_source_document, validated_relationship, conflict_is_textually_supported
-    from embeddings.embedding_cache import compute_text_fingerprint
+    from reasoning.relationship_guard import is_definition_clause, same_source_document, validated_relationship, conflict_is_textually_supported, _shared_subject_terms
+    try:
+        from embeddings.embedding_cache import compute_text_fingerprint
+    except ImportError:
+        def compute_text_fingerprint(text: str) -> str:
+            return hashlib.sha256(text.strip().encode("utf-8")).hexdigest()
 except ImportError:
     try:
         from backend.reasoning.graph_store import (
@@ -39,8 +43,12 @@ except ImportError:
             NODE_REGULATORY
         )
         from backend.reasoning.llm_cache import llm_cache
-        from backend.reasoning.relationship_guard import is_definition_clause, same_source_document, validated_relationship, conflict_is_textually_supported
-        from backend.embeddings.embedding_cache import compute_text_fingerprint
+        from backend.reasoning.relationship_guard import is_definition_clause, same_source_document, validated_relationship, conflict_is_textually_supported, _shared_subject_terms
+        try:
+            from backend.embeddings.embedding_cache import compute_text_fingerprint
+        except ImportError:
+            def compute_text_fingerprint(text: str) -> str:
+                return hashlib.sha256(text.strip().encode("utf-8")).hexdigest()
     except ImportError:
         # Fallback constants for isolated unit testing
         LABEL_TO_REL_TYPE = {
@@ -58,9 +66,12 @@ except ImportError:
             return False
         def same_source_document(_regulatory_clause, _policy_clause):
             return False
+        def conflict_is_textually_supported(_reg, _pol):
+            return False
+        def _shared_subject_terms(_l, _r):
+            return set()
         NODE_POLICY = "PolicyClause"
         NODE_REGULATORY = "RegulatoryClause"
-        import hashlib
         def compute_text_fingerprint(text: str) -> str:
             return hashlib.sha256(text.strip().encode("utf-8")).hexdigest()
         class DummyLLMCache:
@@ -204,9 +215,17 @@ class TargetedReprocessor:
             try:
                 report.llm_classification_calls += 1
                 prompt = f"""
-Compare the regulatory clause with the policy clause. Classify their substantive relationship.
-Relationship must be one of: CONFLICTS_WITH, COMPLIES_WITH, SUPPORTS, IS_REDUNDANT, NONE.
-Treat retrieval/keyword overlap only as a candidate hint. Definitions are not operative requirements. Use CONFLICTS_WITH only when the texts establish that the same regulated actor cannot satisfy both operative requirements; shared vocabulary, different document levels, or differing numbers alone are insufficient. If uncertain, use NONE. A stricter policy requirement does not inherently conflict with a regulatory maximum.
+Compare the regulatory baseline clause with the policy/circular clause. Classify their substantive relationship.
+Relationship must be one of: CONFLICTS_WITH, SUPPORTS, COMPLIES_WITH, IS_REDUNDANT, NONE.
+
+Guidelines:
+- CONFLICTS_WITH (or AMENDS): Direct numerical, timeline, or rule contradictions (e.g. 15 days vs. 30 days, 48 months vs. 36/24 months, % interest vs. fixed daily fee, exclusion vs. mandatory coverage).
+- SUPPORTS (or OPERATIONALIZES): Child circular/policy adds concrete numbers, operational SLAs, templates, or procedural steps to a broad baseline principle without contradicting it.
+- COMPLIES_WITH: Identical rule adhering to baseline requirements with no conflict.
+- IS_REDUNDANT: Exact duplicate restating the baseline verbatim.
+- NONE: Different, unrelated subjects. Lexical overlap alone is not a relationship.
+
+Definitions, headings, and preamble statements are not operative requirements and must NOT produce CONFLICTS_WITH.
 
 Regulation:
 {reg_text[:1200]}
@@ -241,12 +260,15 @@ Return JSON:
                 rel_type = "CONFLICTS_WITH"
                 reasoning = "Direct textually supported contradiction between regulatory requirement and policy clause."
             else:
-                pol_lower = pol_c.text.lower()
-                reg_lower = reg_text.lower()
-                matched_terms = [w for w in ["claim", "coverage", "deductible", "exclusion", "premium", "notice", "limit", "cancel"] if w in pol_lower and w in reg_lower]
-                if matched_terms:
-                    rel_type = "COMPLIES_WITH"
-                    reasoning = f"Substantive alignment identified on key terms: {', '.join(matched_terms[:3])}."
+                shared_terms = _shared_subject_terms(reg_text, pol_c.text)
+                if len(shared_terms) >= 2 or "ayush" in shared_terms:
+                    pol_lower = pol_c.text.lower()
+                    if any(term in pol_lower for term in ["hour", "portal", "template", "turnaround", "sla", "sop", "within", "procedure", "step"]):
+                        rel_type = "SUPPORTS"
+                        reasoning = f"Policy operationalizes and supports baseline requirement with specific procedures/SLAs ({', '.join(sorted(shared_terms)[:2])})."
+                    else:
+                        rel_type = "COMPLIES_WITH"
+                        reasoning = f"Substantive alignment identified on key terms: {', '.join(sorted(shared_terms)[:3])}."
                 else:
                     rel_type = REL_NOT_RELATED
                     reasoning = ""
@@ -380,6 +402,7 @@ Return JSON:
                 logger.error(f"Failed to write compliance edges to Neo4j: {e}")
                 report.errors.append(str(e))
 
+        report.details["edges"] = new_edges
         report.duration_seconds = time.perf_counter() - t0
         return report
 
@@ -487,6 +510,7 @@ Return JSON:
                     logger.error(f"Failed to write incremental regulatory compliance edges: {e}")
                     report.errors.append(str(e))
 
+        report.details["edges"] = new_edges
         report.duration_seconds = time.perf_counter() - t0
         return report
 
@@ -652,9 +676,17 @@ Return JSON:
                         try:
                             report.llm_classification_calls += 1
                             prompt = f"""
-Compare the regulatory clause with the policy clause. Classify their substantive relationship.
-Relationship must be one of: CONFLICTS_WITH, COMPLIES_WITH, SUPPORTS, IS_REDUNDANT, NONE.
-Definitions and lexical overlap are not evidence of a conflict. Only classify a direct conflict when the same actor and operative subject are governed by mutually impossible requirements. If uncertain, use NONE.
+Compare the regulatory baseline clause with the policy/circular clause. Classify their substantive relationship.
+Relationship must be one of: CONFLICTS_WITH, SUPPORTS, COMPLIES_WITH, IS_REDUNDANT, NONE.
+
+Guidelines:
+- CONFLICTS_WITH (or AMENDS): Direct numerical, timeline, or rule contradictions (e.g. 15 days vs. 30 days, 48 months vs. 36/24 months, % interest vs. fixed daily fee, exclusion vs. mandatory coverage).
+- SUPPORTS (or OPERATIONALIZES): Child circular/policy adds concrete numbers, operational SLAs, templates, or procedural steps to a broad baseline principle without contradicting it.
+- COMPLIES_WITH: Identical rule adhering to baseline requirements with no conflict.
+- IS_REDUNDANT: Exact duplicate restating the baseline verbatim.
+- NONE: Different, unrelated subjects. Lexical overlap alone is not a relationship.
+
+Definitions, headings, and preamble statements are not operative requirements and must NOT produce CONFLICTS_WITH.
 
 Regulation:
 {reg_text[:1200]}
@@ -684,12 +716,22 @@ Return JSON:
                             reasoning = ""
                     else:
                         # Offline / unit-test fallback mode
-                        if "claim" in pol_c.text.lower() and "claim" in reg_text.lower():
-                            rel_type = "COMPLIES_WITH"
-                            reasoning = "Demonstration match on claim terminology."
+                        if conflict_is_textually_supported(reg_text, pol_c.text):
+                            rel_type = "CONFLICTS_WITH"
+                            reasoning = "Direct textually supported contradiction between regulatory requirement and policy clause."
                         else:
-                            rel_type = REL_NOT_RELATED
-                            reasoning = ""
+                            shared_terms = _shared_subject_terms(reg_text, pol_c.text)
+                            if len(shared_terms) >= 2 or "ayush" in shared_terms:
+                                pol_lower = pol_c.text.lower()
+                                if any(term in pol_lower for term in ["hour", "portal", "template", "turnaround", "sla", "sop", "within", "procedure", "step"]):
+                                    rel_type = "SUPPORTS"
+                                    reasoning = f"Policy operationalizes and supports baseline requirement with specific procedures/SLAs ({', '.join(sorted(shared_terms)[:2])})."
+                                else:
+                                    rel_type = "COMPLIES_WITH"
+                                    reasoning = f"Substantive alignment identified on key terms: {', '.join(sorted(shared_terms)[:3])}."
+                            else:
+                                rel_type = REL_NOT_RELATED
+                                reasoning = ""
 
                     if rel_type == "POTENTIAL_CONFLICT":
                         report.potential_conflicts_held += 1
@@ -779,5 +821,6 @@ Return JSON:
             else:
                 report.relationships_reused = len(unchanged_clauses)
 
+        report.details["edges"] = new_edges
         report.duration_seconds = time.perf_counter() - t0
         return report
