@@ -1,207 +1,161 @@
-import re
-import json
-import os
-import logging
-from typing import List, Dict, Optional
+"""Backward-compatible clause extraction with page and hierarchy metadata."""
 
-# Configure standard logging
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-)
+import logging
+import re
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
 logger = logging.getLogger("HierarchicalClauseExtractor")
 
 
 class HierarchicalClauseExtractor:
-    """Parses policy documents and extracts clauses hierarchically, preserving parent-child mapping."""
+    """Split regulatory and policy text while retaining source-page spans."""
 
     def __init__(self, pattern: Optional[str] = None):
-        """
-        Initializes the extractor.
-
-        Args:
-            pattern (Optional[str]): Optional custom regex pattern (for legacy compatibility).
-        """
-        # Set up default extraction patterns
         self.dotted_pattern = re.compile(
-            r'^(?:Clause|Section|Sec\.)?\s*(\d+(?:\.\d+)+)\b',
-            re.IGNORECASE
+            pattern or r"^(?:(?:clause|section|sec\.?|regulation|reg\.?|paragraph|para\.?)\s*)?(\d{1,3}(?:\.\d{1,3})+)[.)]?\s*(.*)$",
+            re.IGNORECASE,
         )
-        self.section_pattern = re.compile(
-            r'^(\d+)\.\s+([A-Z\s\(\)\’\-]{4,})\b'
+        self.section_pattern = re.compile(r"^(\d+)\.\s+([A-Z][A-Z\s()’'\-]{3,})$")
+        self.single_digit_pattern = re.compile(r"^(?:(?:clause|section|sec\.?|regulation|reg\.?|paragraph|para\.?)\s*)?(\d{1,3})[.)]\s+(.*)$", re.IGNORECASE)
+        self.named_number_pattern = re.compile(r"^(?:clause|section|sec\.?|regulation|reg\.?|paragraph|para\.?)\s+(\d{1,3}(?:\.\d{1,3})*(?:\([0-9A-Za-zivxlcdm]+\))*)\s*(?:[.):\-–—])\s*(.*)$", re.IGNORECASE)
+        self.subclause_pattern = re.compile(
+            r"^(?:\(([0-9]+|[a-z]|[ivxlcdm]{1,8})\)|([ivxlcdm]{1,8}|[a-z])[.)])\s*(.*)$", re.IGNORECASE
         )
-        self.subsection_pattern = re.compile(
-            r'^[a-z]\)\s+SECTION\s+([I|V|X]+)\b',
-            re.IGNORECASE
-        )
-        self.single_digit_pattern = re.compile(
-            r'^(\d+)\.\s+(.*)$'
-        )
+        self.annexure_pattern = re.compile(r"^(ANNEX(?:URE)?|SCHEDULE|APPENDIX)\s*([A-Z0-9IVXLCDM.-]*)\s*[:.)-]?\s*(.*)$", re.IGNORECASE)
 
-        # Override dotted pattern if custom legacy pattern is provided
-        if pattern:
-            self.dotted_pattern = re.compile(pattern)
-
-    def extract(self, text: str) -> List[Dict[str, Optional[str]]]:
-        """
-        Extracts structural clauses and sub-clauses from document text.
-
-        Args:
-            text (str): Raw text content of the policy document.
-
-        Returns:
-            List[Dict[str, Optional[str]]]: List of dictionaries containing:
-                - 'clause_id': The matched clause heading number (e.g. '2.1' or '8.1').
-                - 'parent_id': The parent clause number (e.g. '8' or '2') or None.
-                - 'text': The text block belonging to this clause.
-        """
+    def extract(self, text: str) -> List[Dict[str, Any]]:
         if not text or not text.strip():
-            logger.warning("Empty text passed to extract. Returning 0 clauses.")
             return []
+        return self._extract_lines([(line, None) for line in text.splitlines()])
 
-        lines = text.split("\n")
-        clauses: List[Dict[str, Optional[str]]] = []
+    def extract_pages(self, pages: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Extract clauses from parser page records without losing provenance."""
+        lines: List[Tuple[str, Optional[int]]] = []
+        for page in pages:
+            page_num = page.get("page")
+            try:
+                page_num = int(page_num) if page_num is not None else None
+            except (TypeError, ValueError):
+                page_num = None
+            lines.extend((line, page_num) for line in str(page.get("text", "")).splitlines())
+        return self._extract_lines(lines)
 
+    def _extract_lines(self, lines: List[Tuple[str, Optional[int]]]) -> List[Dict[str, Any]]:
+        clauses: List[Dict[str, Any]] = []
+        current_id: Optional[str] = "Preamble"
         current_section: Optional[str] = None
-        current_subsection: Optional[str] = None
+        current_parent: Optional[str] = None
+        current_text: List[str] = []
+        start_page: Optional[int] = None
+        end_page: Optional[int] = None
+        annexure: Optional[str] = None
 
-        current_clause_id: Optional[str] = "Preamble"
-        current_clause_text_lines: List[str] = []
-
-        def finalize_clause(next_id: Optional[str]):
-            nonlocal current_clause_id, current_clause_text_lines
-            clause_text = "\n".join(current_clause_text_lines).strip()
-
-            # Deduce parent clause ID using dot notation
-            if current_clause_id:
-                parts = current_clause_id.split(".")
-                parent_id = ".".join(parts[:-1]) if len(parts) > 2 else None
-
-                if current_clause_id == "Preamble" and not clause_text:
-                    pass  # Skip empty preamble
+        def finalize(next_id: Optional[str], page: Optional[int], section: Optional[str], parent: Optional[str]):
+            nonlocal current_id, current_text, start_page, end_page, current_section, current_parent
+            text = "\n".join(current_text).strip()
+            if current_id and (current_id != "Preamble" or text):
+                if re.search(r"\([^)]+\)$", current_id):
+                    parent_id = re.sub(r"\([^)]+\)$", "", current_id)
+                elif "." in current_id:
+                    parent_id = current_id.rsplit(".", 1)[0]
                 else:
-                    clauses.append({
-                        "clause_id": current_clause_id,
-                        "parent_id": parent_id,
-                        "text": clause_text
-                    })
+                    parent_id = None
+                item: Dict[str, Any] = {
+                    "clause_id": current_id,
+                    "parent_id": current_parent if current_parent is not None else parent_id,
+                    "section": current_section if current_section is not None else section,
+                    "text": text,
+                }
+                if start_page is not None:
+                    item["page_start"] = start_page
+                if end_page is not None:
+                    item["page_end"] = end_page
+                if annexure:
+                    item["annexure"] = annexure
+                clauses.append(item)
+            current_id = next_id
+            current_text = []
+            start_page = page
+            end_page = page
+            current_section = section
+            current_parent = parent
 
-            current_clause_id = next_id
-            current_clause_text_lines = []
-
-        for line in lines:
+        for line, page_num in lines:
             stripped = line.strip()
             if not stripped:
                 continue
-
-            # 1. Check dotted heading (e.g., Clause 1.1)
-            dotted_match = self.dotted_pattern.match(stripped)
-            if dotted_match:
-                matched_id = dotted_match.group(1)
-                parts = matched_id.split(".")
-                current_section = parts[0]
-                finalize_clause(matched_id)
-                current_clause_text_lines.append(line)
+            annex_match = self.annexure_pattern.match(stripped)
+            if annex_match:
+                annexure = " ".join(part for part in annex_match.groups() if part).strip()
+                next_id = "ANNEXURE:" + (annex_match.group(2) or annex_match.group(1)).upper()
+                finalize(next_id, end_page, next_id, current_id)
+                start_page = end_page = page_num
+                current_text.append(stripped)
                 continue
 
-            # 2. Check main section heading (e.g., 8. CONDITIONS)
+            named = self.named_number_pattern.match(stripped)
+            dotted = self.dotted_pattern.match(stripped)
+            single = self.single_digit_pattern.match(stripped)
             section_match = self.section_pattern.match(stripped)
-            if section_match:
-                current_section = section_match.group(1)
-                current_subsection = None  # Reset subsection context
-                finalize_clause(current_section)
-                current_clause_text_lines.append(line)
+
+            matched_id = None
+            heading_text = stripped
+            if named:
+                matched_id, body = named.group(1), named.group(2)
+                heading_text = f"{matched_id} {body}".strip()
+            elif dotted:
+                matched_id, body = dotted.group(1), dotted.group(2)
+                heading_text = f"{matched_id} {body}".strip()
+            elif section_match:
+                matched_id = section_match.group(1)
+            elif single:
+                matched_id, body = single.group(1), single.group(2)
+                heading_text = f"{matched_id}. {body}".strip()
+
+            if matched_id:
+                current_section = matched_id.split(".")[0]
+                parent = matched_id.rsplit(".", 1)[0] if "." in matched_id else None
+                finalize(matched_id, end_page, current_section, parent)
+                start_page = end_page = page_num
+                current_text.append(heading_text)
                 continue
 
-            # 3. Check subsection heading (e.g., b) SECTION II)
-            subsec_match = self.subsection_pattern.match(stripped)
-            if subsec_match:
-                current_subsection = subsec_match.group(1).upper()
-                current_clause_text_lines.append(line)
+            sub = self.subclause_pattern.match(stripped)
+            if sub and current_id and current_id != "Preamble":
+                marker = sub.group(1) or sub.group(2)
+                numeric_marker = marker.isdigit()
+                current_marker = re.search(r"\(([^)]+)\)$", current_id)
+                base_id = current_id
+                if numeric_marker:
+                    base_id = re.sub(r"(?:\([^)]+\))+$", "", current_id)
+                elif current_marker:
+                    current_value = current_marker.group(1)
+                    marker_is_roman = marker.lower() in {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"}
+                    current_is_roman = current_value.lower() in {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"}
+                    if marker.isalpha() and not marker_is_roman and current_is_roman:
+                        base_id = re.sub(r"(?:\([^)]+\))+$", "", current_id)
+                    elif (marker.isalpha() and not marker_is_roman and current_value.isalpha() and not current_is_roman) or (marker_is_roman and current_is_roman):
+                        base_id = current_id[:current_marker.start()]
+                sub_id = f"{base_id}({marker})"
+                parent_id = base_id
+                finalize(sub_id, end_page, current_section, parent_id)
+                start_page = end_page = page_num
+                current_text.append(stripped)
                 continue
 
-            # 4. Check single digit heading (e.g., 1. Notice shall be given...)
-            single_match = self.single_digit_pattern.match(stripped)
-            if single_match:
-                num = single_match.group(1)
-                if current_section:
-                    if current_section == "2" and current_subsection:
-                        if current_subsection == "II":
-                            # Section II Clause 1 -> 2.1
-                            clause_id = f"2.{num}"
-                        else:
-                            # Section I Clause 1 -> 2.I.1
-                            clause_id = f"2.{current_subsection}.{num}"
-                    else:
-                        clause_id = f"{current_section}.{num}"
-                else:
-                    clause_id = num
+            if page_num is not None:
+                if start_page is None:
+                    start_page = page_num
+                end_page = page_num
+            current_text.append(line)
 
-                finalize_clause(clause_id)
-                current_clause_text_lines.append(line)
-                continue
-
-            # Otherwise, append normal line to the active clause text
-            current_clause_text_lines.append(line)
-        
-
-        # Finalize the remaining text block
-        finalize_clause(None)
-
-        # Clean up last item if empty
-        if clauses and clauses[-1]["clause_id"] is None:
-            clauses.pop()
-
-        logger.info("\nLargest extracted clauses:\n")
-        sorted_clauses = sorted(  clauses,
-    key=lambda c: len(c["text"].split()), reverse=True
-    )       
-        for c in sorted_clauses[:10]:
-           logger.info(
-        f"{c['clause_id']} -> {len(c['text'].split())} words"
-    )
+        finalize(None, end_page, current_section, current_parent)
         return clauses
 
 
-def split_into_clauses(text: str) -> List[Dict[str, Optional[str]]]:
-    """
-    Module-level compatibility wrapper function.
-
-    Args:
-        text (str): Raw text input.
-
-    Returns:
-        List[Dict[str, Optional[str]]]: List of structured clauses.
-    """
-    extractor = HierarchicalClauseExtractor()
-    return extractor.extract(text)
+def split_into_clauses(text: str) -> List[Dict[str, Any]]:
+    return HierarchicalClauseExtractor().extract(text)
 
 
-if __name__ == "__main__":
-    input_path = os.path.join("data", "extracted_text", "output.txt")
-    output_path = os.path.join("data", "structured_clauses.json")
-
-    try:
-        if os.path.exists(input_path):
-            logger.info(f"Loading policy text from: {input_path}")
-            with open(input_path, "r", encoding="utf-8") as f:
-                text_data = f.read()
-
-            extractor = HierarchicalClauseExtractor()
-            extracted = extractor.extract(text_data)
-
-            os.makedirs(os.path.dirname(output_path), exist_ok=True)
-
-            with open(output_path, "w", encoding="utf-8") as f:
-                json.dump(extracted, f, indent=4, ensure_ascii=False)
-
-            logger.info(f"Saved {len(extracted)} clauses to {output_path}")
-
-            logger.info("Sample clauses:")
-            for item in extracted[:3]:
-                logger.info(f"ID: {item['clause_id']} | Parent: {item['parent_id']} | Length: {len(item['text'] or '')}")
-            
-        else:
-            logger.error(f"Input file not found at {input_path}")
-    except Exception as ex:
-        logger.exception("An unexpected error occurred during execution:")
+def split_pages_into_clauses(pages: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    return HierarchicalClauseExtractor().extract_pages(pages)

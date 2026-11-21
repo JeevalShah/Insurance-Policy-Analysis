@@ -29,7 +29,7 @@ class SessionStore:
         if session_id not in self._sessions:
             raise KeyError(f"Session {session_id} not found")
         session = self._sessions[session_id]
-        if user_id and session.user_id and session.user_id != user_id:
+        if user_id and session.user_id != user_id:
             raise PermissionError(f"Access denied: session {session_id} belongs to a different user.")
         return session
 

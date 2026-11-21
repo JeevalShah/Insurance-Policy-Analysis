@@ -27,7 +27,7 @@ export default function GraphVisualizer({ sessionId }) {
     <section className="graph-panel" style={{ marginTop: '48px', borderTop: '2px solid var(--ink)', paddingTop: '28px' }}>
       <span className="eyebrow">Interactive</span>
       <h1 className="page-title">Dependency & Compliance Graph</h1>
-      <p className="page-lede">Visualizing regulatory triggers and downstream indirect impacts.</p>
+      <p className="page-lede">Visualizing the main regulatory clauses, Policy / Master Circular clauses, and their relationships.</p>
       
       <div style={{ height: '500px', border: '1px solid var(--line)', borderRadius: '3px', backgroundColor: '#fff' }}>
         <ForceGraph2D

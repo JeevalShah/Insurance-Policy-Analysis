@@ -14,11 +14,17 @@ import {
   extractErrorMessage,
 } from '../api.js'
 
+function displayDocType(docType) {
+  return docType === 'regulatory' ? 'Main Regulatory Document' : 'Policy / Master Circular'
+}
+
 export default function VersionConsole({ user }) {
   const [activeTab, setActiveTab] = useState('documents') // 'documents' | 'upload' | 'diff' | 'graph'
   const [documents, setDocuments] = useState([])
   const [selectedDocId, setSelectedDocId] = useState(null)
   const [docVersions, setDocVersions] = useState([])
+  const [selectedGraphDocId, setSelectedGraphDocId] = useState(null)
+  const [graphDocVersions, setGraphDocVersions] = useState([])
   const [docHistory, setDocHistory] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -60,6 +66,8 @@ export default function VersionConsole({ user }) {
     } else {
       setDocuments([])
       setSelectedDocId(null)
+      setSelectedGraphDocId(null)
+      setGraphDocVersions([])
       setBaselines([])
     }
   }, [user])
@@ -81,6 +89,16 @@ export default function VersionConsole({ user }) {
     try {
       const docs = await getUserDocuments()
       setDocuments(docs)
+      const comparisonDocs = docs.filter((doc) => doc.doc_type === 'policy')
+      const graphDoc = comparisonDocs.find((doc) => doc.doc_id === selectedGraphDocId) || comparisonDocs[0]
+      if (graphDoc) {
+        setSelectedGraphDocId(graphDoc.doc_id)
+        loadGraphDocDetails(graphDoc.doc_id, graphDoc.current_version)
+      } else if (comparisonDocs.length === 0) {
+        setSelectedGraphDocId(null)
+        setGraphDocVersions([])
+        setGraphData({ nodes: [], links: [] })
+      }
       if (docs.length > 0 && !selectedDocId) {
         setSelectedDocId(docs[0].doc_id)
         loadDocDetails(docs[0].doc_id)
@@ -101,9 +119,6 @@ export default function VersionConsole({ user }) {
       ])
       setDocVersions(versions)
       setDocHistory(history)
-      if (versions.length > 0) {
-        setSelectedGraphVersion(versions[versions.length - 1].version_num)
-      }
       if (versions.length >= 2) {
         setDiffOldVer(versions[versions.length - 2].version_num)
         setDiffNewVer(versions[versions.length - 1].version_num)
@@ -114,6 +129,30 @@ export default function VersionConsole({ user }) {
     } catch (err) {
       console.error('Failed to load document details', err)
     }
+  }
+
+  async function loadGraphDocDetails(docId, currentVersion = null) {
+    if (!docId) {
+      setGraphDocVersions([])
+      setSelectedGraphVersion(null)
+      return
+    }
+    try {
+      const versions = await getDocumentVersions(docId)
+      setGraphDocVersions(versions)
+      const activeVersion = versions.find((version) => version.is_active)?.version_num
+      setSelectedGraphVersion(currentVersion || activeVersion || versions.at(-1)?.version_num || null)
+    } catch (err) {
+      console.error('Failed to load comparison document versions', err)
+      setGraphDocVersions([])
+    }
+  }
+
+  function handleSelectGraphDoc(docId) {
+    setSelectedGraphDocId(docId)
+    setSelectedGraphElement(null)
+    const selected = documents.find((doc) => doc.doc_id === docId)
+    loadGraphDocDetails(docId, selected?.current_version)
   }
 
   function handleSelectDoc(docId) {
@@ -207,11 +246,14 @@ export default function VersionConsole({ user }) {
 
   // Load Document Knowledge Graph for Selected Baseline & Version
   async function handleLoadGraph() {
-    if (!selectedDocId) return
+    if (!selectedGraphDocId) {
+      setGraphData({ nodes: [], links: [] })
+      return
+    }
     setGraphLoading(true)
     setSelectedGraphElement(null)
     try {
-      const data = await getVersionGraph(selectedDocId, selectedBaselineId, selectedGraphVersion)
+      const data = await getVersionGraph(selectedGraphDocId, selectedBaselineId, selectedGraphVersion)
       setGraphData(data)
     } catch (err) {
       console.error('Failed to load version graph', err)
@@ -221,10 +263,10 @@ export default function VersionConsole({ user }) {
   }
 
   useEffect(() => {
-    if (activeTab === 'graph' && selectedDocId) {
+    if (activeTab === 'graph' && selectedGraphDocId) {
       handleLoadGraph()
     }
-  }, [activeTab, selectedDocId, selectedBaselineId, selectedGraphVersion])
+  }, [activeTab, selectedGraphDocId, selectedBaselineId, selectedGraphVersion])
 
   if (!user) {
     return (
@@ -409,7 +451,7 @@ export default function VersionConsole({ user }) {
                               backgroundColor: doc.doc_type === 'regulatory' ? '#fee2e2' : '#e0e7ff',
                               color: doc.doc_type === 'regulatory' ? '#b91c1c' : '#3730a3',
                             }}>
-                              {doc.doc_type.toUpperCase()}
+                              {displayDocType(doc.doc_type)}
                             </span>
                           </td>
                           <td style={{ padding: '12px 14px', fontWeight: 600 }}>v{doc.current_version}</td>
@@ -546,8 +588,8 @@ export default function VersionConsole({ user }) {
                     onChange={(e) => setDocType(e.target.value)}
                     style={{ width: '100%', padding: '8px 12px', borderRadius: '4px', border: '1px solid var(--line)', fontSize: '14px' }}
                   >
-                    <option value="policy">Policy Document (Internal Wording)</option>
-                    <option value="regulatory">Regulatory Directive (Mandate / Circular)</option>
+                    <option value="policy">Policy / Master Circular (comparison document)</option>
+                    <option value="regulatory">Main Regulatory Document (comparison baseline)</option>
                   </select>
                 </div>
 
@@ -574,19 +616,19 @@ export default function VersionConsole({ user }) {
                     checked={isAmendment}
                     onChange={(e) => setIsAmendment(e.target.checked)}
                   />
-                  This is a Regulatory Amendment or Circular modifying a parent regulation
+                  This is an amendment to the Main Regulatory Document
                 </label>
                 {isAmendment && (
                   <div style={{ marginTop: '10px' }}>
                     <label style={{ display: 'block', fontSize: '12px', color: 'var(--muted)', marginBottom: '4px' }}>
-                      Associated Parent Regulation
+                      Associated Main Regulatory Document
                     </label>
                     <select
                       value={parentDocId}
                       onChange={(e) => setParentDocId(e.target.value)}
                       style={{ width: '100%', padding: '6px 10px', fontSize: '13px', borderRadius: '3px', border: '1px solid var(--line)' }}
                     >
-                      <option value="">-- Auto-link to default active regulation --</option>
+                      <option value="">-- Use the active Main Regulatory Document --</option>
                       {regulatoryDocs.map((r) => (
                         <option key={r.doc_id} value={r.doc_id}>
                           {r.filename} ({r.doc_id})
@@ -600,10 +642,10 @@ export default function VersionConsole({ user }) {
 
             {uploadMode === 'new' && docType === 'policy' && (
               <div style={{ padding: '10px 14px', backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '4px', marginBottom: '16px', fontSize: '12px', color: '#166534' }}>
-                Governing Regulatory Baseline:{' '}
+                Main Regulatory Document baseline:{' '}
                 <strong>{selectedBase ? selectedBase.baseline_name : 'Latest Active Baseline'}</strong>
                 <div style={{ color: '#15803d', fontSize: '11px', marginTop: '2px' }}>
-                  Policy will be evaluated directly against this regulatory baseline.
+                  This Policy / Master Circular document will be evaluated against that baseline.
                 </div>
               </div>
             )}
@@ -691,6 +733,11 @@ export default function VersionConsole({ user }) {
                 <div style={{ backgroundColor: '#fff', padding: '8px', borderRadius: '3px', border: '1px solid var(--line)' }}>
                   <div style={{ color: 'var(--muted)' }}>LLM Calls</div>
                   <div style={{ fontWeight: 600, fontSize: '14px' }}>{uploadResult.llm_calls_made ?? 0}</div>
+                </div>
+
+                <div style={{ backgroundColor: '#fffbeb', padding: '8px', borderRadius: '3px', border: '1px solid #fde68a' }}>
+                  <div style={{ color: 'var(--muted)' }}>Unverified Conflicts Not Added</div>
+                  <div style={{ fontWeight: 600, fontSize: '14px', color: '#b45309' }}>{uploadResult.potential_conflicts_held ?? 0}</div>
                 </div>
               </div>
 
@@ -905,36 +952,37 @@ export default function VersionConsole({ user }) {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-              {/* Policy Doc Selector */}
+              {/* Comparison document selector */}
               <div>
                 <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--muted)' }}>
-                  Policy Document
+                  Policy / Master Circular Document
                 </label>
                 <select
-                  value={selectedDocId || ''}
-                  onChange={(e) => handleSelectDoc(e.target.value)}
+                  value={selectedGraphDocId || ''}
+                  onChange={(e) => handleSelectGraphDoc(e.target.value)}
                   style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '3px', border: '1px solid var(--line)' }}
+                  disabled={documents.filter((doc) => doc.doc_type === 'policy').length === 0}
                 >
-                  {documents.map((d) => (
+                  {documents.filter((doc) => doc.doc_type === 'policy').map((d) => (
                     <option key={d.doc_id} value={d.doc_id}>
-                      {d.filename} ({d.doc_type})
+                      {d.filename}
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* Policy Version Selector */}
-              {docVersions.length > 0 && (
+              {/* Comparison document version selector */}
+              {graphDocVersions.length > 0 && (
                 <div>
                   <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--muted)' }}>
-                    Policy Version
+                    Policy / Master Circular Version
                   </label>
                   <select
                     value={selectedGraphVersion || ''}
                     onChange={(e) => setSelectedGraphVersion(Number(e.target.value))}
                     style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '3px', border: '1px solid var(--line)' }}
                   >
-                    {docVersions.map((v) => (
+                    {graphDocVersions.map((v) => (
                       <option key={v.version_num} value={v.version_num}>
                         v{v.version_num} {v.is_active ? '(Active)' : ''}
                       </option>
@@ -943,11 +991,11 @@ export default function VersionConsole({ user }) {
                 </div>
               )}
 
-              {/* Regulatory Baseline Selector */}
+              {/* Main regulatory document baseline selector */}
               {baselines.length > 0 && (
                 <div>
                   <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--muted)' }}>
-                    Regulatory Baseline
+                    Main Regulatory Document
                   </label>
                   <select
                     value={selectedBaselineId || ''}
@@ -964,7 +1012,7 @@ export default function VersionConsole({ user }) {
               )}
 
               <div style={{ alignSelf: 'flex-end' }}>
-                <button className="btn btn-secondary" onClick={handleLoadGraph} disabled={graphLoading} style={{ fontSize: '12px', padding: '5px 12px' }}>
+                <button className="btn btn-secondary" onClick={handleLoadGraph} disabled={graphLoading || !selectedGraphDocId} style={{ fontSize: '12px', padding: '5px 12px' }}>
                   {graphLoading ? 'Loading…' : 'Refresh Graph'}
                 </button>
               </div>
@@ -989,7 +1037,11 @@ export default function VersionConsole({ user }) {
               <div className="empty-state" style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
                 <p style={{ fontWeight: 600 }}>No graph nodes found for this version pair.</p>
                 <p style={{ fontSize: '12px', color: 'var(--muted)', maxWidth: '400px', textAlign: 'center' }}>
-                  Upload a regulatory baseline and evaluate a policy document against it to view compliance and dependency relationships.
+                  {documents.some((doc) => doc.doc_type === 'policy')
+                    ? baselines.length > 0
+                      ? 'Choose a Main Regulatory Document from the baseline selector above.'
+                      : 'Upload a Main Regulatory Document to create a comparison baseline.'
+                    : 'Upload a Main Regulatory Document, then add a Policy / Master Circular document to compare against it.'}
                 </p>
               </div>
             )}

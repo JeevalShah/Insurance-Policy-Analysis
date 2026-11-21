@@ -21,8 +21,8 @@ export default function CrossfireAlerts({ sessionId }) {
       <span className="eyebrow">Graph Intelligence</span>
       <h1 className="page-title">Regulatory Cross-Impact Analysis</h1>
       <p className="page-lede">
-        Policy clauses caught between contradictory regulatory demands, and regulation pairs
-        that jointly affect the same areas of the policy.
+        Policy / Master Circular clauses caught between contradictory regulatory demands, and regulation pairs
+        that jointly affect the same areas of those documents.
       </p>
 
       {/* Crossfire alerts */}
@@ -35,7 +35,7 @@ export default function CrossfireAlerts({ sessionId }) {
             <div key={i} className="docket-entry" style={{ borderLeft: '3px solid #E74C3C' }}>
               <div style={{ padding: '16px' }}>
                 <div style={{ fontWeight: '600', fontSize: '14px', marginBottom: '8px' }}>
-                  Policy Clause {cf.caught_clause_id}
+                  Policy / Master Circular Clause {cf.caught_clause_id}
                   {cf.clause_section && <span style={{ color: '#666', fontWeight: '400' }}> — {cf.clause_section}</span>}
                 </div>
                 <div style={{ fontSize: '13px', color: '#555', marginBottom: '12px' }}>

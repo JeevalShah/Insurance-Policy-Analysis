@@ -12,7 +12,11 @@ Coordinates:
 """
 
 import logging
+import hashlib
+import json
 import os
+import re
+import shutil
 import time
 import uuid
 from typing import List, Dict, Any, Optional, Tuple
@@ -21,6 +25,7 @@ from services.user_document_registry import document_registry
 from versioning.version_manager import (
     VersionManager,
     DocumentVersion,
+    VersionStatus,
     compute_document_fingerprint,
     compute_clause_fingerprint,
 )
@@ -29,7 +34,9 @@ from versioning.version_history import VersionHistoryStore
 from versioning.incremental_graph_updater import IncrementalGraphUpdater
 from versioning.targeted_reprocessor import TargetedReprocessor
 from versioning.rollback_manager import RollbackManager
-from clause_extraction.clause_split import split_into_clauses
+from clause_extraction.clause_split import split_pages_into_clauses
+from parsing.regulatory_structure import extract_document_metadata, extract_relationship_evidence
+from reasoning.regulatory_graph import upsert_regulatory_documents
 
 logger = logging.getLogger(__name__)
 
@@ -133,7 +140,8 @@ class VersionPipelineService:
         baseline_clauses: List[Dict[str, Any]],
         policy_clauses: List[Any],
         session_id: str,
-        policy_doc_id: str
+        policy_doc_id: str,
+        baseline_id: Optional[str] = None,
     ):
         """Initializes or augments the in-memory vector store for real-time RAG."""
         try:
@@ -147,7 +155,9 @@ class VersionPipelineService:
                     "session_id": session_id,
                     "type": "regulatory",
                     "doc_id": reg.get("doc_id", "REGULATION"),
-                    "user_id": user_id
+                    "user_id": user_id,
+                    "version_num": reg.get("version_num", 1),
+                    "baseline_id": baseline_id or "",
                 })
             for pol in policy_clauses:
                 text = getattr(pol, "text", None) or (pol.get("text") if isinstance(pol, dict) else "")
@@ -159,7 +169,9 @@ class VersionPipelineService:
                         "session_id": session_id,
                         "type": "policy",
                         "doc_id": policy_doc_id,
-                        "user_id": user_id
+                        "user_id": user_id,
+                        "version_num": getattr(pol, "version_num", 1),
+                        "baseline_id": baseline_id or "",
                     })
             if texts and s_store and getattr(s_store, "embedder", None):
                 s_store.initialize_store(texts, metadatas)
@@ -230,6 +242,10 @@ class VersionPipelineService:
             status="completed",
             metrics=rep.to_dict()
         )
+        self.sync_vector_store_for_graph(
+            user_id, reg_clauses, policy_ver.clauses,
+            session_id, policy_doc_id, baseline_id
+        )
 
         return {
             "status": "generated",
@@ -242,26 +258,72 @@ class VersionPipelineService:
             "metrics": rep.to_dict()
         }
 
-    def parse_document_content(self, file_path: str, filename: str) -> Tuple[List[Dict[str, Any]], str]:
+    def parse_document_content(self, file_path: str, filename: str, doc_type: str = "unknown") -> Tuple[List[Dict[str, Any]], str]:
         """Parses PDF/DOCX file into raw clauses using the existing project parsing logic."""
-        full_text = ""
         filename_lower = filename.lower()
         if filename_lower.endswith('.pdf'):
             from parsing import pdf_parsing
             pages = pdf_parsing.extract_text(file_path)
-            full_text = "\n".join([p.get("text", "") for p in pages])
         elif filename_lower.endswith('.docx'):
             from parsing import docx_parsing
             pages = docx_parsing.extract_text(file_path)
-            full_text = "\n".join([p.get("text", "") for p in pages])
         else:
             with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
-                full_text = f.read()
+                pages = [{"page": 1, "text": f.read(), "warnings": []}]
 
-        raw_clauses = split_into_clauses(full_text)
+        full_text = "\n".join([p.get("text", "") for p in pages])
+        raw_clauses = split_pages_into_clauses(pages)
+        document_metadata = extract_document_metadata(full_text, filename, doc_type)
+        document_metadata["relationship_evidence"] = extract_relationship_evidence(
+            full_text, document_metadata.get("identifiers", [])
+        )
+        document_metadata["filename"] = filename
+        document_metadata["page_count"] = len(pages)
+        document_metadata["tables"] = [table for page in pages for table in page.get("tables", [])]
+        document_metadata["_page_extractions"] = pages
+        for page in pages:
+            for warning in page.get("warnings", []):
+                if warning not in document_metadata["warnings"]:
+                    document_metadata["warnings"].append(warning)
         for c in raw_clauses:
             c["source_doc"] = filename
+            c["document_metadata"] = document_metadata
         return raw_clauses, full_text
+
+    @staticmethod
+    def _archive_source_file(user_id: str, doc_id: str, version_num: int, filename: str,
+                             source_path: Optional[str], extraction_pages=None) -> Dict[str, Optional[str]]:
+        """Keep the uploaded original in a user/document/version-scoped folder."""
+        if not source_path or not os.path.isfile(source_path):
+            return {"source_file": None, "extraction_sidecar": None}
+        backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        user_key = hashlib.sha256(user_id.encode("utf-8")).hexdigest()[:20]
+        doc_key = hashlib.sha256(doc_id.encode("utf-8")).hexdigest()[:24]
+        safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", os.path.basename(filename)) or "source_document"
+        target_dir = os.path.join(backend_dir, "data", "source_documents", user_key, doc_key)
+        os.makedirs(target_dir, exist_ok=True)
+        target_path = os.path.join(target_dir, f"v{version_num}_{safe_name}")
+        shutil.copy2(source_path, target_path)
+        sidecar_path = target_path + ".extraction.json"
+        if extraction_pages is not None:
+            with open(sidecar_path, "w", encoding="utf-8") as sidecar:
+                json.dump({"filename": filename, "pages": extraction_pages}, sidecar, ensure_ascii=False, indent=2)
+        return {
+            "source_file": os.path.relpath(target_path, backend_dir),
+            "extraction_sidecar": os.path.relpath(sidecar_path, backend_dir) if extraction_pages is not None else None,
+        }
+
+    @staticmethod
+    def _sync_regulatory_hierarchy(driver, user_id: str, doc_id: str, filename: str,
+                                  version_num: int, metadata: Dict[str, Any]) -> Dict[str, Any]:
+        hierarchy_doc = dict(metadata)
+        hierarchy_doc.update({"doc_id": doc_id, "filename": filename, "version_num": version_num})
+        try:
+            return upsert_regulatory_documents(driver, [hierarchy_doc], user_id=user_id)
+        except Exception as exc:
+            logger.warning("Regulatory hierarchy metadata could not be synced for %s: %s", doc_id, exc)
+            return {"documents_written": 0, "relationships_written": 0,
+                    "unresolved_references": [], "warning": str(exc)}
 
     def process_version_upload(
         self,
@@ -278,6 +340,7 @@ class VersionPipelineService:
         parent_doc_id: Optional[str] = None,
         is_amendment: bool = False,
         baseline_id: Optional[str] = None,
+        source_path: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Executes dynamic version-aware processing for an uploaded document.
@@ -287,6 +350,13 @@ class VersionPipelineService:
         t0 = time.perf_counter()
         session_id = session_id or f"session_{user_id}_{int(time.time())}"
         driver = get_neo4j_driver()
+        document_metadata = (raw_clauses[0].get("document_metadata") or {}) if raw_clauses else {}
+        if not document_metadata:
+            document_metadata = extract_document_metadata(full_text, filename, doc_type)
+            document_metadata["relationship_evidence"] = extract_relationship_evidence(
+                full_text, document_metadata.get("identifiers", [])
+            )
+            document_metadata["filename"] = filename
 
         # 1. Resolve Document Identity
         if target_doc_id:
@@ -302,10 +372,25 @@ class VersionPipelineService:
             )
             resolved_doc_id = ident.doc_id
 
+        # Keep each user's document graph in one stable Neo4j namespace across
+        # uploads. Earlier releases generated a new time-based session per upload.
+        stable_key = hashlib.sha256(resolved_doc_id.encode("utf-8")).hexdigest()[:20]
+        session_id = f"version_{user_id}_{stable_key}"
+
         vm = self.get_user_version_manager(user_id)
         hs = self.get_user_history_store(user_id)
 
         active_ver = vm.get_active_version(resolved_doc_id)
+
+        # Rebind existing nodes created by earlier time-based upload sessions so
+        # incremental updates and rollback can find the document's prior graph.
+        if driver and active_ver:
+            with driver.session() as graph_session:
+                graph_session.run(
+                    "MATCH (n {doc_id: $doc_id, user_id: $user_id}) "
+                    "SET n.session_id = $session_id",
+                    {"doc_id": resolved_doc_id, "user_id": user_id, "session_id": session_id},
+                )
 
         # Pre-compute clauses and content fingerprint
         next_ver_num = 1 if not active_ver else (active_ver.version_num + 1)
@@ -345,6 +430,10 @@ class VersionPipelineService:
         # SCENARIO A: FIRST-TIME document upload
         # -------------------------------------------------------------
         if not active_ver:
+            stored_metadata = dict(document_metadata)
+            extraction_pages = stored_metadata.pop("_page_extractions", None)
+            archived_source = self._archive_source_file(user_id, resolved_doc_id, 1, filename, source_path, extraction_pages)
+            stored_metadata.update(archived_source)
             # Register version 1
             v1 = vm.register_version(
                 doc_id=resolved_doc_id,
@@ -358,7 +447,9 @@ class VersionPipelineService:
                     "user_id": user_id,
                     "family_id": family_id or resolved_doc_id,
                     "parent_doc_id": parent_doc_id,
-                    "is_amendment": is_amendment
+                    "is_amendment": is_amendment,
+                    "document_metadata": stored_metadata,
+                    "source_file": archived_source.get("source_file"),
                 }
             )
 
@@ -369,13 +460,17 @@ class VersionPipelineService:
                 doc_id=resolved_doc_id,
                 filename=filename,
                 doc_type=doc_type,
-                title=filename or resolved_doc_id,
+                title=stored_metadata.get("title") or filename or resolved_doc_id,
                 content_fingerprint=new_fingerprint,
                 version_num=1,
                 family_id=effective_family,
                 parent_doc_id=parent_doc_id,
-                is_amendment=is_amendment
+                is_amendment=is_amendment,
+                metadata=stored_metadata,
             )
+
+            if doc_type == "regulatory" and driver:
+                self._sync_regulatory_hierarchy(driver, user_id, resolved_doc_id, filename, 1, stored_metadata)
 
             # Write nodes to Neo4j with ownership metadata
             written_nodes = 0
@@ -396,6 +491,8 @@ class VersionPipelineService:
                         "section": c.section or "",
                         "parent_id": c.parent_id or "",
                         "ordinal": c.ordinal,
+                        "page_start": c.metadata.get("page_start"),
+                        "page_end": c.metadata.get("page_end"),
                         "source_doc": filename,
                         "ts": ts,
                     })
@@ -412,6 +509,8 @@ class VersionPipelineService:
                     n.section = item.section,
                     n.parent_id = item.parent_id,
                     n.ordinal = item.ordinal,
+                    n.page_start = item.page_start,
+                    n.page_end = item.page_end,
                     n.source_doc = item.source_doc,
                     n.status = 'active',
                     n.created_at = item.ts,
@@ -456,10 +555,12 @@ class VersionPipelineService:
                         if pol_v:
                             base_info, effective_reg_clauses = self.get_effective_baseline_clauses(user_id, new_base["baseline_id"])
                             g_id = self.registry.build_graph_id(user_id, new_base["baseline_id"], pol_doc_id, pol_ver_num)
+                            policy_key = hashlib.sha256(pol_doc_id.encode("utf-8")).hexdigest()[:20]
+                            policy_session_id = f"version_{user_id}_{policy_key}"
                             rep = reprocessor.evaluate_policy_against_baseline(
                                 policy_version=pol_v,
                                 regulatory_clauses=effective_reg_clauses,
-                                session_id=session_id,
+                                session_id=policy_session_id,
                                 user_id=user_id,
                                 graph_id=g_id,
                                 baseline_id=new_base["baseline_id"],
@@ -474,6 +575,10 @@ class VersionPipelineService:
                                 edge_count=rep.compliance_edges_written + rep.dependency_edges_written,
                                 status="completed",
                                 metrics=rep.to_dict()
+                            )
+                            self.sync_vector_store_for_graph(
+                                user_id, effective_reg_clauses, pol_v.clauses,
+                                policy_session_id, pol_doc_id, new_base["baseline_id"]
                             )
 
                     elapsed = time.perf_counter() - t0
@@ -505,6 +610,40 @@ class VersionPipelineService:
                         version_number=1,
                         set_active=True
                     )
+                    # Re-evaluate affected active policy documents against the new baseline
+                    active_policies = self.registry.list_user_documents(user_id, doc_type="policy")
+                    for pol_info in active_policies:
+                        pol_doc_id = pol_info["doc_id"]
+                        pol_ver_num = pol_info["current_version"]
+                        pol_v = vm.get_version(pol_doc_id, pol_ver_num)
+                        if pol_v:
+                            base_info, effective_reg_clauses = self.get_effective_baseline_clauses(user_id, init_base["baseline_id"])
+                            g_id = self.registry.build_graph_id(user_id, init_base["baseline_id"], pol_doc_id, pol_ver_num)
+                            policy_key = hashlib.sha256(pol_doc_id.encode("utf-8")).hexdigest()[:20]
+                            policy_session_id = f"version_{user_id}_{policy_key}"
+                            rep = reprocessor.evaluate_policy_against_baseline(
+                                policy_version=pol_v,
+                                regulatory_clauses=effective_reg_clauses,
+                                session_id=policy_session_id,
+                                user_id=user_id,
+                                graph_id=g_id,
+                                baseline_id=init_base["baseline_id"],
+                                dry_run=False
+                            )
+                            self.registry.register_graph_snapshot(
+                                user_id=user_id,
+                                regulatory_baseline_id=init_base["baseline_id"],
+                                policy_doc_id=pol_doc_id,
+                                policy_version_id=pol_ver_num,
+                                node_count=len(pol_v.clauses) + len(effective_reg_clauses),
+                                edge_count=rep.compliance_edges_written + rep.dependency_edges_written,
+                                status="completed",
+                                metrics=rep.to_dict()
+                            )
+                            self.sync_vector_store_for_graph(
+                                user_id, effective_reg_clauses, pol_v.clauses,
+                                policy_session_id, pol_doc_id, init_base["baseline_id"]
+                            )
                     elapsed = time.perf_counter() - t0
                     return {
                         "status": "created",
@@ -553,7 +692,7 @@ class VersionPipelineService:
                     status="completed",
                     metrics=reprocess_report.to_dict()
                 )
-                self.sync_vector_store_for_graph(user_id, effective_reg_clauses, v1.clauses, session_id, resolved_doc_id)
+                self.sync_vector_store_for_graph(user_id, effective_reg_clauses, v1.clauses, session_id, resolved_doc_id, active_base["baseline_id"] if active_base else None)
 
             elapsed = time.perf_counter() - t0
             logger.info(f"[Scenario A: Initial Ingestion] user={user_id} doc={resolved_doc_id} clauses={len(raw_clauses)} in {elapsed:.4f}s")
@@ -578,6 +717,7 @@ class VersionPipelineService:
                 "embeddings_reused": 0,
                 "percentage_embeddings_saved": 0.0,
                 "llm_calls_made": reprocess_report.llm_classification_calls if reprocess_report else 0,
+                "potential_conflicts_held": reprocess_report.potential_conflicts_held if reprocess_report else 0,
                 "duration_seconds": round(elapsed, 4),
                 "message": f"Successfully registered policy '{resolved_doc_id}' as v1 evaluated against regulatory baseline '{active_base['baseline_name'] if active_base else 'None'}'."
             }
@@ -586,6 +726,10 @@ class VersionPipelineService:
         # SCENARIO C: MODIFIED document update (Targeted Incremental)
         # -------------------------------------------------------------
         new_version_num = active_ver.version_num + 1
+        stored_metadata = dict(document_metadata)
+        extraction_pages = stored_metadata.pop("_page_extractions", None)
+        archived_source = self._archive_source_file(user_id, resolved_doc_id, new_version_num, filename, source_path, extraction_pages)
+        stored_metadata.update(archived_source)
         new_ver = vm.register_version(
             doc_id=resolved_doc_id,
             raw_clauses=raw_clauses,
@@ -593,7 +737,8 @@ class VersionPipelineService:
             version_tag=f"v{new_version_num}",
             doc_type=doc_type,
             previous_version_num=active_ver.version_num,
-            metadata={"filename": filename, "source": "incremental_update", "user_id": user_id}
+            metadata={"filename": filename, "source": "incremental_update", "user_id": user_id,
+                      "document_metadata": stored_metadata, "source_file": archived_source.get("source_file")}
         )
 
         # Detect changes between previous active version and new version
@@ -611,6 +756,17 @@ class VersionPipelineService:
             dry_run=False,
             user_id=user_id,
         )
+
+        if update_report.status != "success":
+            # Do not advance registry pointers or report a completed update when
+            # the graph mutation failed. Keep the failed snapshot for diagnosis.
+            new_ver.status = VersionStatus.ARCHIVED
+            vm._persist_version(new_ver)
+            active_ver.status = VersionStatus.ACTIVE
+            vm._persist_version(active_ver)
+            raise RuntimeError(
+                "Incremental graph update failed: " + "; ".join(update_report.errors or ["unknown graph error"])
+            )
 
         active_base = self.registry.get_active_regulatory_baseline(user_id)
         base_id = active_base["baseline_id"] if active_base else "default_baseline"
@@ -631,24 +787,45 @@ class VersionPipelineService:
                 amendments=active_base.get("amendments", []) if active_base else [],
                 set_active=True
             )
+            _, updated_reg_clauses = self.get_effective_baseline_clauses(user_id, updated_base["baseline_id"])
             active_policies = [vm.get_version(d["doc_id"], d["current_version"]) for d in self.registry.list_user_documents(user_id, "policy")]
             active_policies = [p for p in active_policies if p]
 
             reprocess_report = reprocessor.reprocess_incremental_regulatory(
                 manifest=manifest,
-                regulatory_clauses=effective_reg_clauses,
+                regulatory_clauses=updated_reg_clauses,
                 policy_versions=active_policies,
                 session_id=session_id,
                 user_id=user_id,
                 baseline_id=updated_base["baseline_id"],
                 dry_run=False
             )
+            if reprocess_report.errors:
+                if active_base:
+                    self.registry.set_active_regulatory_baseline(user_id, active_base["baseline_id"])
+                new_ver.status = VersionStatus.ARCHIVED
+                vm._persist_version(new_ver)
+                active_ver.status = VersionStatus.ACTIVE
+                vm._persist_version(active_ver)
+                raise RuntimeError("Regulatory graph reprocessing failed: " + "; ".join(reprocess_report.errors))
+            for policy_version in active_policies:
+                policy_key = hashlib.sha256(policy_version.doc_id.encode("utf-8")).hexdigest()[:20]
+                policy_session_id = f"version_{user_id}_{policy_key}"
+                self.sync_vector_store_for_graph(
+                    user_id, updated_reg_clauses, policy_version.clauses,
+                    policy_session_id, policy_version.doc_id, updated_base["baseline_id"]
+                )
             self.registry.update_document_version(
                 user_id=user_id,
                 doc_id=resolved_doc_id,
                 new_version=new_version_num,
                 new_fingerprint=new_fingerprint
             )
+            self.registry.update_document_metadata(
+                user_id, resolved_doc_id, stored_metadata
+            )
+            if driver:
+                self._sync_regulatory_hierarchy(driver, user_id, resolved_doc_id, filename, new_version_num, stored_metadata)
             elapsed = time.perf_counter() - t0
             return {
                 "status": "updated",
@@ -672,6 +849,7 @@ class VersionPipelineService:
                 "embeddings_reused": reprocess_report.embeddings_reused,
                 "percentage_embeddings_saved": reprocess_report.percentage_embeddings_saved,
                 "llm_calls_made": reprocess_report.llm_classification_calls,
+                "potential_conflicts_held": reprocess_report.potential_conflicts_held,
                 "duration_seconds": round(elapsed, 4),
                 "message": f"Successfully updated regulatory document to {new_ver.version_tag}. Updated baseline '{updated_base['baseline_name']}' created and affected active policies re-evaluated."
             }
@@ -692,6 +870,13 @@ class VersionPipelineService:
             old_graph_id=old_graph_id,
             baseline_id=base_id
         )
+
+        if reprocess_report.errors:
+            new_ver.status = VersionStatus.ARCHIVED
+            vm._persist_version(new_ver)
+            active_ver.status = VersionStatus.ACTIVE
+            vm._persist_version(active_ver)
+            raise RuntimeError("Policy graph reprocessing failed: " + "; ".join(reprocess_report.errors))
 
         # Register new graph snapshot for this version pair
         node_count = len(new_ver.clauses) + len(effective_reg_clauses)
@@ -714,8 +899,9 @@ class VersionPipelineService:
             new_version=new_version_num,
             new_fingerprint=new_fingerprint
         )
+        self.registry.update_document_metadata(user_id, resolved_doc_id, stored_metadata)
 
-        self.sync_vector_store_for_graph(user_id, effective_reg_clauses, new_ver.clauses, session_id, resolved_doc_id)
+        self.sync_vector_store_for_graph(user_id, effective_reg_clauses, new_ver.clauses, session_id, resolved_doc_id, base_id)
 
         elapsed = time.perf_counter() - t0
         logger.info(
@@ -733,6 +919,10 @@ class VersionPipelineService:
             "new_version": new_ver.version_num,
             "version_tag": new_ver.version_tag,
             "graph_id": new_graph_id,
+            "graph_execution_mode": reprocess_report.details.get(
+                "graph_execution_mode",
+                "neo4j" if driver else "offline_graph_planning",
+            ),
             "regulatory_baseline_id": base_id,
             "reused": True,
             "manifest_summary": manifest.summary,
@@ -751,6 +941,7 @@ class VersionPipelineService:
             "embeddings_reused": reprocess_report.embeddings_reused,
             "percentage_embeddings_saved": reprocess_report.percentage_embeddings_saved,
             "llm_calls_made": reprocess_report.llm_classification_calls,
+            "potential_conflicts_held": reprocess_report.potential_conflicts_held,
             "duration_seconds": round(elapsed, 4),
             "message": f"Successfully updated policy to {new_ver.version_tag}. Unaffected clauses and relationships were retained without redundant reprocessing."
         }
@@ -769,7 +960,15 @@ class VersionPipelineService:
         driver = get_neo4j_driver()
 
         rollback_mgr = RollbackManager(version_manager=vm, history_store=hs, driver=driver)
-        session_id = session_id or f"session_{user_id}_rollback"
+        stable_key = hashlib.sha256(document_id.encode("utf-8")).hexdigest()[:20]
+        session_id = f"version_{user_id}_{stable_key}"
+        if driver:
+            with driver.session() as graph_session:
+                graph_session.run(
+                    "MATCH (n {doc_id: $doc_id, user_id: $user_id}) "
+                    "SET n.session_id = $session_id",
+                    {"doc_id": document_id, "user_id": user_id, "session_id": session_id},
+                )
         report = rollback_mgr.execute_rollback(
             document_id=document_id,
             target_version_num=target_version_num,

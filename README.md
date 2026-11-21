@@ -6,6 +6,13 @@ The platform provides two integrated operational modules:
 1. **Regulatory Impact & Crossfire Console**: Hierarchical clause extraction, semantic retrieval via FAISS, Llama-3 compliance classification, indirect cascading impact analysis, and grounded RAG conversational search.
 2. **Dynamic, Multi-User, Version-Aware Graph Subsystem**: Production-grade multi-user authentication, document identity resolution, user/document isolation in Neo4j and storage, intelligent zero-diff graph reuse for unchanged uploads, targeted incremental graph updates for modified filings, and safe transactional rollback.
 
+### Document naming used in the interface
+
+- **Main Regulatory Document**: the primary comparison baseline.
+- **Policy / Master Circular**: the comparison documents uploaded in the Policy section, including master circulars.
+
+These are interface labels. Existing API fields and stored document types (`regulatory` and `policy`) remain unchanged for compatibility.
+
 ---
 
 ## Key Features
@@ -190,11 +197,11 @@ Chanakya/
 | Method | Endpoint | Description |
 |---|---|---|
 | `POST` | `/api/session` | Initializes an analysis session |
-| `POST` | `/api/upload` | Full ingestion pipeline for regulatory and policy files |
+| `POST` | `/api/upload` | Compares the Main Regulatory Document with Policy / Master Circular files |
 | `POST` | `/api/analyze` | Computes direct and indirect regulatory impacts |
 | `POST` | `/api/chat` | RAG-grounded conversational follow-up |
 | `GET` | `/api/risk/<session_id>` | Aggregate document compliance risk score |
-| `GET` | `/api/crossfire/<session_id>` | Policy clauses caught between conflicting regulatory rules |
+| `GET` | `/api/crossfire/<session_id>` | Policy / Master Circular clauses caught between conflicting regulatory rules |
 | `GET` | `/api/graph/<session_id>` | Full compliance and dependency graph for an analysis session |
 
 ---

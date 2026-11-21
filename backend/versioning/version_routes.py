@@ -24,7 +24,7 @@ from .relationship_invalidator import RelationshipInvalidator
 from .targeted_reprocessor import TargetedReprocessor
 from .rollback_manager import RollbackManager
 from .evaluation_benchmark import IncrementalEvaluator
-from services.auth_service import require_auth, optional_auth
+from services.auth_service import require_auth
 from services.user_document_registry import document_registry
 from services.version_pipeline_service import version_pipeline
 
@@ -113,15 +113,9 @@ def upload_version_document():
     temp_path = os.path.join(config.UPLOAD_DIR, f"{g.user_id}_{filename}")
     try:
         file.save(temp_path)
-        raw_clauses, full_text = version_pipeline.parse_document_content(temp_path, filename)
-    finally:
-        if os.path.exists(temp_path):
-            os.remove(temp_path)
-
-    if not raw_clauses:
-        return jsonify({"error": f"Failed to extract any clauses from '{filename}'."}), 400
-
-    try:
+        raw_clauses, full_text = version_pipeline.parse_document_content(temp_path, filename, doc_type)
+        if not raw_clauses:
+            return jsonify({"error": f"Failed to extract any English clauses from '{filename}'."}), 400
         result = version_pipeline.process_version_upload(
             user_id=g.user_id,
             raw_clauses=raw_clauses,
@@ -136,11 +130,15 @@ def upload_version_document():
             parent_doc_id=parent_doc_id,
             is_amendment=is_amendment,
             baseline_id=baseline_id,
+            source_path=temp_path,
         )
         return jsonify(result), 200
     except Exception as e:
         logger.exception(f"Version upload error: {e}")
         return jsonify({"error": str(e)}), 400
+    finally:
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
 
 
 @version_bp.route("/baselines", methods=["GET"])
@@ -178,7 +176,7 @@ def manage_active_baseline():
 
 
 @version_bp.route("/history/<doc_id>", methods=["GET"])
-@optional_auth
+@require_auth
 def get_document_history(doc_id):
     """Returns the complete audit log of version updates for a document."""
     user_id = g.user_id
@@ -196,7 +194,7 @@ def get_document_history(doc_id):
 
 
 @version_bp.route("/versions/<doc_id>", methods=["GET"])
-@optional_auth
+@require_auth
 def get_document_versions(doc_id):
     """Returns all registered snapshots of a document."""
     user_id = g.user_id
@@ -214,7 +212,7 @@ def get_document_versions(doc_id):
 
 
 @version_bp.route("/diff", methods=["POST"])
-@optional_auth
+@require_auth
 def compute_version_diff():
     """Computes and returns the Change Manifest between two versions."""
     payload = request.get_json(silent=True) or {}
@@ -254,7 +252,7 @@ def compute_version_diff():
 
 
 @version_bp.route("/rollback", methods=["POST"])
-@optional_auth
+@require_auth
 def execute_version_rollback():
     """Executes safe rollback to a target version without deleting session data."""
     payload = request.get_json(silent=True) or {}
@@ -287,18 +285,30 @@ def execute_version_rollback():
 
 
 @version_bp.route("/graph/pair", methods=["GET"])
-@optional_auth
+@require_auth
 def get_version_pair_graph_endpoint():
     """Returns or on-demand generates graph state for any (baseline_id, policy_doc_id, policy_version) combination."""
-    user_id = g.user_id or "default_user"
+    user_id = g.user_id
     baseline_id = request.args.get("baseline_id")
     policy_doc_id = request.args.get("policy_doc_id")
-    policy_version = request.args.get("policy_version", type=int)
+    raw_v = request.args.get("policy_version") or request.args.get("version")
+    try:
+        policy_version = int(str(raw_v).lower().lstrip("v")) if raw_v else None
+    except (ValueError, TypeError):
+        policy_version = None
 
     if not policy_doc_id:
         return jsonify({"error": "Missing 'policy_doc_id'."}), 400
 
-    if not baseline_id:
+    doc_info = document_registry.get_document(user_id, policy_doc_id)
+    if doc_info:
+        policy_doc_id = doc_info["doc_id"]
+
+    if baseline_id:
+        base_info = document_registry.get_regulatory_baseline(user_id, baseline_id)
+        if base_info:
+            baseline_id = base_info["baseline_id"]
+    else:
         active_base = document_registry.get_active_regulatory_baseline(user_id)
         if active_base:
             baseline_id = active_base["baseline_id"]
@@ -306,7 +316,6 @@ def get_version_pair_graph_endpoint():
             return jsonify({"error": "No active regulatory baseline found. Please upload a regulatory document first."}), 400
 
     if not policy_version:
-        doc_info = document_registry.get_document(user_id, policy_doc_id)
         policy_version = doc_info["current_version"] if doc_info else 1
 
     try:
@@ -323,12 +332,45 @@ def get_version_pair_graph_endpoint():
 
 
 @version_bp.route("/graph/<doc_id>", methods=["GET"])
-@optional_auth
+@require_auth
 def get_version_graph(doc_id, baseline_id: Optional[str] = None, version_num: Optional[int] = None):
     """Returns nodes and edges for a specific document, regulatory baseline, and version."""
     user_id = g.user_id
-    baseline_id = baseline_id or request.args.get("baseline_id")
-    req_version = version_num or request.args.get("version", type=int)
+    owned_doc = document_registry.get_document(user_id, doc_id) if user_id else None
+    canonical_doc_id = owned_doc["doc_id"] if owned_doc else doc_id
+
+    raw_baseline = baseline_id or request.args.get("baseline_id")
+    if raw_baseline and user_id:
+        base_info = document_registry.get_regulatory_baseline(user_id, raw_baseline)
+        baseline_id = base_info["baseline_id"] if base_info else raw_baseline
+    elif user_id:
+        active_base = document_registry.get_active_regulatory_baseline(user_id)
+        baseline_id = active_base["baseline_id"] if active_base else None
+
+    req_version = version_num
+    if req_version is None:
+        raw_v = request.args.get("version") or request.args.get("policy_version")
+        if raw_v is not None:
+            try:
+                req_version = int(str(raw_v).lower().lstrip("v"))
+            except (ValueError, TypeError):
+                req_version = None
+    if req_version is None and owned_doc:
+        req_version = owned_doc.get("current_version", 1)
+
+    # Ensure graph snapshot and edges are generated on demand if missing
+    if canonical_doc_id and baseline_id and user_id:
+        snap = document_registry.get_graph_snapshot(user_id, baseline_id, canonical_doc_id, req_version or 1)
+        if not snap or snap.get("edge_count", 0) == 0:
+            try:
+                version_pipeline.get_or_generate_version_pair_graph(
+                    user_id=user_id,
+                    baseline_id=baseline_id,
+                    policy_doc_id=canonical_doc_id,
+                    policy_version_num=req_version or 1
+                )
+            except Exception as exc:
+                logger.warning(f"On-demand graph generation note: {exc}")
 
     nodes, edges = {}, []
     try:
@@ -336,17 +378,22 @@ def get_version_graph(doc_id, baseline_id: Optional[str] = None, version_num: Op
         if driver:
             query = """
             MATCH (p:PolicyClause {doc_id: $doc_id})
-            WHERE ($ver IS NULL OR p.version_num = $ver) AND ($uid IS NULL OR p.user_id = $uid OR p.user_id IS NULL)
+            WHERE p.user_id = $uid AND ($ver IS NULL OR p.version_num = $ver)
             OPTIONAL MATCH (r:RegulatoryClause)-[e:CONFLICTS_WITH|COMPLIES_WITH|SUPPORTS|IS_REDUNDANT]->(p)
-            WHERE ($gid IS NULL OR e.graph_id = $gid OR e.graph_id IS NULL)
-              AND ($bid IS NULL OR e.regulatory_baseline_id = $bid OR e.regulatory_baseline_id IS NULL)
-            OPTIONAL MATCH (p)-[d:DEPENDS_ON]->(p2:PolicyClause {doc_id: $doc_id})
+            WHERE e IS NULL OR (
+                e.user_id = $uid AND e.policy_doc_id = $doc_id
+                AND r.user_id = $uid AND e.policy_version_num = p.version_num
+                AND (type(e) <> 'CONFLICTS_WITH' OR e.conflict_evidence_verified = true)
+                AND ($gid IS NULL OR e.graph_id = $gid)
+                AND ($bid IS NULL OR e.regulatory_baseline_id = $bid)
+            )
+            OPTIONAL MATCH (p)-[d:DEPENDS_ON]->(p2:PolicyClause {doc_id: $doc_id, user_id: $uid})
             RETURN p, r, e, d, p2
             """
-            gid = document_registry.build_graph_id(user_id or "default_user", baseline_id or "default_baseline", doc_id, req_version or 1) if (user_id and baseline_id and req_version) else None
+            gid = document_registry.build_graph_id(user_id or "default_user", baseline_id or "default_baseline", canonical_doc_id, req_version or 1) if (user_id and baseline_id and req_version) else None
             with driver.session() as session:
                 result = session.run(query, {
-                    "doc_id": doc_id,
+                    "doc_id": canonical_doc_id,
                     "uid": user_id,
                     "ver": req_version,
                     "gid": gid,
@@ -359,51 +406,91 @@ def get_version_graph(doc_id, baseline_id: Optional[str] = None, version_num: Op
                     d = rec.get("d")
                     p2 = rec.get("p2")
 
-                    if p and p["id"] not in nodes:
-                        nodes[p["id"]] = {
-                            "id": p["id"],
-                            "clause_id": p["id"],
-                            "label": f"Policy {p.get('section') or p['id']}",
-                            "group": "PolicyClause",
-                            "status": p.get("status", "active"),
-                            "version_num": p.get("version_num", 1),
-                            "text": p.get("text", "")[:250],
-                        }
-                    if r and r["id"] not in nodes:
-                        nodes[r["id"]] = {
-                            "id": r["id"],
-                            "clause_id": r["id"],
-                            "label": f"Regulatory {r.get('section') or r['id']}",
-                            "group": "RegulatoryClause",
-                            "status": r.get("status", "active"),
-                            "version_num": r.get("version_num", 1),
-                            "text": r.get("text", "")[:250],
-                        }
-                    if p2 and p2["id"] not in nodes:
-                        nodes[p2["id"]] = {
-                            "id": p2["id"],
-                            "clause_id": p2["id"],
-                            "label": f"Policy {p2.get('section') or p2['id']}",
-                            "group": "PolicyClause",
-                            "status": p2.get("status", "active"),
-                            "version_num": p2.get("version_num", 1),
-                            "text": p2.get("text", "")[:250],
-                        }
+                    if p:
+                        p_key = f"PolicyClause:{p['id']}"
+                        if p_key not in nodes:
+                            nodes[p_key] = {
+                                "id": p_key,
+                                "clause_id": p["id"],
+                                "label": f"Policy / Master Circular {p.get('section') or p['id']}",
+                                "group": "PolicyClause",
+                                "status": p.get("status", "active"),
+                                "version_num": p.get("version_num", 1),
+                                "text": p.get("text", "")[:250],
+                            }
+                    if r:
+                        r_key = f"RegulatoryClause:{r['id']}"
+                        if r_key not in nodes:
+                            nodes[r_key] = {
+                                "id": r_key,
+                                "clause_id": r["id"],
+                                "label": f"Main Regulatory {r.get('section') or r['id']}",
+                                "group": "RegulatoryClause",
+                                "status": r.get("status", "active"),
+                                "version_num": r.get("version_num", 1),
+                                "text": r.get("text", "")[:250],
+                            }
+                    if p2:
+                        p2_key = f"PolicyClause:{p2['id']}"
+                        if p2_key not in nodes:
+                            nodes[p2_key] = {
+                                "id": p2_key,
+                                "clause_id": p2["id"],
+                                "label": f"Policy {p2.get('section') or p2['id']}",
+                                "group": "PolicyClause",
+                                "status": p2.get("status", "active"),
+                                "version_num": p2.get("version_num", 1),
+                                "text": p2.get("text", "")[:250],
+                            }
                     if e and r and p:
                         edge_color = "#C0392B" if e.type == "CONFLICTS_WITH" else "#2ECC71" if e.type == "COMPLIES_WITH" else "#3498DB" if e.type == "SUPPORTS" else "#F39C12" if e.type == "IS_REDUNDANT" else "#BDC3C7"
                         edges.append({
-                            "source": r["id"],
-                            "target": p["id"],
+                            "source": f"RegulatoryClause:{r['id']}",
+                            "target": f"PolicyClause:{p['id']}",
                             "label": e.type,
                             "reasoning": e.get("reasoning", ""),
                             "color": edge_color
                         })
                     if d and p and p2:
                         edges.append({
-                            "source": p["id"],
-                            "target": p2["id"],
+                            "source": f"PolicyClause:{p['id']}",
+                            "target": f"PolicyClause:{p2['id']}",
                             "label": "DEPENDS_ON",
                             "color": "#9B59B6"
+                        })
+                # Include verified document-level regulatory hierarchy links
+                # for the selected baseline without changing clause graph IDs.
+                _, baseline_clauses = version_pipeline.get_effective_baseline_clauses(user_id, baseline_id)
+                regulatory_doc_ids = sorted({
+                    str(clause.get("doc_id")) for clause in baseline_clauses if clause.get("doc_id")
+                })
+                if regulatory_doc_ids:
+                    hierarchy_rows = session.run(
+                        "MATCH (source:RegulatoryDocument {scope_key: $scope_key})-[rel]-(target:RegulatoryDocument) "
+                        "WHERE source.doc_id IN $doc_ids OR target.doc_id IN $doc_ids "
+                        "RETURN startNode(rel) AS source, rel, endNode(rel) AS target",
+                        {"scope_key": f"user:{user_id}", "doc_ids": regulatory_doc_ids},
+                    )
+                    for hierarchy_row in hierarchy_rows:
+                        source, rel, target = hierarchy_row["source"], hierarchy_row["rel"], hierarchy_row["target"]
+                        source_node_id = f"document:{source['doc_id']}"
+                        target_node_id = f"document:{target['doc_id']}"
+                        for node_id, node in ((source_node_id, source), (target_node_id, target)):
+                            if node_id not in nodes:
+                                nodes[node_id] = {
+                                    "id": node_id,
+                                    "clause_id": node.get("doc_id"),
+                                    "label": node.get("title") or node.get("doc_id"),
+                                    "group": "RegulatoryDocument",
+                                    "document_type": node.get("document_type"),
+                                    "text": node.get("title") or "",
+                                }
+                        edges.append({
+                            "source": source_node_id,
+                            "target": target_node_id,
+                            "label": rel.type,
+                            "reasoning": rel.get("evidence", ""),
+                            "color": "#6C5CE7",
                         })
     except Exception as e:
         logger.warning(f"Neo4j graph query warning: {e}")
@@ -411,15 +498,15 @@ def get_version_graph(doc_id, baseline_id: Optional[str] = None, version_num: Op
     if not nodes and user_id:
         try:
             vm = version_pipeline.get_user_version_manager(user_id)
-            pol_doc = document_registry.get_document(user_id, doc_id)
-            target_ver_num = req_version or (pol_doc["current_version"] if pol_doc else 1)
-            pol_version = vm.get_version(doc_id, target_ver_num)
+            target_ver_num = req_version or (owned_doc["current_version"] if owned_doc else 1)
+            pol_version = vm.get_version(canonical_doc_id, target_ver_num)
 
             base_info, reg_clauses = version_pipeline.get_effective_baseline_clauses(user_id, baseline_id)
             if pol_version:
                 for c in pol_version.clauses:
-                    nodes[c.clause_id] = {
-                        "id": c.clause_id,
+                    p_key = f"PolicyClause:{c.clause_id}"
+                    nodes[p_key] = {
+                        "id": p_key,
                         "clause_id": c.clause_id,
                         "label": f"Policy {c.section or c.clause_id}",
                         "group": "PolicyClause",
@@ -432,8 +519,8 @@ def get_version_graph(doc_id, baseline_id: Optional[str] = None, version_num: Op
                     for ref in refs:
                         if ref != c.clause_id:
                             edges.append({
-                                "source": c.clause_id,
-                                "target": ref,
+                                "source": f"PolicyClause:{c.clause_id}",
+                                "target": f"PolicyClause:{ref}",
                                 "label": "DEPENDS_ON",
                                 "color": "#9B59B6"
                             })
@@ -441,8 +528,9 @@ def get_version_graph(doc_id, baseline_id: Optional[str] = None, version_num: Op
             if reg_clauses:
                 for r in reg_clauses:
                     rid = r["clause_id"]
-                    nodes[rid] = {
-                        "id": rid,
+                    r_key = f"RegulatoryClause:{rid}"
+                    nodes[r_key] = {
+                        "id": r_key,
                         "clause_id": rid,
                         "label": f"Regulatory {r.get('section') or rid}",
                         "group": "RegulatoryClause",
@@ -457,8 +545,8 @@ def get_version_graph(doc_id, baseline_id: Optional[str] = None, version_num: Op
                             matched = [w for w in ["claim", "coverage", "deductible", "exclusion", "premium", "notice", "limit", "cancel"] if w in pol_lower and w in reg_lower]
                             if matched:
                                 edges.append({
-                                    "source": rid,
-                                    "target": pol_c.clause_id,
+                                    "source": f"RegulatoryClause:{rid}",
+                                    "target": f"PolicyClause:{pol_c.clause_id}",
                                     "label": "COMPLIES_WITH",
                                     "reasoning": f"Alignment on terms: {', '.join(matched)}",
                                     "color": "#2ECC71"
@@ -467,7 +555,7 @@ def get_version_graph(doc_id, baseline_id: Optional[str] = None, version_num: Op
             logger.warning(f"Offline graph reconstruction warning: {e}")
 
     return jsonify({
-        "document_id": doc_id,
+        "document_id": canonical_doc_id,
         "baseline_id": baseline_id,
         "version_num": req_version,
         "node_count": len(nodes),
@@ -478,7 +566,7 @@ def get_version_graph(doc_id, baseline_id: Optional[str] = None, version_num: Op
 
 
 @version_bp.route("/evaluate", methods=["POST"])
-@optional_auth
+@require_auth
 def evaluate_comparison():
     """Executes side-by-side benchmark comparing full reconstruction against incremental update."""
     payload = request.get_json(silent=True) or {}

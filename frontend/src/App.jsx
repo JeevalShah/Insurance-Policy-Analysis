@@ -13,7 +13,6 @@ import {
   createSession,
   uploadDocuments,
   runAnalysis,
-  getSessionStatus,
   extractErrorMessage
 } from './api.js'
 
@@ -44,41 +43,19 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    async function initializeSession() {
-      const savedSessionId = localStorage.getItem('rag_session_id')
-      
-      if (savedSessionId) {
-        try {
-          const statusData = await getSessionStatus(savedSessionId)
-          setSessionId(statusData.session_id)
-          setClauseCounts({
-            policy: statusData.policy_clause_count,
-            regulation: statusData.regulation_clause_count,
-          })
-
-          if (statusData.has_analysis) {
-            setStage('ready')
-            await handleAnalyze(statusData.session_id) 
-          } else if (statusData.policy_clause_count > 0) {
-            setStage('ready')
-          }
-          return; 
-        } catch (err) {
-          console.warn("Could not restore session, creating a new one.", err)
-          localStorage.removeItem('rag_session_id')
-        }
-      }
-
-      createSession()
-        .then((data) => {
-          setSessionId(data.session_id)
-          localStorage.setItem('rag_session_id', data.session_id)
-        })
-        .catch((err) => setError(extractErrorMessage(err)))
+    if (!currentUser) {
+      setSessionId(null)
+      localStorage.removeItem('rag_session_id')
+      return
     }
 
-    initializeSession()
-  }, [])
+    createSession()
+      .then((data) => {
+        setSessionId(data.session_id)
+        localStorage.setItem('rag_session_id', data.session_id)
+      })
+      .catch((err) => setError(extractErrorMessage(err)))
+  }, [currentUser])
 
   async function handleUpload(regulationFiles, policyFiles) {
     setError(null)
@@ -182,8 +159,8 @@ export default function App() {
               <div className="empty-state">
                 <div className="mark"><span className="spinner" style={{ borderTopColor: 'var(--ink)' }} />Running impact analysis…</div>
                 <p>
-                  Matching {clauseCounts?.regulation ?? '—'} regulatory clauses against{' '}
-                  {clauseCounts?.policy ?? '—'} policy clauses, classifying each match, and
+                  Matching {clauseCounts?.regulation ?? '—'} main regulatory clauses against{' '}
+                  {clauseCounts?.policy ?? '—'} Policy / Master Circular clauses, classifying each match, and
                   tracing indirect impacts. This runs the local llama3 model once per match, so
                   larger document sets take a few minutes.
                 </p>

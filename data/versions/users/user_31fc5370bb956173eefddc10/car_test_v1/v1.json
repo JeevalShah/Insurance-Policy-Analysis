@@ -1,0 +1,396 @@
+{
+  "doc_id": "car_test_v1",
+  "version_num": 1,
+  "content_fingerprint": "069e0af1cb8e87018aad77d13e2ef0b1be923e2505ecc4ee1d86a74c88174816",
+  "upload_timestamp": 1795230833.7156365,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "regulatory",
+  "status": "active",
+  "clause_count": 25,
+  "clauses": [
+    {
+      "stable_clause_id": "car_test_v1::root::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "रजिस्ट्री स.ं डी.एल.- 33004/99 REGD. No. D. L.-33004/99\nसी.जी.-ए.पी.-अ.-10122022-240973\nxxxGIDHxxx\nCG-AP-E-10122022-240973\nxxxGIDExxx\nअसाधारण\nEXTRAORDINARY\nभाग III—खण् ड 4\nPART III—Section 4\nप्राजधकार स े प्रकाजित\nPUBLISHED BY AUTHORITY\nस.ं 635] िई ददल्ली, िुक्रिार, ददसम्ब र 9, 2022/अग्रहायण 18, 1944\nNo. 635] NEW DELHI, FRIDAY, DECEMBER 9, 2022/AGRAHAYANA 18, 1944\nभारतीय बीमा जिजियामक और जिकास प्राजधकरण\nअजधसचू िा\nहैदराबाद, 5 ददसम् बर, 2022\nभारतीय बीमा जिजियामक और जिकास प्राजधकरण (जियक्तु बीमाकं क) जिजियम, 2022\nफा. सं. भा.बी.जि.जि.प्रा./जिजि./5/184/2022. —बीमा अजधजियम, 1938 (1938 का 4) की धारा 114ए की उप-धारा (2) के खंड\n(िेडडी) तथा बीमा जिजियामक और जिकास प्राजधकरण अजधजियम, 1999 (1999 का 41) की धाराओँ 14 और 26 द्वारा प्रदत्त\nिजक्तयों का प्रयोग करते हुए प्राजधकरण बीमा सलाहकार सजमजत के साथ परामिश करिे के बाद, इसके द्वारा जिम्नजलजखत जिजियम\nबिाता ह,ै अथाशत्: -",
+      "text_fingerprint": "7a081b289b9b4598795a0cfb83552766e055e0f22f307ec8a7b2121146e57c8f",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::1#1",
+      "clause_id": "1",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "1. सजं िप्त िाम और प्रारंभ.—\nक. ये जिजियम भारतीय बीमा जिजियामक और जिकास प्राजधकरण (जियुक्त बीमांकक) जिजियम, 2022 कहलाएँगे।\nख. भारतीय बीमा जिजियामक और जिकास प्राजधकरण (जियुक्त बीमांकक) जिजियम, 2017 और उसके बाद दकये गये कोई\nभी संिोधि इि जिजियमों के प्रिृत्त होिे की तारीख से जिरस्ट्त हो िाएँगे।\nग. ये जिजियम सरकारी रािपत्र में इिके प्रकािि की तारीख से प्रिृत्त होंगे।\nघ. इि जिजियमों की समीिा अजधसूचिा की तारीख से प्रत्येक तीि िर्श में एक बार की िाएगी, िब तक समीिा अथिा\nजिरसि अथिा संिोधि की आिश्यकता इससे पहले उत्पन्न िहीं होती।",
+      "text_fingerprint": "0226fe0422296066775c08d54490d0152e992c01c34706ceb289c5b5317322cc",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::2#2",
+      "clause_id": "2",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "2. पररभार्ाएँ.—\nक. इि जिजियमों में, िब तक संदभश के द्वारा अन्यथा अपेजित ि हो---\ni. “अजधजियम” से बीमा अजधजियम, 1938 (1938 का 4) अजभप्रेत है;\n8197 GI/2022 (1)\n2 THE GAZETTE OF INDIA : EXTRAORDINARY [PART III—SEC.4]\nii. “बीमांकक” से बीमांकक अजधजियम, 2006 की धारा 2 की उप-धारा (1) के खंड (क) में यथापररभाजर्त बीमांकक\nअजभप्रेत ह;ै\niii. “जियुक्त बीमांकक” से इि जिजियमों के जिजियम 3(क) में उजल्लजखत बीमांकक अजभप्रेत है;\niv. “प्राजधकरण” से बीमा जिजियामक और जिकास प्राजधकरण,1999 (1999 का 41) की धारा 3 की उप-धारा (1) के\nअधीि स्ट्थाजपत भारतीय बीमा जिजियामक और जिकास प्राजधकरण अजभप्रेत है;\nv. “भारतीय बीमांकक संस्ट्थाि” से बीमांकक अजधजियम, 2006 (2006 का 35) की धारा 3 के अधीि स्ट्थाजपत\nसांजिजधक जिकाय अजभप्रेत है;\nvi. “व्यािसाजयक मािक” से भारतीय बीमांकक संस्ट्थाि द्वारा अपिे सदस्ट्यों के जलए मागशदिी िोट/व्यिहार मािक के\nजिगशम द्वारा जिजिर्दष्टश व्यिहार का मािक अजभप्रेत ह।ै\nख. यहाँ इि जिजियमों में प्रयुक्त और अपररभाजर्त, परंतु बीमा अजधजियम, 1938 (1938 का 4) अथिा बीमा जिजियामक\nऔर जिकास प्राजधकरण अजधजियम, 1999 (1999 का 41) में पररभाजर्त सभी िब्दों और अजभव्यजक्तयों के अथश िही\nहोंगे िो क्रमिः उि अजधजियमों म ें उिके जलए जिधाशररत दकये गये हैं।",
+      "text_fingerprint": "8977977e6fce1f643c00b24ddc6b27201114d0d889323ac47f2a016f4d9b50d2",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::3#3",
+      "clause_id": "3",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "3. जियक्तु बीमाकं क की जियजु क्त के जलए प्रदक्रया.---\nक. भारत में बीमा व्यिसाय करिे के जलए पंिीकृत बीमाकताश इि जिजियमों के जिजियम 3(ख) और जिजियम 3(च) के\nअधीि, बीमांकक को जियुक्त करता ह,ै िो अजधजियम के प्रयोििों के जलए `जियुक्त बीमांकक’ के रूप में िािा िाएगा।\nख. बीमाकताश के जलए जियुक्त बीमांकक के रूप में जियुक्त दकये िािे के जलए कोई व्यजक्त पात्र होगा, यदद िहः\ni. साधारणतः भारत का जििासी है;\nii. बीमांकक अजधजियम, 2006 के अिुसार एक फे लो सदस्ट्य है;\niii. िीिि बीमाकताश के मामले में जिम्नजलजखत अपेिाएँ पूरी करिेिाला, भारतीय बीमांकक संस्ट्थाि (आईएआई) का\nफे लो सदस्ट्य है;\nक. िीिि बीमा के िेत्र में कम से कम 12 िर्श का अिुभि रखता/रखती ह ै तथा उसमें से कम से कम 7 िर्श\nका फे लोजिप के बाद का अिुभि होगा।\nबिते दक, यदद आिेदक िे भारतीय बीमांकक संस्ट्थाि से अथिा दकसी ऐसे संस्ट्थाि या जिकाय से जिसके\nसाथ आईएआई का पारस्ट्पररक मान्यता करार हो, िीिि बीमा में जििेर्ज्ञ अिुप्रयोग अथिा जििेर्ज्ञ\nउन्नत स्ट्तरीय जिर्य उत्तीणश दकया ह,ै तो ऊपर जिजियम 3(ख)(iii)(क) में यथाउजल्लजखत फे लोजिप के\nबाद के अिुभि सजहत अिुभि के मािदडं को 2 िर्श कम दकया िाएगा।\nख. जिजियम 3ख(iii)(क) के अंतगशत जिजिर्दष्टश रूप में 7 िर्श अथिा 5 िर्श, िैसा लागू हो, में से कम से कम 3\nिर्श का फे लोजिप के बाद का अिुभि दकसी भारतीय िीिि बीमाकताश के संबंध में िार्र्शक सांजिजधक\nमूल्यांकि की तैयारी अथिा समीिा अथिा उत्पाद के कीमत-जिधाशरण में होगा।\nउपयुशक्त के बाििूद, िीिि बीमा के िेत्र में िीिि पुिबीमा व्यिसाय के जलए पुिबीमा जििरजणयों को\nप्रमाजणत करिेिाले समकि समीिक अथिा स्ट्ितंत्र बीमांकक अथिा पैिल बीमांकक अथिा बीमांकक के\nरूप में अिुभि अथिा िीिि बीमा व्यिसाय म ें बीमादं कक परामिश कायश में अथिा प्राजधकरण के पास\nसंबंजधत अिुभि पर भी जिचार दकया िाएगा।\nग. कम से कम 3 िर्श का अिुभि मध्यम अथिा िररष्ठ स्ट्तरीय प्रबंधि की भूजमका में होगा।\niv. साधारण बीमाकताश के मामले में जिम्नजलजखत अपेिाएँ पूरी करिेिाला भारतीय बीमांकक संस्ट्थाि (आईएआई) का\nफे लो सदस्ट्यः\nक. साधारण बीमा के िेत्र में कम से कम 9 िर्श का अिुभि तथा उसमें से कम से कम 4 िर्श का अिभु ि\nफे लोजिप के बाद का अिुभि होगा।\nबिते दक, यदद आिेदक िे भारतीय बीमांकक संस्ट्थाि से अथिा दकसी अन्य संस्ट्थाि अथिा जिकाय से\nजिसके साथ आईएआई का पारस्ट्पररक मान्यता करार हो, साधारण बीमा में जििेर्ज्ञ अिुप्रयोग अथिा\nजििेर्ज्ञ उन्नत स्ट्तरीय जिर्य उत्तीणश दकया ह,ै तो जिजियम 3(ख)(iv)(क) में यथाउजल्लजखत फे लोजिप के\nबाद के अिुभि के मािदंड सजहत अिुभि के मािदडं को 2 िर्श कम दकया िाएगा।\nख. जिजियम 3ख(iv)(क) के अंतगशत जिजिर्दष्टश रूप में 4 िर्श अथिा 2 िर्श, िैसी जस्ट्थजत हो, में से कम से कम\n2 िर्श का फे लोजिप के बाद का अिुभि दकसी भारतीय साधारण बीमाकताश के िार्र्शक सांजिजधक\nमूल्यांकि अथिा उत्पाद के कीमत-जिधाशरण की तैयारी अथिा समीिा में होगा।\n[भाग III—खण् ड 4] भारत का रािपत्र : असाधारण 3\nउपयुशक्त के बाििूद, साधारण बीमा के िेत्र में साधारण बीमा व्यिसाय के जलए पुिबीमा जििरजणयों को\nप्रमाजणत करिेिाले समकि समीिक अथिा पैिल बीमांकक अथिा बीमांकक के रूप में अिुभि अथिा\nसाधारण बीमा व्यिसाय में बीमांदकक परामिश कायश में अिुभि अथिा प्राजधकरण के पास संबंजधत\nअिुभि पर भी जिचार दकया िाएगा।\nग. कम से कम 3 िर्श का अिुभि मध्यम अथिा िररष्ठ स्ट्तरीय प्रबंधि की भूजमका में होगा।\nv. स्ट्िास्ट््य बीमाकताश के मामले में जिम्नजलजखत अपेिाएँ पूरी करिेिाला भारतीय बीमांकक संस्ट्थाि (आईएआई) का\nफे लो सदस्ट्यः\nक. साधारण अथिा स्ट्िास्ट््य बीमा के िेत्र में कम से कम 9 िर्श का अिुभि तथा उसमें से कम से कम 4 िर्श\nफे लोजिप के बाद का अिुभि होगा।\nबिते दक, यदद आिेदक िे भारतीय बीमांकक संस्ट्थाि से अथिा दकसी अन्य संस्ट्थाि या जिकाय से जिसके\nसाथ आईएआई का पारस्ट्पररक मान्यता करार हो, साधारण अथिा स्ट्िास्ट््य बीमा में जििेर्ज्ञ अिुप्रयोग\nअथिा जििेर्ज्ञ उन्नत स्ट्तरीय जिर्य उत्तीणश दकया ह,ै तो जिजियम 3(ख) (v)(क) में यथाउजल्लजखत\nफे लोजिप के बाद के अिुभि के मािदडं सजहत अिुभि के मािदडं को 2 िर्श कम दकया िाएगा।\nख. जिजियम 3(ख)(v)(क) में यथाउजल्लजखत 4 िर्श अथिा 2 िर्श, िैसा लागू हो, में से कम से कम 2 िर्श का\nफे लोजिप के बाद का अिुभि दकसी भारतीय साधारण अथिा स्ट्िास्ट््य बीमाकताश के िार्र्शक सांजिजधक\nमूल्यांकि अथिा उत्पाद के कीमत-जिधाशरण की तैयारी अथिा समीिा में होगा।\nउपयुशक्त के बाििूद, साधारण अथिा स्ट्िास्ट््य बीमा के िेत्र में साधारण अथिा स्ट्िास्ट््य पुिबीमा\nव्यिसाय के जलए पुिबीमा जििरजणयों को प्रमाजणत करिेिाले समकि समीिक अथिा पैिल बीमांकक\nअथिा बीमांकक के रूप में अिुभि अथिा साधारण अथिा स्ट्िास्ट््य बीमा व्यिसाय में बीमांदकक परामि श\nकायश में अिुभि अथिा प्राजधकरण के पास संबंजधत अिुभि पर भी जिचार दकया िाएगा।\nग. कम से कम 3 िर्श का अिुभि मध्यम अथिा िररष्ठ स्ट्तरीय प्रबंधि में होगा।\nvi. पूणशकाजलक आधार पर बीमाकताश का कमशचारी;\nvii. एक ऐसा व्यजक्त जिसिे कोई व्यािसाजयक अथिा अन्य कदाचार िहीं दकया है;\nviii. भारत में दकसी अन्य बीमाकताश का जियुक्त बीमांकक िहीं है;\nix. एक ऐसा व्यजक्त जिसके पास भारतीय बीमांकक संस्ट्थाि द्वारा िारी दकया गया व्यिहार (प्रैजटटस) का प्रमाणपत्र है;\nx. 70 िर्श से अजधक आयु का/की िहीं ह।ै\nग. इि जिजियमों की अजधसूचिा की तारीख की जस्ट्थजत के अिुसार ितशमाि जियुक्त बीमांककों के जलए व्यिस्ट्थाः\nइि जिजियमों की अजधसूचिा की तारीख की जस्ट्थजत के अिुसार ितशमाि जियुक्त बीमांकक संबंजधत बीमाकताश के जियुक्त बीमांकक के रूप\nमें िारी रहिे के जलए पात्र ह।ैं\nघ. बीमाकताश समय-समय पर जिजिर्दष्टश दकये िािेिाले फामेट में आिेदि प्रस्ट्तुत करते हुए जियुक्त बीमांकक\nकी जियुजक्त के जलए प्राजधकरण के अिुमोदि की अपेिा करेगा।\nङ. प्राजधकरण आिेदि की प्राजप्त की तारीख से तीस ददि के अंदर उसे स्ट्िीकार करेगा अथिा अस्ट्िीकार\nकरेगा।\nबिते दक आिेदि को अस्ट्िीकार करिे से पहले प्राजधकरण बीमाकताश को अपिी बात कहिे के जलए\nसुििाई का एक अिसर देगा।\nच. बीमाकताश िो जिजियम 3(ख) के अिुसार जियुक्त बीमांकक की जियजु क्त करिे में असमथश ह,ै पात्रता की\nितों में से दकसी ितश की छूट दिे े के जलए जलजखत में प्राजधकरण को आिेदि प्रस्ट्तुत करेगा। प्राजधकरण\nएक अथिा उससे अजधक ितों से छूट प्रदाि कर सकता ह।ै तथाजप, जिजियम 3(ख)(ii), 3(ख)(vii) और\n3(ख)(ix) के अंतगशत ितों के संबंध में कोई छूट िहीं होगी।\nछ. जियुक्त बीमांकक की जियुजक्त प्राजधकरण द्वारा अिुमोदि की तारीख को अथिा उसके बाद प्रभािी होगी।",
+      "text_fingerprint": "66a4b4da5d1a3f77b502531194f55ef43fad0a5d22b8c9254556919c209418cd",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::4#4",
+      "clause_id": "4",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "4. आिेदि को अस्ट्िीकार करि े का प्रभाि.--- बीमाकताश जिजियम 3(ङ) के अंतगशत उजल्लजखत, आिेदि की अस्ट्िीकृजत से चार\nसप्ताह के अंदर जिजियम 3(ङ) के अंतगशत अपिे द्वारा अस्ट्िीकृत व्यजक्त को छोड़कर जियुक्त बीमांकक के रूप में दकसी अन्य\nव्यजक्त की जियुजक्त के जलए जिजियम 3(घ) के अंतगशत प्राजधकरण को आिेदि प्रस्ट्तुत करेगा।",
+      "text_fingerprint": "3be3ad5e65a5f78a92dd06419b58a50cb1abb291ba256f04a3a6172d09059783",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::5#5",
+      "clause_id": "5",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "5. जियक्तु बीमाकं क के जबिा व्यिसाय का सचं ालि करिा.---\nक) कोई भी बीमाकताश जियुक्त बीमांकक के जबिा बीमा/पुिबीमा व्यिसाय का संचालि िहीं करेगा। इस संबंध में दकसी भी\nअििुपालि के जलए बीमा अजधजियम, 1938 के संबंजधत उपबंधों के अंतगशत उपयुक्त कारशिाइयाँ की िाएँगी।\n4 THE GAZETTE OF INDIA : EXTRAORDINARY [PART III—SEC.4]\nख) प्राजधकरण, जिजियम 5(क) के अंतगशत उपबंधों से छूट के जलए बीमाकताश द्वारा अिुरोध दकये िािे पर उपयुक्त समझे गये\nरूप में ऐसी अिजध के जलए छूट प्रदाि कर सकता है, परंतु यह एक िर्श से अजधक िहीं होगी।\nग) प्राजधकरण का अध्यि ऊपर जिजियम 5(ख) के अंतगशत उजल्लजखत छूट पर जिचार करिे के जलए अस्ट्थायी उपबंधों के\nसंबंध में समय-समय पर पररपत्र िारी कर सकता ह।ै",
+      "text_fingerprint": "dca14e973163d55e648ec1804757915e9ba5eae34c1ae54adc720d9b0e13c893",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::6#6",
+      "clause_id": "6",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "6. जियक्तु बीमाकं क की जियजु क्त का समापि.---\nक. प्राजधकरण द्वारा अिुमोदि को िापस लेिे की िोरटस जियुक्त बीमांकक को जिम्नजलजखत कारणों पर दी िाएगीः\ni. जिजियम (3) के उप-जिजियम (ख) के अिुसार उसका पात्र होिा समाप्त हो िाता ह,ै अथिा;\nii. दक उसिे प्राजधकरण की राय में इि जिजियमों के अंतगशत जियुक्त बीमांकक के कतशव्यों और दाजयत्िों का पयाशप्त रूप\nसे और उजचत रूप से जिष्पादि िहीं दकया ह।ै\nख. प्राजधकरण ऐसे जियुक्त बीमांकक को एक िोरटस दिे े के बाद उसे अपिी बात कहिे के जलए सुििाई का अिसर प्रदाि\nकरेगा तथा उसके बाद अिुमोदि को िापस लेते हुए अथिा िारी की गई िोरटस का जिरसि करते हुए उपयुक्त आदिे\nिारी करेगा।\nग. यदद दकसी व्यजक्त का जिजियम 6(क) में उजल्लजखत कारणों को छोड़कर अन्य प्रकार से बीमाकताश का जियुक्त बीमांकक\nरहिा समाप्त होता ह,ै तो बीमाकताश और जियुक्त बीमांकक इसके जलए कारण प्राजधकरण को ऐसी सेिा-समाजप्त से एक\nसप्ताह के अंदर सूजचत करेंगे।\nघ. बीमाकताश जियुक्त बीमांकक के साथ परामिश करिे के बाद जियुक्त बीमांकक की सेिाओँ के समापि से उत्पन्न होिेिाले\nिार्र्शक सांजिजधक जििरजणयों के प्रस्ट्तुतीकरण में जिलंब से बचिे के जलए प्रयास करेगा।",
+      "text_fingerprint": "fde6627772c4537cd6f91dd3e1b0beb9c7213ed980bd414a0e98cd759060f4d5",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 6,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::7#7",
+      "clause_id": "7",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "7. जियक्तु बीमाकं क की िजक्तया ँ :---\nक. जियुक्त बीमांकक की पहुचँ बीमाकताश के कब्िे में अथिा उसके जियंत्रण में जिद्यमाि ऐसी समस्ट्त सूचिा और दस्ट्तािेिों\nतक होगी यदद िह पहुचँ जियुक्त बीमांकक के कायों और कतशव्यों के उजचत और प्रभािी जिष्पादि के जलए आिश्यक है।\nख. जियुक्त बीमांकक बीमाकताश के दकसी भी अजधकारी अथिा कमशचारी से इि जिजियमों के जिजियम 7(क) के प्रयोिि के\nजलए दकसी भी सूचिा की अपेिा कर सकता ह।ै\nग. जियुक्त बीमांकक जिम्नजलजखत के जलए पात्र होगाः\ni. बीमाकताश के जिदिे कों की बैठक सजहत, प्रबंधक-िगश की बैठकों में तथा बीमाकताश के िेयरधारकों अथिा\nपाजलसीधारकों की बैठकों में उपजस्ट्थत होिा, ऐसे दकसी भी जिर्य पर बोलिा और चचाश करिा,---\nक. िो जिदिे कों को ददये गये बीमांदकक परामिश से संबंजधत है;\nख. िो बीमाकताश की िोधि-िमता को प्रभाजित कर सकता है;\nग. िो पाजलसीधारकों की उजचत अपेिाओँ को पूरा करिे के जलए बीमाकताश के साम्यश को प्रभाजित कर\nसकता है; अथिा\nघ. जिस पर बीमांदकक परामिश आिश्यक है।\nघ. जियुक्त बीमांकक, जियुक्त बीमांकक के रूप में अपिे कायों के जिष्पादि के प्रयोिि केजलए\nबीमाकताश को कोई भी िक्तव्य देिे के जलए पात्र होगा। यह दकन्हीं अन्य जिजियमों के\nअंतगशत जियुक्त बीमांकक को प्रदत्त दकसी अन्य जििेर्ाजधकार के अजतररक्त ह।ै\nङ. जियुक्त बीमांकक के जियुजक्त-पत्र का कोई भी उपबंध इि जिजियमों के अंतगशत उसके कतशव्यों, दाजयत्िों और जििेर्ाजधकारों को\nप्रजतबंजधत अथिा जििाररत िहीं करेगा।",
+      "text_fingerprint": "8cac3427dde276ebdede503323848cb803056d52296e814b76b2176c8eccbb13",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 7,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::8#8",
+      "clause_id": "8",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "8. कतशव्य और दाजयत्ि.--- जििेर् रूप से और पूिोक्त जिर्यों पर दकसी प्रजतकूल प्रभाि के जबिा, तथा बीमा उद्योग और\nपाजलसीधारकों के जहत में, बीमाकताश के जियुक्त बीमांकक के कतशव्यों और दाजयत्िों में जिम्नजलजखत िाजमल होंगेः---\ni. बीमाकताश की दये ताओँ और आजस्ट्तयों का बीमांदकक मूल्यांकि संचाजलत करिे के प्रयोिि के जलए सभी आिश्यक\nअजभलेख उसे उपलब्ध करािा सुजिजित करिा;\nii. बीमाकताश के प्रबंधक-िगश को बीमांदकक परामिश प्रदाि करिा, जििेर् रूप से उत्पाद अजभकल्पि और कीमत-\nजिधाशरण, बीमा संजिदा िाटयरचिा, जििेि और पुिबीमा के िेत्रों में;\niii. क. हर समय िोधि-िमता बिाय े रखिे के जलए बीमाकताश के साम्यश के साथ संबद्ध िोजखमों की पहचाि और\nजिगरािी करिा;\n[भाग III—खण् ड 4] भारत का रािपत्र : असाधारण 5\nख. बीमाकताश के बोडश को उि िोजखमों की सूचिा दिे ा िहाँ जियुक्त बीमांकक जिश्वास करता ह ै दक ऐसे महत्िपूणश सरोकार ह ैं िो\nबीमाकताश की िोधि-िमता को प्रजतकूल रूप से प्रभाजित कर सकते ह ैं तथा साथ ही, िोधि-िमता की जस्ट्थजत को सुधारिे के जलए की\nिािेिाली कारशिाइयों पर जसफाररिें करिा एिं प्राजधकरण को सूजचत करिा यदद बीमाकताश जस्ट्थजत को सुधारिे के जलए आिश्यक कदम\nिहीं उठाता;\niv. अजधजियम की धारा 64िी के उपबंधों का अिुपालि इस धारा के अंतगशत अपेजित तरीके से मल्ू यादं कत की गई\nआजस्ट्तयों और दये ताओँ के प्रमाणीकरण के संबंध में करिा;\nv. अजधजियम की धारा 64िीए के उपबंधों का अिुपालि इस धारा के अंतगशत अपेजित तरीके से िोधि-िमता\nमार्िशि के आिश्यक जियंत्रण स्ट्तर को बिाये रखिे के संबंध में करिा;\nvi. बीमाकताश के प्रबंधक-िगश का ध्याि ऐसे दकसी भी जिर्य की ओर आकर्र्शत करिा जिसके संबंध में उसका जिचार है\nदक अजधजियम के ऐसे दकसी स्ट्िरूप के उल्लंघि से बचिे के जलए बीमाकताश द्वारा कारशिाई करिे की आिश्यकता ह,ै\nिो पाजलसीधारकों के जहतों को प्रभाजित कर सकता है;\nvii. समय-समय पर प्राजधकरण के जिदिे ों का अिुपालि करिा;\nviii. यह सुजिजित करिा दक बीमाकताश की समग्र कीमत-जिधाशरण िीजत बीमाकताश की समग्र िोजखम-अंकि और दािा\nप्रबंध िीजत के अिुरूप है;\nix. पुिबीमा व्यिस्ट्थाओँ की पयाशप्तता को सुजिजित करिा;\nx. िोजखम प्रबंध प्रणाली के प्रभािी कायाशन्ियि में योगदाि करिा;\nxi. प्राजधकरण द्वारा अपेजित अजतररक्त सूचिा के संबंध में अजधजियम की धारा 21 के उपबंधों का अिुपालि करिा;\nxii. उपयुशक्त के अजतररक्त, िीिि बीमा व्यिसाय करिेिाले बीमाकताश के जियुक्त बीमांकक के कतशव्यों में जिम्नजलजखत\nिाजमल होंगेः\nक. अजधजियम की धारा 13 के अंतगशत अपेजित रूप में बीमांदकक ररपोटश और सारांि तथा अन्य जििरजणयों\nका प्रमाणीकरण करिा;\nख. उि पाजलसीधारकों को जििकी पाजलजसयाँ मृत्य ु अथिा अतं र-मूल्याकं ि अिजध के दौराि अन्य प्रकार के\nकारण से भुगताि के जलए पररपक्व होते ह,ैं िीिि बीमाकताश द्वारा देय अंतररम बोिस अथिा बोिसों की\nजसफाररि के संबंध में अजधजियम की धारा 112 के उपबंधों का अिुपालि करिा;\nग. बीमाकताश के प्रबंधि-व्ययों के संबंध में बीमांदकक परमिश दिे ा;\nघ. यह सुजिजित करिा दक बीमा उत्पादों की प्रीजमयम दरें उजचत हैं;\nङ. यह प्रमाजणत करिा दक गजणतीय आरजित जिजधयों (मैथमरे टकल ररज़िों) का जिधाशरण भारतीय बीमा\nजिजियामक और जिकास प्राजधकरण (िीिि बीमा व्यिसाय की आजस्ट्तयाँ, दये ताएँ और िोधि-िमता\nमार्िशि) जिजियम, 2016 के ितशमाि उपबंधों के अिुसार तथा भारतीय बीमांकक संस्ट्थाि द्वारा िारी\nदकये गये मागशदिी िोटों/बीमांदकक व्यिहार मािक एिं प्राजधकरण द्वारा ददये गये दकन्हीं जिदिे ों को\nध्याि में रखते हुए दकया गया है;\nच. यह सुजिजित करिा दक पाजलसीधारकों की उजचत अपेिाओं पर दये ताओँ के मूल्यांकि और सहभागी\nपाजलसीधारकों, िो अजधिेर् के अंि के जलए पात्र ह,ैं को अजधिेर् के जितरण के जिर्य में जिचार दकया\nगया है;\nछ. बीमांदकक परामिश बीमा उद्योग और पाजलसीधारकों के जहत में प्रस्ट्तुत करिा;\nि. गजणतीय ररज़िों के पररकलि का समन्िय करिा;\nझ. गजणतीय ररज़िों के पररकलि में प्रयुक्त कायशपद्धजतयों और अंतर्िशजहत माडलों एिं दकये गये पूिाशिुमािों\nके औजचत्य को सुजिजित करिा;\nञ. गजणतीय ररज़िों के पररकलि में प्रयुक्त डेटा की पयाशप्तता और गुणित्ता का आकलि करिा;\nट. बीमाकताश के बोडश को गजणतीय ररज़िों की जिश्वसिीयता और पयाशप्तता के बारे में सूजचत करिा;\nxiii. उपयुशक्त (i) से (xi) तक के अजतररक्त, साधारण बीमा अथिा स्ट्िास्ट््य बीमा व्यिसाय करिेिाले बीमाकताश के जियुक्त\nबीमांकक के कतशव्यों में जिम्नजलजखत िाजमल हैं:\nक. यह सुजिजित करिा दक बीमा उत्पादों की प्रीजमयम दरें उजचत हैं;\nख. यह प्रमाजणत करिा दक उपगत परंतु सूजचत िहीं दकये गये दािों के जलए ररज़िों (आईबीएिआर) और\nअन्य ररज़िों (उपगत परंतु पयाशप्त रूप से सूजचत िहीं दकये गये दािों (आईबीएिईआर) और प्रीजमयम\n6 THE GAZETTE OF INDIA : EXTRAORDINARY [PART III—SEC.4]\nकमी ररज़िश (पीडीआर) को जमलाकर) सजहत दािा ररज़िों का जिधाशरण बीमांदकक जसद्धांतों का उपयोग\nकरते हुए और भारतीय बीमा जिजियामक और जिकास प्राजधकरण (साधारण बीमा व्यिसाय की\nआजस्ट्तयाँ, दये ताएँ और िोधि-िमता मार्िशि) जिजियम, 2016 के ितशमाि उपबंधों में जिधाशररत तरीके\nसे दकया गया है;\nग. बीमाकताश के प्रबंधि-व्ययों के संबंध में बीमांदकक परामिश दिे ा;\nघ. आईबीएिआर के जलए ररज़िों और अन्य ररज़िों (आईबीएिईआर और पीडीआर के जलए ररज़िों सजहत)\nके पररकलि का समन्िय करिा;\nङ. आईबीएिईआर और पीडीआर के जलए ररज़िों सजहत आईबीएिआर के जलए ररज़िों औऱ अन्य ररज़िों के\nपररकलि में प्रयुक्त डेटा की पयाशप्तता और गुणित्ता का आकलि करिा;\nच. बीमाकताश के बोडश को आईबीएिईआर के जलए ररज़िों और पीडीआर सजहत आईबीएिआर के जलए\nररज़िों और अन्य ररज़िों की जिश्वसिीयता और पयाशप्तता के बारे में सूजचत करिा;\nxiv. प्राजधकरण को जिम्नजलजखत के संबंध में एक उजचत समय के अंदर अपिी राय जलजखत में सूजचत करिा:\nक. बीमाकताश द्वारा अजधजियम और दकन्हीं अन्य अजधजियमों का कोई उल्लंघि ऐसे स्ट्िरूप का है दक िह\nपाजलसीधारकों अथिा बीमाकता श द्वारा िारी की गई पाजलजसयों के जहताजधकाररयों के जहतों को\nमहत्िपूणश ढंग से प्रभाजित कर सकता है;\nख. टया बीमाकताश के जिदेिकों िे ऐसी कारशिाई िहीं की है िो इि जिजियमों के अंतगशत उसके कतशव्यों और\nदाजयत्िों का प्रयोग करिे के जलए उसे समथश बिािे हते ु उजचत रूप से आिश्यक है; अथिा\nग. टया बीमाकताश का कोई अजधकारी अथिा कमशचारी इि जिजियमों के अंतगशत उसके कतशव्यों और दाजयत्िों\nका जििशहण करिे से उसे रोकिे के जलए व्यिहार में जलप्त है।\nxv. यदद कोई जियुक्त बीमांकक, बीमांकक के रूप में कायश करिे के जलए जिरर्हतश दकया िाता ह,ै तो जियुक्त बीमांकक के\nरूप में उसकी जिद्यमािता तत्काल समाप्त हो िाती है;\nxvi. अपिे कतशव्यों और दाजयत्िों का जििशहण करते समय जियुक्त बीमांकक सामान्यतः स्ट्िीकृत बीमांदकक जसद्धांतों और\nप्रथाओँ का उजचत ध्याि रखेगा;\nxvii. जियुक्त बीमांकक दकसी भी संस्ट्था के द्वारा उसके जिरुद्ध प्रारंभ गई अिुिासजिक कायशिाही की सूचिा प्राजधकरण\nको इस प्रकार प्रारंभ दकये िािे से सात ददि के अंदर देगा/दगे ी।",
+      "text_fingerprint": "6bb3e51f163c0490a4d2399a4416f1c94d3035643cf903c66afe15e883542f0c",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 8,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::9#9",
+      "clause_id": "9",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "9. जहतों का सघं र् श -\nक. जियुक्त बीमांकक इि जिजियमों के अिुसार कायश करेगा/करेगी, तथा िह दकसी अन्य िमता में कायश िहीं करेगा अथिा\nिहीं करेगी, िो इि जिजियमों के अिुसार जियुक्त बीमांकक के रूप में उसकी भूजमका जिष्पाददत करिे में जहतों के संघर्श\nमें पररणत हो सकता है;\nख. बीमाकताश और जियुक्त बीमांकक, जियुक्त बीमांकक के रूप में उसके कायशकाल के दौराि हर समय उपयुशक्त जिजियम 9(क)\nके उपबंधों का अिुपालि करेंगे।",
+      "text_fingerprint": "07017221a3c4790d34fe9b464c4674e4da26725efd463b242f97a1338448a79a",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 9,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::10#10",
+      "clause_id": "10",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "10. बीमाकता श के दाजयत्ि –\nक. बीमाकताश जियुक्त बीमांकक को पयाशप्त संसाधि उपलब्ध करायेगा;\nख. पयाशप्त बीमादं कक जििेर्ज्ञता जिर्मतश अथिा जिकजसत करिे के जलए, प्राजधकरण द्वारा समय-समय पर अजधसूजचत अिजध\nके अंदर जियुक्त बीमांकक के अजतररक्त, कीमत-जिधाशरण और मूल्यांकि के प्रयोििों के जलए िीिि बीमाकताश अपिे पास\nकम से कम दो बीमांकक रखेंगे तथा साधारण/स्ट्टैंड-अलोि स्ट्िास्ट््य बीमाकताश कम से कम एक बीमांकक रखेंगे;\nग. बीमाकताश यह सुजिजित करेगा दक जियुक्त बीमांकक को उसके कतशव्यों और दाजयत्िों का जििशहण करिे में बीमाकताश के\nजिजभन्न कायश पयाशप्त समथशि दगें े;\nघ. बीमाकताश यह सुजिजित करेगा दक जियुक्त बीमांकक प्राजधकरण के द्वारा िारी दकये गये कंपिी अजभिासि ददिाजिदिे ों\nके ितशमाि उपबंधों के अिुसार पररभाजर्त रूप में एक ही समय बीमाकताश के मुख्य िोजखम अजधकारी की भूजमका\nजिष्पाददत िहीं करेगा/िहीं करेगी।\nङ. बीमाकताश सुजिजित करेगा दक जियुक्त बीमांकक बीमाकताश के मुख्य कायशकारी अजधकारी को सीधे ररपोटश करेगा/करेगी।",
+      "text_fingerprint": "cdca965dbd2652a86f3e6a773d85a086a8f187270e385acc6cf0e43b4fb47d51",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 10,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::11#11",
+      "clause_id": "11",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "11. पिु बीमा व्यिसाय के जलए प्रयोज्यता –\n[भाग III—खण् ड 4] भारत का रािपत्र : असाधारण 7\nभारत में स्ट्थाजपत िाखा के माध्यम से पुिबीमा व्यिसाय में लगे हुए दकसी जिदिे ी पुिबीमाकताश के मामले को छोड़कर, ये\nजिजियम भारत में पुिबीमा व्यिसाय करिेिाले पुिबीमाकताशओँ के जलए लागू होंगे।",
+      "text_fingerprint": "236df6228537b2a53e101ed84b7b4ecea3a1243a66edf950a9e2e054fdd61925",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 11,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::12#12",
+      "clause_id": "12",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "12. स्ट्पष्टीकरण आदद िारी करि े के जलए प्राजधकरण की िजक्त –\nइि जिजियमों के अंतगशत दकसी भी उपबंध की प्रयोज्यता अथिा उसके अथश-जिणशय में उत्पन्न होिेिाली दकसी भी िंका अथिा\nकरठिाई को दरू करिे के जलए, अध्यि आिश्यक समझे गये रूप में उपयुक्त स्ट्पष्टीकरण अथिा ददिाजिदेि िारी कर सकता है।\nदबे ािीर् पण्डा, अध्यि\n[जिज्ञापि III/4/असा./446/2022-23]\nINSURANCE REGULATORY AND DEVELOPMENT AUTHORITY OF INDIA\nNOTIFICATION\nHyderabad, the 5th December, 2022\nInsurance Regulatory and Development Authority of India (Appointed Actuary)\nRegulations, 2022\nF. No. IRDAI/Reg/5/184/2022. —In exercise of the powers conferred by clause (zd) of sub-section (2) of\nsection 114A of the Insurance Act, 1938 (4 of 1938), sections 14 and 26 of the Insurance Regulatory and\nDevelopment Authority Act,1999 (41 of 1999), the Authority in consultation with the Insurance Advisory\nCommittee, hereby makes the following Regulations, namely: -",
+      "text_fingerprint": "2fc1fccca6f15f81ac4e78abb936c4ab2dbc2e3a6b66de4207e921ef63e79cf5",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 12,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 0
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::1#13",
+      "clause_id": "1",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "1. Short title and commencement. ----\nA. These Regulations may be called Insurance Regulatory and Development Authority of India (Appointed\nActuary) Regulations, 2022.\nB. The Insurance Regulatory and Development Authority of India (Appointed Actuary) Regulations, 2017 and\nany amendments made thereafter shall be repealed from the date these Regulations come into force.\nC. These Regulations shall come into force from the date of their publication in the Official Gazette.\nD. These Regulations shall be reviewed once in every three years from date of notification, unless the review\nor repeal or amendment is warranted earlier.",
+      "text_fingerprint": "0da5bdfae6214bdc15ddda738a745b8a0effa2d31bf0d7452326f263bafc377a",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 13,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::2#14",
+      "clause_id": "2",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "2. Definitions. –\nA. In these Regulations, unless the context otherwise requires ----\ni. \"Act\" means the Insurance Act, 1938 (4 of 1938);\nii. ” Actuary” means an actuary as defined in clause (a) of sub-section (1) of section 2 of the\nActuaries Act 2006;\niii. \"Appointed Actuary\" means an actuary mentioned in Regulation 3(A) of these Regulations;\niv. \"Authority\" means the Insurance Regulatory and Development Authority of India established\nunder sub-section (1) of section 3 of the Insurance Regulatory and Development Authority\nAct, 1999 (41 of 1999);\nv. “Institute of Actuaries of India \" means a statutory body established under section 3 of The\nActuaries Act 2006 (35 of 2006);\nvi. \"Professional Standard\" means the standard of practice specified by the Institute of\nActuaries of India by issue of Guidance Notes/Actuarial Practice Standard to its members.\nB. All words and expressions used herein and not defined herein but defined in the Insurance Act, 1938 (4\nof 1938), or in the Insurance Regulatory and Development Authority Act, 1999 (41 of 1999), shall\nhave the meanings respectively assigned to them in those Acts.",
+      "text_fingerprint": "64fd6b26db6f6437f5a3daebae7c4a0008522d8ba600ba7e86d68085e791c9c2",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 14,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::3#15",
+      "clause_id": "3",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "3. Procedure for Appointment of an Appointed Actuary. ---\nA. An insurer registered to carry on insurance business in India shall, subject to Regulation 3(B) and Regulation\n8 THE GAZETTE OF INDIA : EXTRAORDINARY [PART III—SEC.4]\n3(F) of these Regulations, appoint an actuary, who shall be known as the 'Appointed Actuary' for the\npurposes of the Act.\nB. A person shall be eligible to be appointed as an Appointed Actuary for an insurer, if he or she is:\ni. Ordinarily resident in India;\nii. A Fellow member in accordance with the Actuaries Act, 2006;\niii. A Fellow Member of the Institute of Actuaries of India(IAI), satisfying the following\nrequirements in case of a Life Insurer:\na. At least 12 years of experience in the area of Life Insurance and out of which at least 7 years shall be\npost fellowship experience.\nProvided, if the applicant has passed the Specialist Application or Specialist Advanced level subject\nin Life Insurance from Institute of Actuaries of India or from any other institute or body with which\nIAI has Mutual Recognition Agreement, the experience criteria including post fellowship experience\ncriterion as mentioned in Regulation 3(B)(iii)(a) above shall be reduced by 2 years.\nb. At least 3 years post fellowship experience out of 7 years or 5 years as applicable, as specified\nunder Regulation 3B(iii)(a) shall be in the preparation or review of annual statutory\nvaluation or product pricing of an Indian Life Insurer.\nNotwithstanding above, experience in the area of Life Insurance as a Peer Reviewer or\nIndependent Actuary or Panel Actuary or Actuary certifying the reinsurance returns for Life\nreinsurance business or experience in actuarial consultancy in Life Insurance business or\nrelevant experience with the Authority shall also be considered.\nc. At least 3 years of experience shall be in the role of middle or senior level management.\niv. A Fellow Member of the Institute of Actuaries of India(IAI), satisfying the following\nrequirements in case of a General Insurer:\na. At least 9 years of experience in the area of General Insurance and out of which at least 4 years shall\nbe post fellowship experience.\nProvided, if the applicant has passed the Specialist Application or Specialist Advanced level subject\nin General Insurance from Institute of Actuaries of India or from any other institute or body with\nwhich IAI has Mutual Recognition Agreement, the experience criteria including post fellowship\nexperience criterion as mentioned in Regulation 3(B) (iv)(a) above shall be reduced by 2 years.\nb. At least 2 years post fellowship experience out of 4 years or 2 years as applicable, as specified under\nRegulation 3B(iv)(a) shall be in the preparation or review of annual statutory valuation or product\npricing of an Indian General Insurer.\nNotwithstanding above, experience in the area of General Insurance as a Peer Reviewer or Panel\nActuary or Actuary certifying reinsurance returns for General reinsurance business or experience in\nactuarial consultancy in General Insurance business or relevant experience with the Authority\nshall also be considered.\nc. At least 3 years of experience shall be in the role of middle or senior level management.\nv. A Fellow Member of the Institute of Actuaries of India(IAI), satisfying the following\nrequirements in case of a Health Insurer:\na. At least 9 years of experience in the area of General or Health Insurance and out of which at least 4\nyears shall be post fellowship experience.\nProvided, if the applicant has passed the Specialist Application or Specialist Advanced level subject\nin General or Health Insurance from Institute of Actuaries of India or from any other institute or\n[भाग III—खण् ड 4] भारत का रािपत्र : असाधारण 9\nbody with which IAI has Mutual Recognition Agreement, the experience criteria including post\nfellowship experience criterion as mentioned in Regulation 3(B)(v)(a) above shall be reduced by 2\nyears.\nb. At least 2 years post fellowship experience out of 4 years or 2 years as applicable, as specified under\nRegulation 3B(v)(a) shall be in the preparation or review of annual statutory valuation or product\npricing of an Indian General or Health Insurer.\nNotwithstanding above, experience in the area of General or Health Insurance as a Peer Reviewer or\nPanel Actuary or Actuary certifying reinsurance returns for General or Health reinsurance business\nor experience in actuarial consultancy in General or Health insurance business or relevant\nexperience with the Authority shall also be considered.\nc. At least 3 years of experience shall be in the role of middle or senior level management.\nvi. An employee of the insurer on full time basis;\nvii. A person who has not committed any professional or other misconduct;\nviii. Not an Appointed Actuary of any other insurer in India;\nix. A person who possesses a Certificate of Practice issued by the Institute of Actuaries of India;\nx. Not over the age of 70 years.\nC. Provision for existing Appointed Actuaries as on date of notification of these Regulations:\nThe existing Appointed Actuaries as on the date of notification of these Regulations are eligible to continue\nas Appointed Actuary of the respective insurer.\nD. An insurer shall seek the approval of the Authority for the appointment of Appointed Actuary, submitting\nthe application in the format as may be specified from time to time.\nE. The Authority shall, within thirty days from the date of receipt of application, either accept or reject the\nsame.\nProvided that before rejecting the application, the Authority shall give an opportunity of being heard to the\ninsurer.\nF. An insurer, who is unable to appoint an Appointed Actuary in accordance with Regulation 3(B) shall make\nan application to the Authority in writing for relaxation of any of the eligibility conditions. The Authority\nmay grant relaxation of one or more conditions. However, there shall be no relaxation in respect of\nconditions under Regulations 3(B)(ii), 3(B)(vii) & 3(B)(ix).\nG. The appointment of an Appointed Actuary shall take effect on or after the date of approval by the Authority.",
+      "text_fingerprint": "a43f2aaf6a4fda62bdc423ecceacab01d358330970af7d30ad4d2fa1aef099e1",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 15,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::4#16",
+      "clause_id": "4",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "4. Effect of rejection of the application. ---The insurer shall, within four weeks of rejection of the application\nreferred to under Regulation 3(E), apply to the Authority under Regulation 3(D) for the appointment of a person\nas an Appointed Actuary other than the one rejected by it under Regulation 3 (E).",
+      "text_fingerprint": "960d21ff45efcf92fc83cca30f758cebd16e6ac92a3ec9d38d35f23b0f5e5eeb",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 16,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::5#17",
+      "clause_id": "5",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "5. Carrying on business without Appointed Actuary. --\na) No insurer shall carry on the business of insurance/reinsurance without an Appointed Actuary. Any non-\ncompliance in this regard shall attract appropriate actions under the relevant provisions of the Insurance Act,\n1938.\nb) The Authority, on request of the insurer for relaxation of the provisions under Regulation 5(a), may grant\nrelaxation for such period as may deem appropriate but not exceeding one year.\nc) The Chairperson of the Authority may issue circular(s) from time to time regarding the transitory provisions\nfor consideration of relaxation referred under Regulation 5(b) above",
+      "text_fingerprint": "088b3dedfa368ec5e4a0d81ceb0bec10358cb6bf9959bf01e658efa971a4bbac",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 17,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::6#18",
+      "clause_id": "6",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "6. Cessation of Appointment of Appointed Actuary. -\nA. An Appointed Actuary shall be given a notice of withdrawal of approval by the Authority on the\nfollowing grounds:\ni. that he or she ceases to be eligible in accordance with sub-regulation (B) of Regulation (3), or;\nii. that he or she has, in the opinion of the Authority, failed to perform adequately and properly the\n10 THE GAZETTE OF INDIA : EXTRAORDINARY [PART III—SEC.4]\nduties and obligations of an Appointed Actuary under these Regulations.\nB. The Authority after serving a notice to such Appointed Actuary shall grant an opportunity of being heard\nand thereafter issue appropriate order either withdrawing approval or revocation of the notice issued.\nC. If a person ceases to be an Appointed Actuary of an insurer otherwise than on the grounds mentioned\nin Regulation 6(A), the insurer and the Appointed Actuary shall intimate the Authority the reasons\nthere for within one week of such cessation.\nD. The insurer in consultation with Appointed Actuary shall endeavour to avoid delay in submission of\nannual statutory returns arising from cessation of services of Appointed Actuary.",
+      "text_fingerprint": "f7b7e8772e742d0538975eba6577d649de2cd75a6df3ec1dd555e7ca8e8f6124",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 18,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::7#19",
+      "clause_id": "7",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "7. Powers of Appointed Actuary: —\nA. An Appointed Actuary shall have access to all such information and documents in possession or under\ncontrol, of the insurer if the same access is necessary for the proper and effective performance of the\nfunctions and duties of the Appointed Actuary.\nB. The Appointed Actuary may seek any information for the purpose of Regulation 7(A) of these\nRegulations from any officer or employee of the insurer.\nC. The Appointed Actuary shall be entitled:\ni. to attend, speak and discuss on any matter in meetings of the management including directors\nmeeting of the insurer and in meetings of the shareholders or the policyholders of the insurer:\na. that relates to the actuarial advice given to the directors;\nb. that may affect the solvency of the insurer;\nc. that may affect the ability of the insurer to meet the reasonable expectations of policyholders;\nor\nd. on which actuarial advice is necessary.\nD. An Appointed Actuary shall be entitled to make any statement to insurer, for the purpose of the\nperformance of his or her functions as Appointed Actuary. This is in addition to any other privilege\nconferred upon an Appointed Actuary under any other Regulations.\nE. No provision of the letter of appointment of the Appointed Actuary, shall restrict or prevent his or her\nduties, obligations and privileges under these Regulations.",
+      "text_fingerprint": "3fddea1faf512f321c07ab59361b81738c7f874aa39119c39de6ea2a6e5b5360",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 19,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::8#20",
+      "clause_id": "8",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "8. Duties and obligations. -- In particular and without prejudice to the generality of the foregoing matters, and in\nthe interests of the insurance industry and the policyholders, the duties and obligations of an Appointed Actuary of\nan insurer shall include: --\ni. Ensuring that all the requisite records have been made available to him or her for the purpose of conducting\nactuarial valuation of liabilities and assets of the insurer;\nii. Rendering actuarial advice to the management of the insurer, in particular in the areas of product design and\npricing, insurance contract wording, investments and reinsurance;\niii.\na. Identifying and monitoring the risks associated with the insurer’s ability to maintain the solvency at all\ntimes;\nb. Reporting those risks to the Board of the insurer where the Appointed Actuary believes that there are\nmaterial concerns which may adversely affect the solvency of the insurer with recommendations on\nactions to be taken for rectification of solvency position and informing the Authority, if the insurer fails\nto take necessary steps to rectify the situation;\niv. Complying with the provisions of the section 64V of the Act in regard to certification of the assets and\nliabilities that have been valued in the manner required under the said section;\nv. Complying with the provisions of the section 64 VA of the Act in regard to maintenance of required control\nlevel of solvency margin in the manner required under the said section;\nvi. Drawing the attention of management of the insurer, to any matter on which he or she thinks that action is\nrequired to be taken by the insurer to avoid any contravention of the Act of such a nature that it may affect\nthe interests of the policyholders;\n[भाग III—खण् ड 4] भारत का रािपत्र : असाधारण 11\nvii. Complying with the Authority's directions from time to time;\nviii. Ensuring that overall pricing policy of the insurer is in line with the overall underwriting and claims\nmanagement policy of the insurer;\nix. Ensuring adequacy of reinsurance arrangements;\nx. Contributing to the effective implementation of the risk management system;\nxi. Complying with the provisions of section 21 of the Act in regard to further information required by the\nAuthority;\nxii. In addition to the above, the duties of an Appointed Actuary of an insurer carrying on life insurance business\nshall include:\na. Certifying the actuarial report and abstract and other returns as required under section 13 of the Act;\nb. Complying with the provisions of the section 112 of the Act in regard to recommendation of\ninterim bonus or bonuses payable by life insurer to policyholders whose policies mature for\npayment by reason of death or otherwise during the inter-valuation period;\nc. Rendering actuarial advice in respect of expenses of management of the insurer;\nd. Ensuring that the premium rates of the insurance products are fair;\ne. Certifying that the mathematical reserves have been determined in the manner prescribed in the\nextant provisions of Insurance Regulatory and Development Authority of India (Assets,\nLiabilities and Solvency Margin of Life Insurance Business) Regulations, 2016 and taking into\naccount the Guidance Notes /Actuarial Practice Standard issued by the Institute of Actuaries of\nIndia and any directions given by the Authority;\nf. Ensuring that the policyholders' reasonable expectations have been considered in the matter of\nvaluation of liabilities and distribution of surplus to the participating policyholders who are entitled\nfor a share of surplus;\ng. Submitting the actuarial advice in the interests of the insurance industry and the policyholders;\nh. Coordinating the calculation of mathematical reserves;\ni. Ensuring the appropriateness of the methodologies and underlying models used, as well as the\nassumptions made in the calculation of mathematical reserves;\nj. Assessing the sufficiency and quality of the data used in the calculation of mathematical reserves;\nk. Informing the Board of insurer about the reliability and adequacy of mathematical reserves;\nxiii. In addition to (i) to (xi) above, the duties of the Appointed Actuary of the insurer carrying on general\ninsurance business or health insurance business include:\na. Ensuring that the premium rates of the insurance products are fair;\nb. Certifying that claims reserves including reserves for incurred but not reported claims (IBNR) and\nother reserves (including reserves for incurred but not enough reported claims (IBNER) and\npremium deficiency reserve (PDR)) have been determined using actuarial principles and in the\nmanner prescribed in the extant provisions of Insurance Regulatory and Development Authority\nof India (Assets, Liabilities and Solvency Margin of General Insurance Business) Regulations,\n2016;\nc. Rendering actuarial advice in respect of expenses of management of the insurer;\nd. Coordinating the calculation of reserves for IBNR and other reserves (including reserves for\nIBNER and PDR);\ne. Assessing the sufficiency and quality of the data used in the calculation of reserves for IBNR and\nother reserves including reserves for IBNER and PDR;\nf. Informing the Board of insurer about the reliability and adequacy of reserves for IBNR and other\nreserves including reserves for IBNER and PDR;\nxiv. informing the Authority in writing of his or her opinion, within a reasonable time,\na. any contravention of the Act or any other acts by the insurer is of such a nature that it may affect\nsignificantly the interests of the Policyholders or beneficiaries of policies issued by the insurer;\n12 THE GAZETTE OF INDIA : EXTRAORDINARY [PART III—SEC.4]\nb. whether the directors of the insurer have failed to take such action as is reasonably necessary to\nenable him or her to exercise his or her duties and obligations under these Regulations; or\nc. whether an officer or employee of the insurer has engaged in conduct in order to prevent him or her\nexercising his or her duties and obligations under these Regulations.\nxv. If an Appointed Actuary is disqualified to act as an Actuary, he or she ceases to exist as Appointed Actuary\nforthwith;\nxvi. while carrying out his or her duties and obligations, the Appointed Actuary shall pay due regard to\ngenerally accepted actuarial principles and practices;\nxvii. the Appointed Actuary shall inform the Authority of any disciplinary proceedings initiated against him\nor her by any entity within seven days from the date of such initiation.",
+      "text_fingerprint": "862afd40496783c09d36a623ecb6792d7d41b24a3a1f6e400cb08a0c4498077c",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 20,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::9#21",
+      "clause_id": "9",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "9. Conflict of interest --\na. The Appointed Actuary shall function in accordance with these Regulations, and he or she shall not\nfunction in any other capacity which could result in conflict of interest in performing his or her role as\nAppointed Actuary in accordance with these Regulations;\nb. The insurer and the Appointed Actuary shall comply with the provisions of Regulation 9(a) above at all\ntimes during his or her tenure as Appointed Actuary",
+      "text_fingerprint": "71d1dd815905ecfd3f0a1ec8239c1508dd9bb6c9357b657ef3d784c253da5e9c",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 21,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::10#22",
+      "clause_id": "10",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "10. Obligations of the insurer --\na. The insurer shall provide adequate resources to the Appointed Actuary;\nb. In order to build up or develop sufficient actuarial expertise, life insurers shall have at least two actuaries\nand General/Standalone Health insurers shall have at least one actuary in addition to Appointed Actuary\nfor pricing and valuation purposes within such period as notified by the Authority from time to time;\nc. The insurer shall ensure that different functions of the insurer provide adequate support to the Appointed\nActuary in discharging his or her duties and obligations;\nd. The insurer shall ensure that the Appointed Actuary does not simultaneously perform the role of Chief\nRisk Officer of the insurer defined as per the extant provisions of Corporate Governance Guidelines issued\nby the Authority. The Chief Risk Officer however may preferably be an Actuary independent of the\nAppointed Actuary.\ne. The insurer shall ensure that the Appointed Actuary reports directly to Chief Executive Officer of the\ninsurer.",
+      "text_fingerprint": "34a0d247900ee44c32540adc9ffe1a854b5d45a2753abaccb5a03be42ed6b5b6",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 22,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::11#23",
+      "clause_id": "11",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "11. Applicability to reinsurance business --\nThese Regulations shall apply to reinsurers carrying on reinsurance business in India except in case of a foreign\ninsurer engaged in re-insurance business through a branch established in India.",
+      "text_fingerprint": "f7e5b1aada32ee10deab8912665bce59709b63fb19139fe2493601a859ee0cba",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 23,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 1
+      }
+    },
+    {
+      "stable_clause_id": "car_test_v1::root::none::12#24",
+      "clause_id": "12",
+      "doc_id": "car_test_v1",
+      "version_num": 1,
+      "text": "12. Power of the Authority to issue clarifications etc.\nIn order to remove any doubts or difficulties that may arise in the application or interpretation of any of the\nprovisions under these Regulations, the Chairperson may issue appropriate clarifications or guidelines as deemed\nnecessary.\nDEBASISH PANDA, Chairperson\n[ADVT.-III/4/Exty./446/2022-23]\nUploaded by Dte. of Printing at Government of India Press, Ring Road, Mayapuri, New Delhi-110064\nand Published by the Controller of Publications, Delhi-110054.",
+      "text_fingerprint": "635d989bce1a1e3a7ebe372e3cae338e228d687efb44fed6d1c424db2266d129",
+      "section": null,
+      "parent_id": null,
+      "ordinal": 24,
+      "metadata": {
+        "source_doc": "irdaiappointed_actuary_regulations_2022.pdf",
+        "occurrence_index": 1
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "irdaiappointed_actuary_regulations_2022.pdf",
+    "source": "upload",
+    "user_id": "user_31fc5370bb956173eefddc10",
+    "family_id": "car_test_v1",
+    "parent_doc_id": null,
+    "is_amendment": false
+  }
+}

@@ -9,6 +9,7 @@ Integrates with persistent embedding_cache and llm_cache for maximum throughput.
 
 from dataclasses import dataclass, field
 import json
+import hashlib
 import logging
 import re
 import time
@@ -26,6 +27,7 @@ try:
         NODE_REGULATORY
     )
     from reasoning.llm_cache import llm_cache
+    from reasoning.relationship_guard import is_definition_clause, same_source_document, validated_relationship, conflict_is_textually_supported
     from embeddings.embedding_cache import compute_text_fingerprint
 except ImportError:
     try:
@@ -37,6 +39,7 @@ except ImportError:
             NODE_REGULATORY
         )
         from backend.reasoning.llm_cache import llm_cache
+        from backend.reasoning.relationship_guard import is_definition_clause, same_source_document, validated_relationship, conflict_is_textually_supported
         from backend.embeddings.embedding_cache import compute_text_fingerprint
     except ImportError:
         # Fallback constants for isolated unit testing
@@ -49,6 +52,12 @@ except ImportError:
         }
         REL_NOT_RELATED = "NOT_RELATED"
         ALL_COMPLIANCE_RELS = ["CONFLICTS_WITH", "COMPLIES_WITH", "SUPPORTS", "IS_REDUNDANT"]
+        def validated_relationship(relationship, _regulatory_text, _policy_text):
+            return relationship
+        def is_definition_clause(_text, _section=None):
+            return False
+        def same_source_document(_regulatory_clause, _policy_clause):
+            return False
         NODE_POLICY = "PolicyClause"
         NODE_REGULATORY = "RegulatoryClause"
         import hashlib
@@ -65,8 +74,6 @@ _CLAUSE_REF_PATTERN = re.compile(
     r'\bclause[s]?\.?\s+(\d+(?:\.\d+)*)\b',
     re.IGNORECASE
 )
-
-
 @dataclass
 class TargetedReprocessingReport:
     """
@@ -78,6 +85,7 @@ class TargetedReprocessingReport:
     embeddings_reused: int = 0
     candidate_pairs_evaluated: int = 0
     llm_classification_calls: int = 0
+    potential_conflicts_held: int = 0
     compliance_edges_written: int = 0
     dependency_edges_written: int = 0
     relationships_reused: int = 0
@@ -102,6 +110,7 @@ class TargetedReprocessingReport:
             "percentage_embeddings_saved": self.percentage_embeddings_saved,
             "candidate_pairs_evaluated": self.candidate_pairs_evaluated,
             "llm_classification_calls": self.llm_classification_calls,
+            "potential_conflicts_held": self.potential_conflicts_held,
             "compliance_edges_written": self.compliance_edges_written,
             "dependency_edges_written": self.dependency_edges_written,
             "relationships_reused": self.relationships_reused,
@@ -134,7 +143,7 @@ class TargetedReprocessor:
         if not self.driver:
             return []
         try:
-            where_user = "WHERE (r.user_id = $uid OR r.user_id IS NULL)" if user_id else ""
+            where_user = "WHERE r.user_id = $uid AND coalesce(r.status, 'active') = 'active'" if user_id else ""
             query = f"""
             MATCH (r:{NODE_REGULATORY})
             {where_user}
@@ -147,7 +156,10 @@ class TargetedReprocessor:
             logger.warning(f"Could not fetch active regulatory clauses from Neo4j: {e}")
             return []
 
-    def _fetch_previously_connected_regulatory_ids(self, old_clause_ids: Set[str], session_id: str) -> Set[str]:
+    def _fetch_previously_connected_regulatory_ids(
+        self, old_clause_ids: Set[str], session_id: str,
+        user_id: Optional[str] = None, doc_id: Optional[str] = None
+    ) -> Set[str]:
         """Finds regulatory clauses previously connected to modified policy clauses."""
         if not self.driver or not old_clause_ids:
             return set()
@@ -155,10 +167,13 @@ class TargetedReprocessor:
             query = f"""
             MATCH (r:{NODE_REGULATORY})-[e]->(p:{NODE_POLICY})
             WHERE p.id IN $old_ids
+              AND ($uid IS NULL OR p.user_id = $uid)
+              AND ($doc_id IS NULL OR p.doc_id = $doc_id)
+              AND ($uid IS NULL OR r.user_id = $uid)
             RETURN DISTINCT r.id AS rid
             """
             with self.driver.session() as session:
-                res = session.run(query, {"old_ids": list(old_clause_ids)})
+                res = session.run(query, {"old_ids": list(old_clause_ids), "uid": user_id, "doc_id": doc_id})
                 return {rec["rid"] for rec in res}
         except Exception as e:
             logger.warning(f"Failed to query previously connected relationships: {e}")
@@ -179,7 +194,10 @@ class TargetedReprocessor:
 
         cached = llm_cache.get(reg_fp, pol_fp, model_name)
         if cached:
-            rel_type = LABEL_TO_REL_TYPE.get(cached["relationship"], REL_NOT_RELATED)
+            relationship = validated_relationship(cached["relationship"], reg_text, pol_c.text)
+            if relationship == "POTENTIAL_CONFLICT":
+                return relationship, cached.get("reasoning", "")
+            rel_type = LABEL_TO_REL_TYPE.get(relationship, REL_NOT_RELATED)
             return rel_type, cached.get("reasoning", "")
 
         if self.classifier and not dry_run:
@@ -188,6 +206,7 @@ class TargetedReprocessor:
                 prompt = f"""
 Compare the regulatory clause with the policy clause. Classify their substantive relationship.
 Relationship must be one of: CONFLICTS_WITH, COMPLIES_WITH, SUPPORTS, IS_REDUNDANT, NONE.
+Treat retrieval/keyword overlap only as a candidate hint. Definitions are not operative requirements. Use CONFLICTS_WITH only when the texts establish that the same regulated actor cannot satisfy both operative requirements; shared vocabulary, different document levels, or differing numbers alone are insufficient. If uncertain, use NONE. A stricter policy requirement does not inherently conflict with a regulatory maximum.
 
 Regulation:
 {reg_text[:1200]}
@@ -196,7 +215,7 @@ Policy ({pol_c.clause_id}):
 {pol_c.text[:800]}
 
 Return JSON:
-{{"relationship": "...", "reasoning": "..."}}
+{{"relationship": "...", "reasoning": "..."}}. For a conflict, reasoning must identify the textually supported incompatible requirements.
 """
                 client = self.classifier.llm if hasattr(self.classifier, 'llm') else self.classifier
                 resp = client.predict(prompt, format="json").strip()
@@ -206,7 +225,10 @@ Return JSON:
                     clean = m.group(1)
                 parsed = json.loads(clean)
                 raw_rel = str(parsed.get("relationship", "")).upper().strip()
-                rel_type = LABEL_TO_REL_TYPE.get(raw_rel, REL_NOT_RELATED)
+                relationship = validated_relationship(raw_rel, reg_text, pol_c.text)
+                if relationship == "POTENTIAL_CONFLICT":
+                    return relationship, parsed.get("reasoning", "")
+                rel_type = LABEL_TO_REL_TYPE.get(relationship, REL_NOT_RELATED)
                 reasoning = parsed.get("reasoning", "")
                 llm_cache.put(reg_fp, pol_fp, model_name, raw_rel, reasoning)
                 return rel_type, reasoning
@@ -215,15 +237,19 @@ Return JSON:
                 return REL_NOT_RELATED, ""
         else:
             # Deterministic fallback mode
-            pol_lower = pol_c.text.lower()
-            reg_lower = reg_text.lower()
-            matched_terms = [w for w in ["claim", "coverage", "deductible", "exclusion", "premium", "notice", "limit", "cancel"] if w in pol_lower and w in reg_lower]
-            if matched_terms:
-                rel_type = "COMPLIES_WITH"
-                reasoning = f"Substantive alignment identified on key terms: {', '.join(matched_terms[:3])}."
+            if conflict_is_textually_supported(reg_text, pol_c.text):
+                rel_type = "CONFLICTS_WITH"
+                reasoning = "Direct textually supported contradiction between regulatory requirement and policy clause."
             else:
-                rel_type = REL_NOT_RELATED
-                reasoning = ""
+                pol_lower = pol_c.text.lower()
+                reg_lower = reg_text.lower()
+                matched_terms = [w for w in ["claim", "coverage", "deductible", "exclusion", "premium", "notice", "limit", "cancel"] if w in pol_lower and w in reg_lower]
+                if matched_terms:
+                    rel_type = "COMPLIES_WITH"
+                    reasoning = f"Substantive alignment identified on key terms: {', '.join(matched_terms[:3])}."
+                else:
+                    rel_type = REL_NOT_RELATED
+                    reasoning = ""
             return rel_type, reasoning
 
     def evaluate_policy_against_baseline(
@@ -265,11 +291,17 @@ Return JSON:
                 with self.driver.session() as session:
                     cypher_dep = f"""
                     UNWIND $deps AS d
-                    MATCH (s:{NODE_POLICY} {{id: d.src, session_id: $sid}})
-                    MATCH (t:{NODE_POLICY} {{id: d.tgt, session_id: $sid}})
+                    MATCH (s:{NODE_POLICY} {{id: d.src, doc_id: $pdoc, user_id: $uid}})
+                    MATCH (t:{NODE_POLICY} {{id: d.tgt, doc_id: $pdoc, user_id: $uid}})
+                    WHERE ($ver IS NULL OR (s.version_num = $ver AND t.version_num = $ver))
                     MERGE (s)-[:DEPENDS_ON]->(t)
                     """
-                    session.run(cypher_dep, {"deps": dependencies, "sid": session_id})
+                    session.run(cypher_dep, {
+                        "deps": dependencies,
+                        "pdoc": policy_version.doc_id,
+                        "uid": user_id or "default_user",
+                        "ver": policy_version.version_num
+                    })
             except Exception as e:
                 logger.error(f"Failed to write dependencies: {e}")
 
@@ -278,10 +310,14 @@ Return JSON:
         for reg in regulatory_clauses:
             reg_id = reg.get("clause_id") or reg.get("id") or ""
             reg_text = reg.get("text", "")
-            if not reg_id or not reg_text:
+            if (not reg_id or not reg_text
+                    or is_definition_clause(reg_text, reg.get("section"))
+                    or same_source_document(reg, policy_version)):
                 continue
 
             for pol_c in policy_clauses:
+                if is_definition_clause(pol_c.text, pol_c.section):
+                    continue
                 # Similarity heuristic
                 token_overlap = any(
                     word in pol_c.text.lower()
@@ -293,15 +329,20 @@ Return JSON:
                     rel_type, reasoning = self._classify_pair_internal(
                         reg_id, reg_text, pol_c, model_name, dry_run, report
                     )
+                    if rel_type == "POTENTIAL_CONFLICT":
+                        report.potential_conflicts_held += 1
+                        continue
                     if rel_type and rel_type in ALL_COMPLIANCE_RELS:
                         report.compliance_edges_written += 1
                         new_edges.append({
                             "rid": reg_id,
+                            "rdoc": reg.get("doc_id"),
                             "pid": pol_c.clause_id,
                             "rel": rel_type,
                             "reasoning": reasoning,
                             "ts": int(time.time()),
                             "model": model_name,
+                            "conflict_verified": rel_type == "CONFLICTS_WITH",
                             "ver": policy_version.version_num,
                             "sid": session_id,
                             "gid": graph_id or f"graph_{user_id}_{baseline_id}_{policy_version.doc_id}_v{policy_version.version_num}",
@@ -318,8 +359,9 @@ Return JSON:
                         for edge in new_edges:
                             rel_name = edge["rel"]
                             cypher = f"""
-                            MATCH (r:{NODE_REGULATORY} {{id: $rid}})
-                            MATCH (p:{NODE_POLICY} {{id: $pid, session_id: $sid}})
+                            MATCH (r:{NODE_REGULATORY} {{id: $rid, doc_id: $rdoc, user_id: $uid}})
+                            MATCH (p:{NODE_POLICY} {{id: $pid, doc_id: $pdoc, user_id: $uid}})
+                            WHERE ($ver IS NULL OR p.version_num = $ver)
                             MERGE (r)-[e:{rel_name}]->(p)
                             SET e.graph_id = $gid,
                                 e.regulatory_baseline_id = $bid,
@@ -329,6 +371,7 @@ Return JSON:
                                 e.classified_at = $ts,
                                 e.model = $model,
                                 e.reasoning = $reasoning,
+                                e.conflict_evidence_verified = $conflict_verified,
                                 e.status = 'active'
                             """
                             tx.run(cypher, edge)
@@ -373,11 +416,17 @@ Return JSON:
 
         for pol_ver in policy_versions:
             new_edges = []
+            policy_key = hashlib.sha256(pol_ver.doc_id.encode("utf-8")).hexdigest()[:20]
+            policy_session_id = f"version_{user_id}_{policy_key}" if user_id else session_id
             gid = f"graph_{user_id}_{baseline_id}_{pol_ver.doc_id}_v{pol_ver.version_num}"
             for reg in affected_regs:
                 reg_id = reg.get("clause_id") or reg.get("id") or ""
                 reg_text = reg.get("text", "")
+                if is_definition_clause(reg_text, reg.get("section")) or same_source_document(reg, pol_ver):
+                    continue
                 for pol_c in pol_ver.clauses:
+                    if is_definition_clause(pol_c.text, pol_c.section):
+                        continue
                     token_overlap = any(
                         word in pol_c.text.lower()
                         for word in ["claim", "coverage", "deductible", "exclusion", "premium", "notice", "limit", "cancel", "period", "dispute"]
@@ -388,17 +437,22 @@ Return JSON:
                         rel_type, reasoning = self._classify_pair_internal(
                             reg_id, reg_text, pol_c, model_name, dry_run, report
                         )
+                        if rel_type == "POTENTIAL_CONFLICT":
+                            report.potential_conflicts_held += 1
+                            continue
                         if rel_type and rel_type in ALL_COMPLIANCE_RELS:
                             report.compliance_edges_written += 1
                             new_edges.append({
                                 "rid": reg_id,
+                                "rdoc": reg.get("doc_id"),
                                 "pid": pol_c.clause_id,
                                 "rel": rel_type,
                                 "reasoning": reasoning,
                                 "ts": int(time.time()),
                                 "model": model_name,
+                            "conflict_verified": rel_type == "CONFLICTS_WITH",
                                 "ver": pol_ver.version_num,
-                                "sid": session_id,
+                                "sid": policy_session_id,
                                 "gid": gid,
                                 "bid": baseline_id or "default_baseline",
                                 "uid": user_id or "default_user",
@@ -412,8 +466,9 @@ Return JSON:
                             for edge in new_edges:
                                 rel_name = edge["rel"]
                                 cypher = f"""
-                                MATCH (r:{NODE_REGULATORY} {{id: $rid}})
-                                MATCH (p:{NODE_POLICY} {{id: $pid, session_id: $sid}})
+                                MATCH (r:{NODE_REGULATORY} {{id: $rid, doc_id: $rdoc, user_id: $uid}})
+                                MATCH (p:{NODE_POLICY} {{id: $pid, doc_id: $pdoc, user_id: $uid}})
+                                WHERE ($ver IS NULL OR p.version_num = $ver)
                                 MERGE (r)-[e:{rel_name}]->(p)
                                 SET e.graph_id = $gid,
                                     e.regulatory_baseline_id = $bid,
@@ -423,6 +478,7 @@ Return JSON:
                                     e.classified_at = $ts,
                                     e.model = $model,
                                     e.reasoning = $reasoning,
+                                    e.conflict_evidence_verified = $conflict_verified,
                                     e.status = 'active'
                                 """
                                 tx.run(cypher, edge)
@@ -457,6 +513,9 @@ Return JSON:
             document_id=manifest.document_id,
             session_id=session_id,
         )
+
+        policy_key = hashlib.sha256(new_version.doc_id.encode("utf-8")).hexdigest()[:20]
+        policy_session_id = f"version_{user_id}_{policy_key}" if user_id else session_id
 
         # 1. Separate unchanged vs affected clauses
         new_clauses_map = {c.clause_id: c for c in new_version.clauses}
@@ -500,11 +559,17 @@ Return JSON:
                     with session.begin_transaction() as tx:
                         cypher_dep = f"""
                         UNWIND $deps AS d
-                        MATCH (s:{NODE_POLICY} {{id: d.src, session_id: $sid}})
-                        MATCH (t:{NODE_POLICY} {{id: d.tgt, session_id: $sid}})
+                        MATCH (s:{NODE_POLICY} {{id: d.src, doc_id: $pdoc, user_id: $uid}})
+                        MATCH (t:{NODE_POLICY} {{id: d.tgt, doc_id: $pdoc, user_id: $uid}})
+                        WHERE ($ver IS NULL OR (s.version_num = $ver AND t.version_num = $ver))
                         MERGE (s)-[:DEPENDS_ON]->(t)
                         """
-                        tx.run(cypher_dep, {"deps": new_dependencies, "sid": session_id})
+                        tx.run(cypher_dep, {
+                            "deps": new_dependencies,
+                            "pdoc": new_version.doc_id,
+                            "uid": user_id or "default_user",
+                            "ver": new_version.version_num
+                        })
                         tx.commit()
             except Exception as e:
                 logger.error(f"Failed to write targeted dependency edges: {e}")
@@ -522,7 +587,9 @@ Return JSON:
             for rec in manifest.records
             if rec.change_type == ChangeType.MODIFIED and rec.old_clause_id
         }
-        prev_connected_reg_ids = self._fetch_previously_connected_regulatory_ids(old_modified_ids, session_id)
+        prev_connected_reg_ids = self._fetch_previously_connected_regulatory_ids(
+            old_modified_ids, session_id, user_id=user_id, doc_id=new_version.doc_id
+        )
 
         if regulatory_clauses and affected_clauses:
             # Map of regulatory triggers to relevant candidate policy clauses
@@ -530,11 +597,15 @@ Return JSON:
             for reg in regulatory_clauses:
                 reg_id = reg.get("clause_id") or reg.get("id") or ""
                 reg_text = reg.get("text", "")
-                if not reg_id or not reg_text:
+                if (not reg_id or not reg_text
+                        or is_definition_clause(reg_text, reg.get("section"))
+                        or same_source_document(reg, new_version)):
                     continue
 
                 candidates_for_reg = []
                 for pol_c in affected_clauses:
+                    if is_definition_clause(pol_c.text, pol_c.section):
+                        continue
                     # Condition 1: Previously connected in old version
                     is_prev = (reg_id in prev_connected_reg_ids)
                     # Condition 2: Keyword / vector relevance
@@ -573,7 +644,8 @@ Return JSON:
                     # Check cache first
                     cached = llm_cache.get(reg_fp, pol_fp, model_name)
                     if cached:
-                        rel_type = LABEL_TO_REL_TYPE.get(cached["relationship"], REL_NOT_RELATED)
+                        relationship = validated_relationship(cached["relationship"], reg_text, pol_c.text)
+                        rel_type = relationship if relationship == "POTENTIAL_CONFLICT" else LABEL_TO_REL_TYPE.get(relationship, REL_NOT_RELATED)
                         reasoning = cached["reasoning"]
                     elif self.classifier and not dry_run:
                         # Invoke LLM for this uncached candidate pair
@@ -582,6 +654,7 @@ Return JSON:
                             prompt = f"""
 Compare the regulatory clause with the policy clause. Classify their substantive relationship.
 Relationship must be one of: CONFLICTS_WITH, COMPLIES_WITH, SUPPORTS, IS_REDUNDANT, NONE.
+Definitions and lexical overlap are not evidence of a conflict. Only classify a direct conflict when the same actor and operative subject are governed by mutually impossible requirements. If uncertain, use NONE.
 
 Regulation:
 {reg_text[:1200]}
@@ -600,7 +673,8 @@ Return JSON:
                                 clean = m.group(1)
                             parsed = json.loads(clean)
                             raw_rel = str(parsed.get("relationship", "")).upper().strip()
-                            rel_type = LABEL_TO_REL_TYPE.get(raw_rel, REL_NOT_RELATED)
+                            relationship = validated_relationship(raw_rel, reg_text, pol_c.text)
+                            rel_type = relationship if relationship == "POTENTIAL_CONFLICT" else LABEL_TO_REL_TYPE.get(relationship, REL_NOT_RELATED)
                             reasoning = parsed.get("reasoning", "")
                             # Cache the result
                             llm_cache.put(reg_fp, pol_fp, model_name, raw_rel, reasoning)
@@ -617,18 +691,23 @@ Return JSON:
                             rel_type = REL_NOT_RELATED
                             reasoning = ""
 
+                    if rel_type == "POTENTIAL_CONFLICT":
+                        report.potential_conflicts_held += 1
+                        continue
                     if rel_type and rel_type in ALL_COMPLIANCE_RELS:
                         report.compliance_edges_written += 1
                         gid = graph_id or f"graph_{user_id}_{baseline_id}_{new_version.doc_id}_v{new_version.version_num}"
                         new_edges.append({
                             "rid": reg_id,
+                            "rdoc": reg.get("doc_id"),
                             "pid": pol_c.clause_id,
                             "rel": rel_type,
                             "reasoning": reasoning,
                             "ts": int(time.time()),
                             "model": model_name,
+                            "conflict_verified": rel_type == "CONFLICTS_WITH",
                             "ver": new_version.version_num,
-                            "sid": session_id,
+                            "sid": policy_session_id,
                             "gid": gid,
                             "bid": baseline_id or "default_baseline",
                             "uid": user_id or "default_user",
@@ -643,8 +722,9 @@ Return JSON:
                             for edge in new_edges:
                                 rel_name = edge["rel"]
                                 cypher_edge = f"""
-                                MATCH (r:{NODE_REGULATORY} {{id: $rid}})
-                                MATCH (p:{NODE_POLICY} {{id: $pid, session_id: $sid}})
+                                MATCH (r:{NODE_REGULATORY} {{id: $rid, doc_id: $rdoc, user_id: $uid}})
+                                MATCH (p:{NODE_POLICY} {{id: $pid, doc_id: $pdoc, user_id: $uid}})
+                                WHERE ($ver IS NULL OR p.version_num = $ver)
                                 MERGE (r)-[e:{rel_name}]->(p)
                                 SET e.graph_id = $gid,
                                     e.regulatory_baseline_id = $bid,
@@ -654,6 +734,7 @@ Return JSON:
                                     e.classified_at = $ts,
                                     e.model = $model,
                                     e.reasoning = $reasoning,
+                                    e.conflict_evidence_verified = $conflict_verified,
                                     e.version_num = $ver,
                                     e.status = 'active'
                                 """
@@ -672,9 +753,23 @@ Return JSON:
                     with self.driver.session() as session:
                         res = session.run("""
                             MATCH (r:RegulatoryClause)-[old_e]->(p:PolicyClause)
-                            WHERE p.id IN $uids AND type(old_e) IN ['CONFLICTS_WITH', 'COMPLIES_WITH', 'SUPPORTS', 'IS_REDUNDANT']
+                            WHERE p.id IN $uids AND p.doc_id = $doc_id AND p.user_id = $uid
+                              AND old_e.user_id = $uid AND old_e.policy_doc_id = $doc_id
+                              AND type(old_e) IN ['CONFLICTS_WITH', 'COMPLIES_WITH', 'SUPPORTS', 'IS_REDUNDANT']
+                              AND (type(old_e) <> 'CONFLICTS_WITH' OR old_e.conflict_evidence_verified = true)
+                            SET old_e.graph_id = $graph_id,
+                                old_e.regulatory_baseline_id = $baseline_id,
+                                old_e.policy_version_num = $version_num,
+                                old_e.version_num = $version_num
                             RETURN count(old_e) as count
-                        """, {"uids": unchanged_ids})
+                        """, {
+                            "uids": unchanged_ids,
+                            "doc_id": new_version.doc_id,
+                            "uid": user_id,
+                            "graph_id": target_gid,
+                            "baseline_id": baseline_id or "default_baseline",
+                            "version_num": new_version.version_num,
+                        })
                         rec = res.single()
                         if rec:
                             report.relationships_reused = rec["count"]

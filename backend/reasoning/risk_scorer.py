@@ -65,6 +65,7 @@ def compute_document_risk(session_id: str) -> Dict[str, Any]:
                 f"""
                 MATCH (r:{NODE_REGULATORY} {{session_id: $sid}})-[e]->(p:{NODE_POLICY})
                 WHERE type(e) IN ['{REL_CONFLICTS_WITH}', '{REL_COMPLIES_WITH}', '{REL_SUPPORTS}', '{REL_IS_REDUNDANT}']
+                  AND (type(e) <> '{REL_CONFLICTS_WITH}' OR e.conflict_evidence_verified = true)
                 RETURN type(e) AS rel_type, count(e) AS count
                 """,
                 {"sid": session_id}
@@ -97,6 +98,7 @@ def compute_document_risk(session_id: str) -> Dict[str, Any]:
             high_risk_res = session.run(
                 f"""
                 MATCH (r:{NODE_REGULATORY} {{session_id: $sid}})-[e:{REL_CONFLICTS_WITH}]->(p:{NODE_POLICY} {{session_id: $sid}})
+                WHERE e.conflict_evidence_verified = true
                 RETURN p.id                   AS clause_id,
                        p.section              AS section,
                        count(e)               AS conflict_count,
@@ -183,6 +185,7 @@ def compute_clause_risk(session_id: str, clause_id: str) -> Dict[str, Any]:
                 f"""
                 MATCH (r:{NODE_REGULATORY} {{session_id: $sid}})-[e]->(p:{NODE_POLICY} {{id: $cid, session_id: $sid}})
                 WHERE type(e) IN ['{REL_CONFLICTS_WITH}', '{REL_COMPLIES_WITH}', '{REL_IS_REDUNDANT}']
+                  AND (type(e) <> '{REL_CONFLICTS_WITH}' OR e.conflict_evidence_verified = true)
                 RETURN type(e) AS rel_type, count(e) AS count
                 """,
                 {"cid": clause_id, "sid": session_id}

@@ -1,0 +1,38 @@
+{
+  "document_id": "t1",
+  "record_count": 1,
+  "records": [
+    {
+      "update_id": "0729cb58-f125-46ac-b9db-029226fd9440",
+      "document_id": "t1",
+      "session_id": "version_user_9899fc6aa863c5126bf9bd54_628b49d96dcde97a430d",
+      "old_version": 1,
+      "new_version": 2,
+      "timestamp": 1795271487.7305686,
+      "status": "success",
+      "added_count": 313,
+      "modified_count": 3,
+      "deleted_count": 10,
+      "unchanged_count": 0,
+      "nodes_created": 313,
+      "nodes_updated": 3,
+      "nodes_deactivated": 10,
+      "relationships_deactivated": 13,
+      "relationships_created": 0,
+      "duration_seconds": 0.0178,
+      "errors": [],
+      "manifest_id": null,
+      "manifest_summary": {
+        "added_count": 313,
+        "modified_count": 3,
+        "deleted_count": 10,
+        "unchanged_count": 0,
+        "split_count": 0,
+        "merged_count": 0,
+        "ambiguous_count": 0,
+        "total_changes": 326
+      },
+      "details": {}
+    }
+  ]
+}

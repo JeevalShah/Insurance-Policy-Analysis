@@ -4,6 +4,8 @@
 
 This project is an AI-assisted regulatory impact analysis pipeline designed for the insurance sector.
 
+In the interface, **Main Regulatory Document** means the primary comparison baseline. **Policy / Master Circular** means a document uploaded in the Policy comparison section. These are display names; existing API and storage document types remain unchanged.
+
 The system analyzes insurance compliance and policy documents, semantically retrieves affected clauses when a new regulation is introduced, classifies their compliance relationship, generates context-grounded reasoning, and identifies downstream indirect impacts using dependency-aware propagation.
 
 ---

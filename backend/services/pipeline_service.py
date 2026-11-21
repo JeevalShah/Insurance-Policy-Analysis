@@ -7,6 +7,8 @@ Combines vector indexing and Neo4j graph ingestion into a single workflow.
 
 import logging
 from typing import List, Dict, Any
+from benchmark import run_benchmark
+import config
 
 from services.session_store import SessionStore
 from services.graph_ingestion import GraphIngestionPipeline
@@ -27,7 +29,8 @@ class UploadPipelineService:
         session_id: str, 
         reg_docs: List[Dict[str, Any]], 
         policy_docs: List[Dict[str, Any]],
-        dependency_graph: Dict[str, List[str]]
+        dependency_graph: Dict[str, List[str]],
+        user_id: str = None,
     ) -> Dict[str, Any]:
         """
         Executes the full ingestion pipeline: 
@@ -59,7 +62,13 @@ class UploadPipelineService:
                 regulation_clauses=reg_docs,
                 policy_clauses=policy_docs,
                 dependency_graph=dependency_graph,
-                source_docs=["upload_batch"]
+                source_docs=["upload_batch"],
+                user_id=user_id,
+            )
+            benchmark_metrics = run_benchmark(
+                report,
+                total_reg_clauses=len(reg_docs),
+                top_k_setting=config.SEARCH_TOP_K,
             )
             
             return {
@@ -70,8 +79,10 @@ class UploadPipelineService:
                     "candidate_pairs_found": report.candidate_pairs_found,
                     "compliance_edges_created": report.compliance_edges_written,
                     "unrelated_pairs_classified": report.unrelated_pairs_classified,
+                    "potential_conflicts_held": report.potential_conflicts_held,
                     "llm_calls_made": report.llm_calls_made,
                     "errors": report.errors,
+                    "benchmark": benchmark_metrics,
                 }
             }
 

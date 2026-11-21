@@ -12,21 +12,20 @@ export default function UploadPanel({ onSubmit, isProcessing }) {
       <span className="eyebrow">Step 01</span>
       <h1 className="page-title">Bring in the filings</h1>
       <p className="page-lede">
-        Upload the regulatory circular you need to comply with, and the company
-        policy wording it applies to. The system extracts clauses from both,
-        embeds the policy corpus, and indexes it for retrieval.
+        Upload the main regulatory document first. Its clauses are compared
+        against the documents you add in the Policy / Master Circulars section.
       </p>
 
       <div className="upload-grid">
         <Dropzone
-          title="Regulatory document"
-          description="The circular, amendment, or master direction introducing the new rule."
+          title="Main regulatory document"
+          description="The primary file whose clauses will be used as the comparison baseline."
           files={regulationFiles}
           onFilesChange={setRegulationFiles}
         />
         <Dropzone
-          title="Company policy document(s)"
-          description="Policy wording to check against the regulation. Multiple files are combined into one corpus."
+          title="Policy / Master Circular documents"
+          description="Upload master circulars and policy wording to compare against the Main Regulatory Document. Multiple files are combined into one corpus."
           files={policyFiles}
           onFilesChange={setPolicyFiles}
         />

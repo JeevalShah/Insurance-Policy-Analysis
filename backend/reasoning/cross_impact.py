@@ -44,9 +44,9 @@ def detect_regulatory_crossfire(session_id: str) -> List[Dict[str, Any]]:
         with driver.session() as session:
             result = session.run(
                 f"""
-                MATCH (r1:{NODE_REGULATORY} {{session_id: $sid}})-[:{REL_CONFLICTS_WITH}]->(p:{NODE_POLICY})
+                MATCH (r1:{NODE_REGULATORY} {{session_id: $sid}})-[e:{REL_CONFLICTS_WITH}]->(p:{NODE_POLICY})
                       <-[:{REL_COMPLIES_WITH}|{REL_SUPPORTS}]-(r2:{NODE_REGULATORY} {{session_id: $sid}})
-                WHERE r1.id <> r2.id
+                WHERE r1.id <> r2.id AND e.conflict_evidence_verified = true
                 RETURN p.id      AS caught_clause_id,
                        p.text    AS clause_text,
                        p.section AS clause_section,

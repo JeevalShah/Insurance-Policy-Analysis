@@ -22,7 +22,12 @@ from typing import Optional, Dict, Any, Tuple
 logger = logging.getLogger(__name__)
 
 # Configurable secret key from environment
-SECRET_KEY = os.environ.get("SENTRA_SECRET_KEY", "sentra-engine-prod-secret-key-change-in-env-2026")
+SECRET_KEY = os.environ.get("SENTRA_SECRET_KEY")
+if not SECRET_KEY:
+    if os.environ.get("FLASK_ENV", "").lower() == "production":
+        raise RuntimeError("SENTRA_SECRET_KEY must be configured in production.")
+    SECRET_KEY = secrets.token_hex(32)
+    logger.warning("SENTRA_SECRET_KEY is unset; using an ephemeral development key.")
 TOKEN_EXPIRATION_SECONDS = int(os.environ.get("SENTRA_TOKEN_TTL", 86400 * 7))  # 7 days
 PBKDF2_ITERATIONS = 100_000
 

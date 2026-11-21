@@ -35,8 +35,14 @@ from reasoning.graph_store import (
     ALL_COMPLIANCE_RELS,
     ensure_indexes,
 )
+from reasoning.relationship_guard import (
+    is_definition_clause,
+    same_source_document,
+    validated_relationship,
+)
 from reasoning.llm_cache import llm_cache
 from embeddings.embedding_cache import compute_text_fingerprint
+from reasoning.regulatory_graph import upsert_regulatory_documents
 
 logger = logging.getLogger(__name__)
 
@@ -59,6 +65,7 @@ class IngestionReport:
     candidate_pairs_found: int      = 0
     compliance_edges_written: int   = 0
     unrelated_pairs_classified: int = 0
+    potential_conflicts_held: int = 0
     llm_calls_made: int             = 0
     stages: List[StageTimer]        = field(default_factory=list)
     errors: List[str]               = field(default_factory=list)
@@ -76,6 +83,7 @@ class IngestionReport:
             f"  Candidate pairs    : {self.candidate_pairs_found}",
             f"  COMPLIANCE edges   : {self.compliance_edges_written}",
             f"  Unrelated pairs    : {self.unrelated_pairs_classified}",
+            f"  Conflicts held     : {self.potential_conflicts_held}",
             f"  LLM calls made     : {self.llm_calls_made}",
             f"  Total time         : {self.total_elapsed_s:.2f}s",
         ]
@@ -157,6 +165,7 @@ class GraphIngestionPipeline:
         policy_clauses: List[Dict[str, Any]],
         dependency_graph: Dict[str, List[str]],
         source_docs: Optional[List[str]] = None,
+        user_id: Optional[str] = None,
     ) -> IngestionReport:
         report = IngestionReport(
             session_id=session_id,
@@ -165,6 +174,8 @@ class GraphIngestionPipeline:
 
         steps = [
             ("clear_stale",        lambda: self._clear_session_nodes(session_id, report)),
+            ("regulatory_hierarchy", lambda: self._write_regulatory_hierarchy(
+                regulation_clauses, user_id, session_id, report)),
             ("write_reg_nodes",    lambda: self._write_regulatory_nodes(regulation_clauses, session_id, report)),
             ("write_pol_nodes",    lambda: self._write_policy_nodes(policy_clauses, session_id, report)),
             ("write_dep_edges",    lambda: self._write_dependency_edges(dependency_graph, session_id, report)),
@@ -188,6 +199,34 @@ class GraphIngestionPipeline:
 
         logger.info(report.summary())
         return report
+
+    def _write_regulatory_hierarchy(self, clauses, user_id, session_id, report):
+        started = time.perf_counter()
+        documents = {}
+        for clause in clauses:
+            metadata = clause.get("document_metadata") or {}
+            filename = clause.get("source_doc") or metadata.get("filename")
+            if not filename:
+                continue
+            item = dict(metadata)
+            item.update({"filename": filename, "doc_id": filename, "version_num": 1})
+            documents[filename] = item
+        if documents:
+            try:
+                result = upsert_regulatory_documents(
+                    driver, list(documents.values()), user_id=user_id, session_id=session_id
+                )
+                report.stages.append(StageTimer(
+                    "regulatory_hierarchy", time.perf_counter() - started,
+                    result.get("relationships_written", 0),
+                    f"{result.get('documents_written', 0)} documents; "
+                    f"{len(result.get('unresolved_references', []))} unresolved references",
+                ))
+            except Exception as exc:
+                report.errors.append(f"Stage 'regulatory_hierarchy' failed: {exc}")
+                report.stages.append(StageTimer("regulatory_hierarchy", time.perf_counter() - started, 0, "failed safely"))
+        else:
+            report.stages.append(StageTimer("regulatory_hierarchy", time.perf_counter() - started, 0, "no document metadata"))
 
     def _clear_session_nodes(self, session_id: str, report: IngestionReport) -> None:
         t0 = time.perf_counter()
@@ -218,6 +257,8 @@ class GraphIngestionPipeline:
                 "text": text[:2000],
                 "source_doc": clause.get("source_doc", ""),
                 "section": clause.get("section", ""),
+                "page_start": clause.get("page_start"),
+                "page_end": clause.get("page_end"),
             })
 
         written = len(batch)
@@ -227,7 +268,9 @@ class GraphIngestionPipeline:
             MERGE (n:{NODE_REGULATORY} {{id: item.id, session_id: $sid}})
             SET   n.text       = item.text,
                   n.source_doc = item.source_doc,
-                  n.section    = item.section
+                  n.section    = item.section,
+                  n.page_start = item.page_start,
+                  n.page_end   = item.page_end
             """
             with driver.session() as session:
                 self._run_experiment_write(
@@ -251,6 +294,8 @@ class GraphIngestionPipeline:
                 "text": text[:2000],
                 "source_doc": clause.get("source_doc", ""),
                 "section": clause.get("section", ""),
+                "page_start": clause.get("page_start"),
+                "page_end": clause.get("page_end"),
             })
 
         written = len(batch)
@@ -260,7 +305,9 @@ class GraphIngestionPipeline:
             MERGE (n:{NODE_POLICY} {{id: item.id, session_id: $sid}})
             SET   n.text       = item.text,
                   n.source_doc = item.source_doc,
-                  n.section    = item.section
+                  n.section    = item.section,
+                  n.page_start = item.page_start,
+                  n.page_end   = item.page_end
             """
             with driver.session() as session:
                 self._run_experiment_write(
@@ -298,27 +345,50 @@ class GraphIngestionPipeline:
         session_id: str,
         report: IngestionReport,
     ) -> None:
-        t0 = time.perf_counter()
-        
         logger.info("Starting policy embedding generation")
-        vectors, valid_clauses = self.embedder.generate_embeddings(policy_clauses)
+        embedding_started = time.perf_counter()
+        eligible_policy_clauses = [
+            clause for clause in policy_clauses
+            if not is_definition_clause(clause.get("text", ""), clause.get("section"))
+        ]
+        vectors, valid_clauses = self.embedder.generate_embeddings(eligible_policy_clauses)
         logger.info("Embedding generation complete: %d clauses", len(valid_clauses))
 
         logger.info("Building FAISS index")
         self.index = self.embedder.build_index(vectors)
         logger.info("FAISS index built")
+        report.stages.append(StageTimer(
+            "policy_embeddings", time.perf_counter() - embedding_started,
+            len(valid_clauses), "policy clause embeddings and FAISS index"
+        ))
         logger.info("Starting regulatory clause candidate retrieval")
-        # ---------------------------------------------------------------
-                 
+        # Embedding every regulatory query synchronously used to serialize one
+        # Ollama request per clause. Master circulars can contain hundreds of
+        # clauses, so use the embedder's existing concurrent, cached document
+        # embedding path once and then do only local FAISS searches below.
+        retrieval_started = time.perf_counter()
+        valid_regulations = [
+            clause for clause in regulation_clauses
+            if (clause.get("clause_id") or clause.get("id"))
+            and clause.get("text", "").strip()
+            and not is_definition_clause(clause.get("text", ""), clause.get("section"))
+        ]
+        query_vectors = self.embedder.embed_documents([
+            (clause.get("text") or "")[:4000] for clause in valid_regulations
+        ]) if valid_regulations else []
+
         # 1. Retrieve candidates for all regulatory clauses
         reg_to_policies = {}
-        retrieval_futures = {}
-        for reg_clause in regulation_clauses:
+        for reg_clause, query_vector in zip(valid_regulations, query_vectors):
             reg_id = reg_clause.get("clause_id") or reg_clause.get("id") or ""
             reg_text = reg_clause.get("text", "")
-            if not reg_id or not reg_text:
-                continue
-            candidates = self._retrieve_candidates(reg_text, valid_clauses) # Use valid_clauses instead of policy_clauses
+            candidates = self._retrieve_candidates(
+                reg_text, valid_clauses, query_vector=query_vector
+            )
+            candidates = [
+                candidate for candidate in candidates
+                if not same_source_document(reg_clause, candidate)
+            ]
             report.candidate_pairs_found += len(candidates)
                          
             if candidates:
@@ -326,10 +396,17 @@ class GraphIngestionPipeline:
                     "reg_text": reg_text,
                     "candidates": candidates
                 }
+
+        report.stages.append(StageTimer(
+            "candidate_retrieval", time.perf_counter() - retrieval_started,
+            report.candidate_pairs_found,
+            f"{len(valid_regulations)} regulatory queries; cached concurrent embeddings"
+        ))
         
         
 
         # 2. Concurrently process LLM batches
+        classification_started = time.perf_counter()
         futures = []
         for reg_id, data in reg_to_policies.items():
             report.llm_calls_made += 1
@@ -340,19 +417,20 @@ class GraphIngestionPipeline:
         # Wait for completion and aggregate edges written
         for future in as_completed(futures):
             try:
-                edges_written, unrelated_written = future.result()
+                edges_written, unrelated_written, potential_conflicts = future.result()
                 report.compliance_edges_written += edges_written
                 report.unrelated_pairs_classified += unrelated_written
+                report.potential_conflicts_held += potential_conflicts
             except Exception as e:
                 report.errors.append(f"Batch processing error: {e}")
 
-        elapsed = time.perf_counter() - t0
+        elapsed = time.perf_counter() - classification_started
         report.stages.append(StageTimer(
             "classify_and_write", elapsed, report.compliance_edges_written,
             f"{report.llm_calls_made} LLM calls for {report.candidate_pairs_found} pairs"
         ))
 
-    def _process_batch(self, reg_id: str, data: Dict, session_id: str, report: IngestionReport) -> tuple[int, int]:
+    def _process_batch(self, reg_id: str, data: Dict, session_id: str, report: IngestionReport) -> tuple[int, int, int]:
         """Handles LLM interaction and Neo4j edge generation for a single regulatory trigger."""
         reg_text_safe = data['reg_text'][:1500] + "..." if len(data['reg_text']) > 1500 else data['reg_text']
         policy_candidates = [
@@ -365,6 +443,11 @@ class GraphIngestionPipeline:
 
         edges_written = 0
         unrelated_written = 0
+        potential_conflicts = 0
+        source_text_by_id = {
+            str(c.get("clause_id") or c.get("id") or ""): c.get("text", "")
+            for c in data.get("candidates", [])
+        }
         candidate_ids = {
             str(candidate.get("clause_id") or candidate.get("id") or "")
             for candidate in data.get("candidates", [])
@@ -409,9 +492,10 @@ class GraphIngestionPipeline:
             }
 
             prompt = f"""
-        Compare the regulatory clause with every policy clause. These clauses concern the same subject because they were retrieved as candidates. Classify their substantive relationship; do not label a pair NONE merely because the wording differs.
+        Compare the regulatory clause with every policy clause. Retrieval similarity is only a candidate hint; it is not evidence that the clauses govern the same subject. Check the actual scope, actor, action, and operative requirement in both texts. Definitions and title/authority wording are not obligations.
 
-        Use CONFLICTS_WITH when requirements cannot both be satisfied, including different deadlines or limits. Use COMPLIES_WITH when the policy meets the regulatory requirement. Use SUPPORTS when the policy adds a compatible control that advances the requirement. Use IS_REDUNDANT when it repeats the same obligation without adding a distinct control. Use NONE only when the clauses have no meaningful compliance relationship.
+        Use CONFLICTS_WITH only when both clauses state operative requirements about the same subject and regulated actor, and the text shows they cannot both be satisfied. Similar words, different document levels, different numbers without comparable units and scope, or a definition do not establish a conflict. When uncertain, use NONE. A stricter policy requirement is not inherently a conflict with a regulatory maximum.
+        Use COMPLIES_WITH when the policy meets the regulatory requirement. Use SUPPORTS when the policy adds a compatible control that advances the requirement. Use IS_REDUNDANT when it repeats the same obligation without adding a distinct control.
 
         Regulation:
         {reg_text_safe}
@@ -424,7 +508,7 @@ class GraphIngestionPipeline:
         For each policy, provide:
         - "policy_id": The ID of the policy
         - "relationship": One of [CONFLICTS_WITH, COMPLIES_WITH, SUPPORTS, IS_REDUNDANT, NONE]
-        - "reasoning": A 50-word context-grounded explanation for the classification.
+        - "reasoning": A concise explanation grounded in the operative text of both clauses. For CONFLICTS_WITH, quote the incompatible requirements and identify the specific impossibility.
         
         Output ONLY valid, raw JSON. Do not include markdown backticks (```), explanations, or conversational filler. Your entire response must be parsable by json.loads.
         """
@@ -508,6 +592,18 @@ class GraphIngestionPipeline:
                 
                 if not rel_type or not pol_id or pol_id not in candidate_ids:
                     continue
+
+                if rel_type == "CONFLICTS_WITH":
+                    checked = validated_relationship(
+                        raw_label, data.get("reg_text", ""), source_text_by_id.get(pol_id, "")
+                    )
+                    if checked == "POTENTIAL_CONFLICT":
+                        potential_conflicts += 1
+                        logger.info(
+                            "Held unsupported conflict label for review: regulatory=%s policy=%s",
+                            reg_id, pol_id,
+                        )
+                        continue
                     
                 query = f"""
                     MATCH (r:{NODE_REGULATORY} {{id: $rid, session_id: $sid}})
@@ -515,7 +611,8 @@ class GraphIngestionPipeline:
                     MERGE (r)-[e:{rel_type}]->(p)
                     SET   e.classified_at = $ts,
                           e.model         = $model,
-                          e.reasoning     = $reasoning
+                          e.reasoning     = $reasoning,
+                          e.conflict_evidence_verified = $conflict_verified
                     """
                 parameters = {
                     "rid": reg_id,
@@ -523,7 +620,8 @@ class GraphIngestionPipeline:
                     "pid": pol_id,
                     "ts": int(time.time()),
                     "model": self.model,
-                    "reasoning": reasoning
+                    "reasoning": reasoning,
+                    "conflict_verified": rel_type == "CONFLICTS_WITH",
                 }
                 self._run_experiment_write(
                     session, "neo4j_compliance_edge_writes", query, parameters
@@ -532,16 +630,19 @@ class GraphIngestionPipeline:
                 if rel_type == REL_NOT_RELATED:
                     unrelated_written += 1
             
-        return edges_written, unrelated_written
+        return edges_written, unrelated_written, potential_conflicts
 
-    def _retrieve_candidates(self, query_text: str, policy_clauses: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    def _retrieve_candidates(
+        self, query_text: str, policy_clauses: List[Dict[str, Any]], query_vector=None
+    ) -> List[Dict[str, Any]]:
         try:
-            safe_query = query_text[:4000] if len(query_text) > 4000 else query_text
-            query_vec = self.embedder.embed_query(safe_query)
+            if query_vector is None:
+                safe_query = query_text[:4000] if len(query_text) > 4000 else query_text
+                query_vector = self.embedder.embed_query(safe_query)
 
             raw_results = self.embedder.secure_search(
                 index=self.index,
-                query_vector=query_vec,
+                query_vector=query_vector,
                 clauses=policy_clauses,
                 k=self.top_k,
                 distance_threshold=self.distance_threshold,
@@ -559,6 +660,8 @@ class GraphIngestionPipeline:
                     candidates.append({
                         "clause_id": cid,
                         "text": txt,
+                        "doc_id": clause_data.get("doc_id"),
+                        "source_doc": clause_data.get("source_doc"),
                         "_distance": dist
                     })
 

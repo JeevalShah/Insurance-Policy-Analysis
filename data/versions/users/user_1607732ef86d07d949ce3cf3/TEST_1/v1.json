@@ -1,0 +1,281 @@
+{
+  "doc_id": "TEST_1",
+  "version_num": 1,
+  "content_fingerprint": "ea5fb4839a9624c101f3eb054aecb4e49f58981eb922dbacd855dfa9b4bce55b",
+  "upload_timestamp": 1795258725.7815223,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "policy",
+  "status": "active",
+  "clause_count": 13,
+  "clauses": [
+    {
+      "stable_clause_id": "TEST_1::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "TEST_1",
+      "version_num": 1,
+      "text": "GAZETTE OF INDIA: EXTRAORDINARY\nINSURANCE REGULATORY AND DEVELOPMENT AUTHORITY OF INDIA (IRDAI)\nNOTIFICATION\nHyderabad, the 22nd March, 2024\nIRDAI (Protection of Policyholders' Interests and Servicing) Regulations, 2024\nCHAPTER I: PRELIMINARY AND DEFINITIONS",
+      "text_fingerprint": "b949f670af4526013d65e18c4fd80779db35e46fb2b155d1f11ee1299b05cf2b",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "gazette_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TEST_1::1::none::1#1",
+      "clause_id": "1",
+      "doc_id": "TEST_1",
+      "version_num": 1,
+      "text": "1. Short title and commencement",
+      "text_fingerprint": "ee470d23d027f9c5c7d7251b42dfcaf71887290fcd10cf0a0f2cc38281c015d6",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "gazette_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TEST_1::1::1::1_1_#2",
+      "clause_id": "1(1)",
+      "doc_id": "TEST_1",
+      "version_num": 1,
+      "text": "(1) These regulations may be called the IRDAI (Protection of Policyholders' Interests and Servicing) Regulations, 2024.",
+      "text_fingerprint": "a5bd3c01f5f65a889992ffe3075589790b17ef512d4c3fe557eaf7e8b6ef5e3f",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "gazette_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TEST_1::2::1::1_2_#3",
+      "clause_id": "1(2)",
+      "doc_id": "TEST_1",
+      "version_num": 1,
+      "text": "(2) They shall come into force on the date of their publication in the Official Gazette.",
+      "text_fingerprint": "a59f018ab510f1e161df4ea57c72f0b8654a51f56eb108b1c30c978b21031f5c",
+      "section": "2",
+      "parent_id": "1",
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "gazette_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TEST_1::2::none::2#4",
+      "clause_id": "2",
+      "doc_id": "TEST_1",
+      "version_num": 1,
+      "text": "2. Definitions\nIn these regulations, unless the context otherwise requires,—",
+      "text_fingerprint": "e68e082422da003645a114a27e19c381349b9a39efea2d64e24cbce4ffff27e0",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "gazette_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TEST_1::2::2::2_a_#5",
+      "clause_id": "2(a)",
+      "doc_id": "TEST_1",
+      "version_num": 1,
+      "text": "(a) \"Authority\" means the Insurance Regulatory and Development Authority of India established under section 3 of the IRDA Act, 1999;",
+      "text_fingerprint": "2b22622de3679f71de3d1fcf40b020ec079ee59850b4f50365f540147ea249df",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "gazette_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TEST_1::3::2::2_b_#6",
+      "clause_id": "2(b)",
+      "doc_id": "TEST_1",
+      "version_num": 1,
+      "text": "(b) \"Master Policyholder\" means the group organizer or entity in whose name a group insurance policy is issued on behalf of its individual members.\nCHAPTER II: POLICY SERVICING AND CLAIMS",
+      "text_fingerprint": "26f613771913746f7565102aa4a27d723eb220b4252225ae1c13444925e0d0ce",
+      "section": "3",
+      "parent_id": "2",
+      "ordinal": 6,
+      "metadata": {
+        "source_doc": "gazette_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TEST_1::4::none::3#7",
+      "clause_id": "3",
+      "doc_id": "TEST_1",
+      "version_num": 1,
+      "text": "3. Free-Look Period for Policy Cancellation\nEvery policyholder of a life or health insurance policy with a term of one year or more shall be provided a free-look period of 15 days from the date of receipt of the policy document to review the terms and conditions and cancel the policy if dissatisfied.",
+      "text_fingerprint": "aa19ae05f24d4ee980aa356b1a6c5ef0d4c2a10970458a0b180e9ebce37c80c8",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 7,
+      "metadata": {
+        "source_doc": "gazette_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TEST_1::5::none::4#8",
+      "clause_id": "4",
+      "doc_id": "TEST_1",
+      "version_num": 1,
+      "text": "4. Cashless Health Claim Authorization\nInsurers shall establish dedicated helpdesks at network hospitals and ensure prompt electronic processing of cashless pre-authorization requests in accordance with turnaround times specified by the Authority from time to time.",
+      "text_fingerprint": "5573e9b0ae6b223d6346c6699257bc911ae99718ba3a27191351387eb3c3e929",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 8,
+      "metadata": {
+        "source_doc": "gazette_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TEST_1::6::none::5#9",
+      "clause_id": "5",
+      "doc_id": "TEST_1",
+      "version_num": 1,
+      "text": "5. Pre-Existing Disease (PED) Waiting Period\nA health insurance policy shall not impose a waiting period exceeding 48 months of continuous coverage for any pre-existing disease declared by the policyholder at the time of proposal.",
+      "text_fingerprint": "ecb72ab80a434371ffc11fa82e3868af3056cd287d69fdbefc7a47e8c304f51c",
+      "section": "6",
+      "parent_id": null,
+      "ordinal": 9,
+      "metadata": {
+        "source_doc": "gazette_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TEST_1::7::none::6#10",
+      "clause_id": "6",
+      "doc_id": "TEST_1",
+      "version_num": 1,
+      "text": "6. Grievance Redressal Mechanism\nEvery insurer shall have a board-approved grievance redressal policy and resolve all policyholder complaints within a reasonable timeframe using an integrated online complaint management system.",
+      "text_fingerprint": "ee14e5063d7cd8c2b9335580a28f144a12ac2564e86309d0ea3a667ae2b5c4a7",
+      "section": "7",
+      "parent_id": null,
+      "ordinal": 10,
+      "metadata": {
+        "source_doc": "gazette_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TEST_1::8::none::7#11",
+      "clause_id": "7",
+      "doc_id": "TEST_1",
+      "version_num": 1,
+      "text": "7. Ombudsman Award Compliance\nWhere an Insurance Ombudsman passes an award in favor of a complainant, the insurer shall comply with the award within 30 days of receipt, failing which the insurer shall pay a penal interest of 2% above the bank rate on the award amount.",
+      "text_fingerprint": "46c400399dd860c63a60c28d6f2e3c2d1cbe8adbe9c011bcf9fd1e5470de23a5",
+      "section": "8",
+      "parent_id": null,
+      "ordinal": 11,
+      "metadata": {
+        "source_doc": "gazette_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TEST_1::8::none::8#12",
+      "clause_id": "8",
+      "doc_id": "TEST_1",
+      "version_num": 1,
+      "text": "8. Group Insurance Beneficiary Rights\nIn all group insurance policies, the individual group member shall be treated as the insured beneficiary, and the master policyholder shall strictly act as a facilitator without retaining claim proceeds.",
+      "text_fingerprint": "c0b8a71b5dac22d88bf783a3f59512db447df9013e9048150cc9ff0eb53eb1aa",
+      "section": "8",
+      "parent_id": null,
+      "ordinal": 12,
+      "metadata": {
+        "source_doc": "gazette_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "gazette_test1.docx",
+    "source": "upload",
+    "user_id": "user_1607732ef86d07d949ce3cf3",
+    "family_id": "TEST_1",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "IRDAI (Protection of Policyholders' Interests and Servicing) Regulations, 2024",
+      "document_type": "gazette_regulation",
+      "declared_type": "policy",
+      "issuer": "IRDAI",
+      "identifiers": [],
+      "primary_identifier": null,
+      "cited_identifiers": [],
+      "issue_dates": [],
+      "effective_dates": [
+        "the date of their publication in the Official Gazette"
+      ],
+      "clause_references": [
+        "CHAPTER I",
+        "section 3",
+        "CHAPTER II"
+      ],
+      "warnings": [],
+      "relationship_evidence": [],
+      "filename": "gazette_test1.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\82c1131b3335a0e28729\\856ae2f2add159bfb4e84dc4\\v1_gazette_test1.docx",
+      "extraction_sidecar": "data\\source_documents\\82c1131b3335a0e28729\\856ae2f2add159bfb4e84dc4\\v1_gazette_test1.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\82c1131b3335a0e28729\\856ae2f2add159bfb4e84dc4\\v1_gazette_test1.docx"
+  }
+}

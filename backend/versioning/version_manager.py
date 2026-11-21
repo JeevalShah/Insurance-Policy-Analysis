@@ -290,6 +290,9 @@ class VersionManager:
                 metadata={
                     "source_doc": clause.get("source_doc", ""),
                     "occurrence_index": occurrence,
+                    "page_start": clause.get("page_start"),
+                    "page_end": clause.get("page_end"),
+                    "annexure": clause.get("annexure"),
                 }
             )
             versioned_clauses.append(v_clause)

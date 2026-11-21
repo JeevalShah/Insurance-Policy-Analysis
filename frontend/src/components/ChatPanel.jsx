@@ -7,6 +7,10 @@ import {
   extractErrorMessage
 } from '../api.js'
 
+function displayDocType(docType) {
+  return docType === 'regulatory' ? 'Main Regulatory Document' : 'Policy / Master Circular'
+}
+
 export default function ChatPanel({ sessionId }) {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
@@ -85,7 +89,7 @@ export default function ChatPanel({ sessionId }) {
     if (!message || isSending) return
 
     if (!selectedDocId) {
-      setError('Select a saved policy document before asking a question.')
+      setError('Select a saved Policy / Master Circular document before asking a question.')
       return
     }
 
@@ -116,6 +120,7 @@ export default function ChatPanel({ sessionId }) {
   }
 
   const selectedDoc = savedDocs.find((d) => d.doc_id === selectedDocId)
+  const comparisonDocs = savedDocs.filter((d) => d.doc_type === 'policy')
   const selectedBase = baselines.find((b) => b.baseline_id === selectedBaselineId)
 
   return (
@@ -123,7 +128,7 @@ export default function ChatPanel({ sessionId }) {
       <span className="eyebrow">Graph RAG Intelligence</span>
       <h1 className="page-title">Version-Aware Regulatory Chatbot</h1>
       <p className="page-lede">
-        Query how specific policy clauses comply with, conflict with, or support regulatory requirements.
+        Ask how Policy / Master Circular clauses relate to requirements in the Main Regulatory Document.
         Answers are grounded in pre-computed knowledge graph relationships and source clauses.
       </p>
 
@@ -139,15 +144,17 @@ export default function ChatPanel({ sessionId }) {
         gap: '12px',
         flexWrap: 'wrap'
       }}>
-        {/* Policy Document */}
+        {/* Policy / Master Circular document */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted, #64748b)', textTransform: 'uppercase' }}>
-            Policy Doc:
+            Policy / Circular Doc:
           </span>
           {loadingDocs ? (
             <span style={{ fontSize: '12px', color: 'var(--muted, #64748b)' }}>Loading…</span>
-          ) : savedDocs.length === 0 ? (
-            <span style={{ fontSize: '12px', color: '#dc2626' }}>No documents uploaded.</span>
+          ) : comparisonDocs.length === 0 ? (
+            <span style={{ fontSize: '12px', color: '#dc2626' }}>
+              {savedDocs.length === 0 ? 'No documents uploaded.' : 'No Policy / Master Circular documents uploaded yet.'}
+            </span>
           ) : (
             <select
               value={selectedDocId || ''}
@@ -165,16 +172,16 @@ export default function ChatPanel({ sessionId }) {
                 minWidth: '180px'
               }}
             >
-              {savedDocs.map((d) => (
+              {comparisonDocs.map((d) => (
                 <option key={d.doc_id} value={d.doc_id}>
-                  {d.filename || d.title} ({d.doc_type})
+                  {d.filename || d.title} ({displayDocType(d.doc_type)})
                 </option>
               ))}
             </select>
           )}
         </div>
 
-        {/* Policy Version */}
+        {/* Policy / Master Circular version */}
         {docVersions.length > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted, #64748b)', textTransform: 'uppercase' }}>
@@ -200,10 +207,10 @@ export default function ChatPanel({ sessionId }) {
           </div>
         )}
 
-        {/* Regulatory Baseline */}
+        {/* Main Regulatory Document baseline */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted, #64748b)', textTransform: 'uppercase' }}>
-            Regulatory Baseline:
+            Main Regulatory Document:
           </span>
           {baselines.length === 0 ? (
             <span style={{ fontSize: '12px', color: 'var(--muted)' }}>Default (All active regulations)</span>
@@ -239,10 +246,12 @@ export default function ChatPanel({ sessionId }) {
         {messages.length === 0 && (
           <div className="chat-typing">
             {savedDocs.length === 0
-              ? 'Upload a regulatory baseline and policy document via Document Management to begin.'
+              ? 'Upload a Main Regulatory Document and a Policy / Master Circular document through Document Management to begin.'
+              : comparisonDocs.length === 0
+              ? 'Upload a Policy / Master Circular document to compare against your Main Regulatory Document.'
               : selectedDocId
               ? `Querying: ${selectedDoc?.filename || selectedDocId} (v${selectedVersion || 1}) against ${selectedBase?.baseline_name || 'Active Baseline'}. Ask any compliance or dependency question.`
-              : 'Select a saved policy document above to start.'}
+              : 'Select a saved Policy / Master Circular document above to start.'}
           </div>
         )}
         {messages.map((m, i) => (
@@ -265,14 +274,14 @@ export default function ChatPanel({ sessionId }) {
                     backgroundColor: 'rgba(0,0,0,0.03)',
                     borderRadius: '3px'
                   }}>
-                    <strong>Policy {s.policy_id}</strong> &rarr;{' '}
+                    <strong>Policy / Circular {s.policy_id}</strong> &rarr;{' '}
                     <span style={{
                       fontWeight: 600,
                       color: s.relationship === 'CONFLICTS_WITH' ? '#c0392b' : s.relationship === 'COMPLIES_WITH' ? '#27ae60' : '#2980b9'
                     }}>
                       [{s.relationship}]
                     </span>{' '}
-                    &rarr; Regulatory {s.regulatory_id}
+                    &rarr; Main Regulatory {s.regulatory_id}
                     {s.reasoning && <div style={{ color: 'var(--muted)', marginTop: '2px' }}>{s.reasoning}</div>}
                   </div>
                 ))}
@@ -286,7 +295,7 @@ export default function ChatPanel({ sessionId }) {
       <div className="chat-input-row">
         <input
           type="text"
-          placeholder={selectedDocId ? 'e.g. Which policy clauses are affected by the latest waiting period amendment?' : 'Select a document above first'}
+          placeholder={selectedDocId ? 'e.g. Which Policy / Master Circular clauses are affected by the latest requirement?' : 'Select a document above first'}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') handleSend() }}

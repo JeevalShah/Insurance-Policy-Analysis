@@ -1,4 +1,5 @@
 import logging
+import re
 from typing import List, Dict
 
 import docx
@@ -10,7 +11,26 @@ logging.basicConfig(
 logger = logging.getLogger("DOCXParsing")
 
 
-def extract_text(docx_path: str) -> List[Dict[str, str]]:
+def _script_counts(text: str):
+    latin = sum(char.isascii() and char.isalpha() for char in text)
+    devanagari = sum("\u0900" <= char <= "\u097f" for char in text)
+    return latin, devanagari
+
+
+def _english_only_text(text: str) -> str:
+    """Retain English words from bilingual paragraphs without corrupting originals."""
+    if not text or not any("\u0900" <= char <= "\u097f" for char in text):
+        return text or ""
+    latin, devanagari = _script_counts(text)
+    if latin < devanagari:
+        return ""
+    return " ".join(
+        token for token in re.findall(r"\S+", text)
+        if not any("\u0900" <= char <= "\u097f" for char in token)
+    )
+
+
+def extract_text(docx_path: str, english_only: bool = True) -> List[Dict[str, str]]:
     """
     Extracts text from a DOCX file. Returns a single-page-style list so the
     caller can treat DOCX and PDF sources uniformly (`for page in pages`).
@@ -23,21 +43,41 @@ def extract_text(docx_path: str) -> List[Dict[str, str]]:
     """
     try:
         document = docx.Document(docx_path)
-        blocks: List[str] = []
+        original_blocks: List[str] = []
+        english_blocks: List[str] = []
+        tables = []
 
         for para in document.paragraphs:
             if para.text.strip():
-                blocks.append(para.text)
+                original_blocks.append(para.text)
+                selected = _english_only_text(para.text) if english_only else para.text
+                if selected.strip():
+                    english_blocks.append(selected)
 
-        for table in document.tables:
-            for row in table.rows:
-                cells = [c.text.strip() for c in row.cells if c.text.strip()]
-                if cells:
-                    blocks.append(" | ".join(cells))
+        for table_index, table in enumerate(document.tables, start=1):
+            for row_index, row in enumerate(table.rows, start=1):
+                original_cells = [cell.text.strip() for cell in row.cells]
+                if any(original_cells):
+                    original_blocks.append(" | ".join(original_cells))
+                    cells = [(_english_only_text(value) if english_only else value).strip() for value in original_cells]
+                    if any(cells):
+                        tables.append({"table_index": table_index, "row_index": row_index, "cells": cells})
+                        english_blocks.append(" | ".join(cells))
 
-        full_text = "\n".join(blocks)
-        logger.info(f"Extracted {len(blocks)} text blocks from {docx_path}")
-        return [{"page": 1, "text": full_text}]
+        original_text = "\n".join(original_blocks)
+        full_text = "\n".join(english_blocks if english_only else original_blocks)
+        warnings = []
+        if english_only and _script_counts(original_text)[1]:
+            warnings.append("Bilingual DOCX content was filtered to English text; original text is retained separately.")
+        logger.info("Extracted %d text blocks from %s", len(english_blocks), docx_path)
+        return [{
+            "page": 1,
+            "text": full_text,
+            "original_text": original_text,
+            "tables": tables,
+            "warnings": warnings,
+            "extraction_method": "docx_english_filter" if english_only else "docx_full_text",
+        }]
     except Exception as e:
         logger.error(f"Failed to parse DOCX {docx_path}: {e}")
         raise

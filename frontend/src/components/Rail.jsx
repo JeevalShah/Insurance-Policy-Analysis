@@ -1,7 +1,7 @@
 import React from 'react'
 
 const STEPS = [
-  { key: 'upload', label: 'Upload documents', sub: 'Regulation + policy files' },
+  { key: 'upload', label: 'Upload documents', sub: 'Main regulation + policy / circular files' },
   { key: 'analyze', label: 'Run impact analysis', sub: 'Direct + indirect impacts' },
   { key: 'chat', label: 'Query the file', sub: 'Ask follow-up questions' },
 ]

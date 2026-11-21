@@ -6,7 +6,7 @@ export default function ImpactResults({ result }) {
     return (
       <div className="empty-state">
         <div className="mark">No impacts found</div>
-        <p>No policy clauses matched any regulatory clause closely enough to flag.</p>
+        <p>No Policy / Master Circular clauses matched a main regulatory clause closely enough to flag.</p>
       </div>
     )
   }
@@ -16,7 +16,7 @@ export default function ImpactResults({ result }) {
       <span className="eyebrow">Step 02</span>
       <h1 className="page-title">Impact analysis</h1>
       <p className="page-lede">
-        Each regulatory clause below was matched against the policy corpus.
+        Each main regulatory clause below was matched against the Policy / Master Circular corpus.
         Directly impacted clauses are classified and explained; indirectly
         impacted clauses were reached through cross-references in the policy text.
       </p>
@@ -27,7 +27,7 @@ export default function ImpactResults({ result }) {
           <div className="docket-entry" style={{ animationDelay: `${i * 40}ms` }} key={entry.trigger_id}>
             <div className="docket-header">
               <div>
-                <span className="docket-number">Regulatory clause {entry.trigger_id}</span>
+                <span className="docket-number">Main regulatory clause {entry.trigger_id}</span>
                 <div className="docket-trigger">{entry.trigger_text}</div>
               </div>
             </div>
@@ -35,7 +35,7 @@ export default function ImpactResults({ result }) {
             {directEntries.length === 0 ? (
               <div className="clause-row">
                 <div className="clause-id">—</div>
-                <div className="reasoning">No related policy clause was identified. Retrieved unrelated candidates are shown in the graph.</div>
+                <div className="reasoning">No related Policy / Master Circular clause was identified. Retrieved unrelated candidates are shown in the graph.</div>
               </div>
             ) : (
               directEntries.map(([clauseId, data]) => (

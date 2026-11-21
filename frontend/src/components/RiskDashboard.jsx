@@ -44,7 +44,7 @@ export default function RiskDashboard({ sessionId }) {
           borderRadius: '6px',
           padding: '20px',
         }}>
-          <div style={{ fontSize: '14px', color: '#666', marginBottom: '8px' }}>Policy Health Score</div>
+          <div style={{ fontSize: '14px', color: '#666', marginBottom: '8px' }}>Policy / Master Circular Health Score</div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
             <span style={{ fontSize: '48px', fontWeight: '700', color: barColor }}>
               {risk.health_pct}%
@@ -85,7 +85,7 @@ export default function RiskDashboard({ sessionId }) {
         <StatCard label="Redundant" value={risk.redundant_count} color="#F39C12" />
         <StatCard label="Classified unrelated" value={risk.unrelated_count} color="#7F8C8D" />
         <StatCard label="Unmatched" value={risk.unmatched_count} color="#95A5A6" />
-        <StatCard label="Total Policy" value={risk.total_policy_clauses} color="#2C3E50" />
+        <StatCard label="Total Policy / Circular Clauses" value={risk.total_policy_clauses} color="#2C3E50" />
       </div>
 
       {/* High risk clauses */}

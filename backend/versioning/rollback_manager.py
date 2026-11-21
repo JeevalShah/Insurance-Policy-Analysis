@@ -176,6 +176,10 @@ class RollbackManager:
                             WHERE 1=1 {where_restore}
                             SET n.text = $text,
                                 n.text_fingerprint = $fp,
+                                n.section = $section,
+                                n.parent_id = $parent_id,
+                                n.page_start = $page_start,
+                                n.page_end = $page_end,
                                 n.version_num = $target_ver,
                                 n.status = 'active',
                                 n.restored_at = $ts,
@@ -186,6 +190,10 @@ class RollbackManager:
                                 "doc_id": document_id,
                                 "text": c.text,
                                 "fp": c.text_fingerprint,
+                                "section": c.section or "",
+                                "parent_id": c.parent_id or "",
+                                "page_start": c.metadata.get("page_start"),
+                                "page_end": c.metadata.get("page_end"),
                                 "target_ver": target_version_num,
                                 "ts": ts,
                                 "uid": user_id,
@@ -201,6 +209,10 @@ class RollbackManager:
                                 n.version_num = $target_ver,
                                 n.text = $text,
                                 n.text_fingerprint = $fp,
+                                n.section = $section,
+                                n.parent_id = $parent_id,
+                                n.page_start = $page_start,
+                                n.page_end = $page_end,
                                 n.status = 'active',
                                 n.reactivated_at = $ts
                             """, {
@@ -210,6 +222,10 @@ class RollbackManager:
                                 "target_ver": target_version_num,
                                 "text": c.text,
                                 "fp": c.text_fingerprint,
+                                "section": c.section or "",
+                                "parent_id": c.parent_id or "",
+                                "page_start": c.metadata.get("page_start"),
+                                "page_end": c.metadata.get("page_end"),
                                 "ts": ts,
                                 "uid": user_id,
                             })

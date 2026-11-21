@@ -58,6 +58,7 @@ class UserDocumentRegistry:
                     doc_type TEXT NOT NULL,
                     title TEXT NOT NULL,
                     description TEXT DEFAULT '',
+                    metadata_json TEXT DEFAULT '{}',
                     current_version INTEGER NOT NULL DEFAULT 1,
                     content_fingerprint TEXT DEFAULT '',
                     family_id TEXT DEFAULT NULL,
@@ -77,6 +78,7 @@ class UserDocumentRegistry:
                 ("family_id", "TEXT DEFAULT NULL"),
                 ("parent_doc_id", "TEXT DEFAULT NULL"),
                 ("is_amendment", "INTEGER DEFAULT 0"),
+                ("metadata_json", "TEXT DEFAULT '{}'"),
             ]:
                 try:
                     conn.execute(f"ALTER TABLE user_documents ADD COLUMN {col} {col_def}")
@@ -147,6 +149,7 @@ class UserDocumentRegistry:
         family_id: Optional[str] = None,
         parent_doc_id: Optional[str] = None,
         is_amendment: bool = False,
+        metadata: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Registers a new document or updates existing document metadata under the given user."""
         now = time.time()
@@ -156,9 +159,9 @@ class UserDocumentRegistry:
             conn.execute("""
                 INSERT INTO user_documents (
                     user_id, doc_id, filename, doc_type, title, description,
-                    current_version, content_fingerprint, family_id, parent_doc_id, is_amendment,
+                    current_version, content_fingerprint, family_id, parent_doc_id, is_amendment, metadata_json,
                     created_at, updated_at, status
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')
                 ON CONFLICT(user_id, doc_id) DO UPDATE SET
                     filename = excluded.filename,
                     doc_type = excluded.doc_type,
@@ -169,11 +172,13 @@ class UserDocumentRegistry:
                     family_id = COALESCE(excluded.family_id, user_documents.family_id),
                     parent_doc_id = COALESCE(excluded.parent_doc_id, user_documents.parent_doc_id),
                     is_amendment = excluded.is_amendment,
+                    metadata_json = CASE WHEN excluded.metadata_json = '{}' THEN user_documents.metadata_json ELSE excluded.metadata_json END,
                     updated_at = excluded.updated_at,
                     status = 'active'
             """, (
                 user_id, doc_id, filename, doc_type, title, description,
                 version_num, content_fingerprint, family_id, parent_doc_id, is_amend_int,
+                json.dumps(metadata or {}, ensure_ascii=False),
                 now, now
             ))
             conn.commit()
@@ -181,24 +186,38 @@ class UserDocumentRegistry:
         return self.get_document(user_id, doc_id)
 
     def get_document(self, user_id: str, doc_id: str) -> Optional[Dict[str, Any]]:
+        if not doc_id:
+            return None
         with self._connection() as conn:
             cur = conn.execute("""
                 SELECT user_id, doc_id, filename, doc_type, title, description,
-                       current_version, content_fingerprint, family_id, parent_doc_id, is_amendment,
+                       current_version, content_fingerprint, family_id, parent_doc_id, is_amendment, metadata_json,
                        created_at, updated_at, status
                 FROM user_documents
-                WHERE user_id = ? AND doc_id = ?
-            """, (user_id, doc_id))
+                WHERE user_id = ? AND (
+                    doc_id = ?
+                    OR lower(filename) = lower(?)
+                    OR doc_id = ?
+                    OR lower(doc_id) = lower(?)
+                )
+                ORDER BY CASE WHEN doc_id = ? THEN 0 ELSE 1 END, updated_at DESC
+                LIMIT 1
+            """, (user_id, doc_id, doc_id, os.path.splitext(doc_id)[0], os.path.splitext(doc_id)[0], doc_id))
             row = cur.fetchone()
         if not row:
             return None
-        return dict(row)
+        result = dict(row)
+        try:
+            result["metadata"] = json.loads(result.get("metadata_json") or "{}")
+        except (TypeError, ValueError):
+            result["metadata"] = {}
+        return result
 
     def get_document_by_filename(self, user_id: str, filename: str) -> Optional[Dict[str, Any]]:
         with self._connection() as conn:
             cur = conn.execute("""
                 SELECT user_id, doc_id, filename, doc_type, title, description,
-                       current_version, content_fingerprint, family_id, parent_doc_id, is_amendment,
+                       current_version, content_fingerprint, family_id, parent_doc_id, is_amendment, metadata_json,
                        created_at, updated_at, status
                 FROM user_documents
                 WHERE user_id = ? AND lower(filename) = lower(?) AND status = 'active'
@@ -208,14 +227,19 @@ class UserDocumentRegistry:
             row = cur.fetchone()
         if not row:
             return None
-        return dict(row)
+        result = dict(row)
+        try:
+            result["metadata"] = json.loads(result.get("metadata_json") or "{}")
+        except (TypeError, ValueError):
+            result["metadata"] = {}
+        return result
 
     def list_user_documents(self, user_id: str, doc_type: Optional[str] = None) -> List[Dict[str, Any]]:
         with self._connection() as conn:
             if doc_type:
                 cur = conn.execute("""
                     SELECT user_id, doc_id, filename, doc_type, title, description,
-                           current_version, content_fingerprint, family_id, parent_doc_id, is_amendment,
+                           current_version, content_fingerprint, family_id, parent_doc_id, is_amendment, metadata_json,
                            created_at, updated_at, status
                     FROM user_documents
                     WHERE user_id = ? AND doc_type = ? AND status = 'active'
@@ -224,14 +248,31 @@ class UserDocumentRegistry:
             else:
                 cur = conn.execute("""
                     SELECT user_id, doc_id, filename, doc_type, title, description,
-                           current_version, content_fingerprint, family_id, parent_doc_id, is_amendment,
+                           current_version, content_fingerprint, family_id, parent_doc_id, is_amendment, metadata_json,
                            created_at, updated_at, status
                     FROM user_documents
                     WHERE user_id = ? AND status = 'active'
                     ORDER BY updated_at DESC
                 """, (user_id,))
             rows = cur.fetchall()
-        return [dict(r) for r in rows]
+        results = []
+        for row in rows:
+            item = dict(row)
+            try:
+                item["metadata"] = json.loads(item.get("metadata_json") or "{}")
+            except (TypeError, ValueError):
+                item["metadata"] = {}
+            results.append(item)
+        return results
+
+    def update_document_metadata(self, user_id: str, doc_id: str, metadata: Dict[str, Any]) -> bool:
+        with self._connection() as conn:
+            cur = conn.execute(
+                "UPDATE user_documents SET metadata_json = ?, updated_at = ? WHERE user_id = ? AND doc_id = ?",
+                (json.dumps(metadata or {}, ensure_ascii=False), time.time(), user_id, doc_id),
+            )
+            conn.commit()
+            return cur.rowcount > 0
 
     # --- REGULATORY BASELINE MANAGEMENT ---
 
@@ -292,7 +333,10 @@ class UserDocumentRegistry:
         return self.get_regulatory_baseline(user_id, baseline_id)
 
     def get_regulatory_baseline(self, user_id: str, baseline_id: str) -> Optional[Dict[str, Any]]:
+        if not baseline_id:
+            return None
         with self._connection() as conn:
+            # 1. Direct match on baseline_id
             cur = conn.execute("""
                 SELECT baseline_id, user_id, family_id, baseline_name, version_number,
                        parent_doc_id, parent_version, description, is_active, created_at, updated_at
@@ -300,6 +344,26 @@ class UserDocumentRegistry:
                 WHERE user_id = ? AND baseline_id = ?
             """, (user_id, baseline_id))
             row = cur.fetchone()
+            # 2. Match on baseline_name, parent_doc_id, or document filename
+            if not row:
+                base_stripped = os.path.splitext(baseline_id)[0]
+                cur = conn.execute("""
+                    SELECT b.baseline_id, b.user_id, b.family_id, b.baseline_name, b.version_number,
+                           b.parent_doc_id, b.parent_version, b.description, b.is_active, b.created_at, b.updated_at
+                    FROM regulatory_baselines b
+                    LEFT JOIN user_documents d ON d.user_id = b.user_id AND d.doc_id = b.parent_doc_id
+                    WHERE b.user_id = ? AND (
+                        b.baseline_name = ?
+                        OR lower(b.baseline_name) = lower(?)
+                        OR b.parent_doc_id = ?
+                        OR lower(b.parent_doc_id) = lower(?)
+                        OR b.parent_doc_id = ?
+                        OR (d.filename IS NOT NULL AND (lower(d.filename) = lower(?) OR lower(d.filename) = lower(?)))
+                    )
+                    ORDER BY b.is_active DESC, b.updated_at DESC
+                    LIMIT 1
+                """, (user_id, baseline_id, baseline_id, baseline_id, baseline_id, base_stripped, baseline_id, f"{base_stripped}.docx"))
+                row = cur.fetchone()
             if not row:
                 return None
             base = dict(row)
@@ -308,7 +372,7 @@ class UserDocumentRegistry:
                 SELECT amendment_doc_id, amendment_version
                 FROM regulatory_baseline_amendments
                 WHERE baseline_id = ?
-            """, (baseline_id,))
+            """, (base["baseline_id"],))
             base["amendments"] = [dict(r) for r in cur2.fetchall()]
             return base
 

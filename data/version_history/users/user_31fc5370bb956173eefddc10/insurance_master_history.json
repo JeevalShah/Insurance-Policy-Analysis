@@ -1,0 +1,38 @@
+{
+  "document_id": "insurance_master",
+  "record_count": 1,
+  "records": [
+    {
+      "update_id": "198ecd57-b8ef-4282-b30a-2d99fa5b2e31",
+      "document_id": "insurance_master",
+      "session_id": "version_user_31fc5370bb956173eefddc10_a259d5f899df1216b6c3",
+      "old_version": 1,
+      "new_version": 2,
+      "timestamp": 1795242448.4917932,
+      "status": "success",
+      "added_count": 187,
+      "modified_count": 6,
+      "deleted_count": 333,
+      "unchanged_count": 0,
+      "nodes_created": 187,
+      "nodes_updated": 6,
+      "nodes_deactivated": 333,
+      "relationships_deactivated": 7,
+      "relationships_created": 0,
+      "duration_seconds": 7.3901,
+      "errors": [],
+      "manifest_id": null,
+      "manifest_summary": {
+        "added_count": 187,
+        "modified_count": 6,
+        "deleted_count": 333,
+        "unchanged_count": 0,
+        "split_count": 0,
+        "merged_count": 0,
+        "ambiguous_count": 0,
+        "total_changes": 526
+      },
+      "details": {}
+    }
+  ]
+}

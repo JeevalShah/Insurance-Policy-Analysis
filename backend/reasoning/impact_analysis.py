@@ -61,6 +61,7 @@ class ImpactAnalyzer:
         MATCH (r:{NODE_REGULATORY} {{id: $rid, session_id: $sid}})
               -[e:CONFLICTS_WITH|COMPLIES_WITH|SUPPORTS|IS_REDUNDANT]->
               (p:{NODE_POLICY})
+        WHERE type(e) <> 'CONFLICTS_WITH' OR e.conflict_evidence_verified = true
         RETURN p.id          AS policy_id,
                p.text        AS text,
                p.section     AS section,
@@ -73,7 +74,11 @@ class ImpactAnalyzer:
             result = session.run(query, {"rid": reg_clause_id, "sid": session_id})
             return [record.data() for record in result]
 
-    def _get_direct_impacts_by_doc(self, doc_id: str, user_id: str, reg_clause_id: str) -> List[Dict[str, Any]]:
+    def _get_direct_impacts_by_doc(
+        self, doc_id: str, user_id: str, reg_clause_id: str,
+        policy_version: Optional[int] = None, baseline_id: Optional[str] = None,
+        regulatory_doc_id: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
         """
         Retrieves compliance relationships scoped to a specific policy document identity
         (doc_id + user_id), used by the chatbot when querying a saved document.
@@ -84,7 +89,13 @@ class ImpactAnalyzer:
         MATCH (r:{NODE_REGULATORY} {{id: $rid}})
               -[e:CONFLICTS_WITH|COMPLIES_WITH|SUPPORTS|IS_REDUNDANT]->
               (p:{NODE_POLICY} {{doc_id: $doc_id}})
-        WHERE (p.user_id = $user_id OR p.user_id IS NULL OR $user_id IS NULL)
+        WHERE p.user_id = $user_id AND ($policy_version IS NULL OR p.version_num = $policy_version)
+          AND ($reg_doc_id IS NULL OR r.doc_id = $reg_doc_id)
+          AND (type(e) <> 'CONFLICTS_WITH' OR e.conflict_evidence_verified = true)
+          AND e.user_id = $user_id AND e.policy_doc_id = $doc_id
+          AND r.user_id = $user_id
+          AND ($baseline_id IS NULL OR e.regulatory_baseline_id = $baseline_id)
+          AND e.policy_version_num = p.version_num
         RETURN p.id          AS policy_id,
                p.text        AS text,
                p.section     AS section,
@@ -100,7 +111,11 @@ class ImpactAnalyzer:
         """
         try:
             with driver.session() as session:
-                result = session.run(query, {"rid": reg_clause_id, "doc_id": doc_id, "user_id": user_id})
+                result = session.run(query, {
+                    "rid": reg_clause_id, "doc_id": doc_id, "user_id": user_id,
+                    "policy_version": policy_version, "baseline_id": baseline_id,
+                    "reg_doc_id": regulatory_doc_id,
+                })
                 return [record.data() for record in result]
         except Exception as e:
             logger.warning(f"Failed to query direct impacts by doc: {e}")
@@ -111,23 +126,31 @@ class ImpactAnalyzer:
         policy_clause_id: str,
         doc_id: Optional[str] = None,
         user_id: Optional[str] = None,
-        graph_id: Optional[str] = None
+        graph_id: Optional[str] = None,
+        policy_version: Optional[int] = None,
+        baseline_id: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
         """
         Finds compliance relationships and regulatory triggers impacting a specific policy clause.
         """
         if not driver:
             return []
-        where_clauses = ["(p.user_id = $user_id OR p.user_id IS NULL OR $user_id IS NULL)"]
+        where_clauses = ["p.user_id = $user_id", "r.user_id = $user_id", "e.user_id = $user_id"]
         if doc_id:
             where_clauses.append("p.doc_id = $doc_id")
+            where_clauses.append("e.policy_doc_id = $doc_id")
+        if policy_version is not None:
+            where_clauses.extend(["p.version_num = $policy_version", "e.policy_version_num = $policy_version"])
+        if baseline_id:
+            where_clauses.append("e.regulatory_baseline_id = $baseline_id")
         if graph_id:
-            where_clauses.append("(e.graph_id = $graph_id OR e.graph_id IS NULL)")
+            where_clauses.append("e.graph_id = $graph_id")
 
         where_stmt = " AND ".join(where_clauses)
         query = f"""
         MATCH (r:{NODE_REGULATORY})-[e:CONFLICTS_WITH|COMPLIES_WITH|SUPPORTS|IS_REDUNDANT]->(p:{NODE_POLICY} {{id: $pid}})
         WHERE {where_stmt}
+          AND (type(e) <> 'CONFLICTS_WITH' OR e.conflict_evidence_verified = true)
         RETURN r.id          AS regulatory_id,
                r.text        AS regulatory_text,
                r.source_doc  AS regulatory_doc,
@@ -146,7 +169,9 @@ class ImpactAnalyzer:
                     "pid": policy_clause_id,
                     "doc_id": doc_id,
                     "user_id": user_id,
-                    "graph_id": graph_id
+                    "graph_id": graph_id,
+                    "policy_version": policy_version,
+                    "baseline_id": baseline_id,
                 })
                 return [record.data() for record in result]
         except Exception as e:
@@ -162,6 +187,7 @@ class ImpactAnalyzer:
         MATCH (r:{NODE_REGULATORY} {{id: $rid, session_id: $sid}})
               -[e:CONFLICTS_WITH|COMPLIES_WITH|SUPPORTS]->
               (direct:{NODE_POLICY})
+        WHERE type(e) <> 'CONFLICTS_WITH' OR e.conflict_evidence_verified = true
         WITH direct
         MATCH path = (direct)-[:{EDGE_DEPENDS_ON}*1..{hops}]->(indirect:{NODE_POLICY} {{session_id: $sid}})
         WHERE indirect.id <> direct.id

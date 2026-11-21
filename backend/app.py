@@ -4,8 +4,12 @@
 import logging
 import traceback
 import os
+import shutil
+import hashlib
+import uuid
+import json
 import ollama
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, g
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
 
@@ -22,7 +26,8 @@ from reasoning.cross_impact import detect_regulatory_crossfire, detect_co_impact
 from reasoning.dependency_graph import build_dependency_graph
 from embeddings.embedder import PolicyEmbedder
 from parsing import pdf_parsing, docx_parsing
-from clause_extraction.clause_split import split_into_clauses
+from clause_extraction.clause_split import split_pages_into_clauses
+from parsing.regulatory_structure import extract_document_metadata, extract_relationship_evidence
 from versioning.version_routes import version_bp, init_version_services
 from services.auth_routes import auth_bp
 from services.user_document_registry import document_registry
@@ -81,7 +86,13 @@ pipeline_service = UploadPipelineService(session_store=store, graph_pipeline=gra
 init_version_services(embedder=embedder, classifier=llm_client)
 
 # Fixed: Pass the `store` instance directly, not `store.vector_store` (which is None at startup)
-chat_service = ChatService(llm_client=llm_client, session_store=store, embedder=embedder)
+chat_service = ChatService(
+    llm_client=llm_client,
+    session_store=store,
+    embedder=embedder,
+    version_pipeline=version_pipeline,
+    registry=document_registry
+)
 impact_analyzer = ImpactAnalyzer()
 
 def error_response(message: str, status: int = 400):
@@ -95,7 +106,7 @@ def internal_error_response():
 def too_large(e):
     return error_response("Uploaded file(s) too large (limit 50MB total).", 413)
 
-def parse_files(files) -> list:
+def parse_files(files, declared_type="unknown", session_id=None, user_id=None) -> list:
     parsed_docs = []
     for file in files:
         # Fixed: Path traversal vulnerability
@@ -106,18 +117,39 @@ def parse_files(files) -> list:
         temp_path = os.path.join(config.UPLOAD_DIR, filename)
         file.save(temp_path)
         
-        full_text = ""
+        pages = []
         try:
             if filename.endswith('.pdf'):
                 pages = pdf_parsing.extract_text(temp_path)
-                full_text = "\n".join([p["text"] for p in pages])
             elif filename.endswith('.docx'):
                 pages = docx_parsing.extract_text(temp_path)
-                full_text = "\n".join([p["text"] for p in pages])
-            
-            clauses = split_into_clauses(full_text)
+            full_text = "\n".join([p.get("text", "") for p in pages])
+            clauses = split_pages_into_clauses(pages)
+            doc_metadata = extract_document_metadata(full_text, filename, declared_type)
+            doc_metadata["relationship_evidence"] = extract_relationship_evidence(
+                full_text, doc_metadata.get("identifiers", [])
+            )
+            doc_metadata["filename"] = filename
+            if session_id and user_id:
+                user_key = hashlib.sha256(user_id.encode("utf-8")).hexdigest()[:20]
+                source_dir = os.path.join(config.SESSIONS_DIR, user_key, session_id, declared_type)
+                os.makedirs(source_dir, exist_ok=True)
+                source_path = os.path.join(source_dir, f"{uuid.uuid4().hex}_{filename}")
+                shutil.copy2(temp_path, source_path)
+                doc_metadata["source_file"] = os.path.relpath(source_path, os.path.dirname(config.SESSIONS_DIR))
+                sidecar_path = source_path + ".extraction.json"
+                with open(sidecar_path, "w", encoding="utf-8") as sidecar:
+                    json.dump({"filename": filename, "pages": pages}, sidecar, ensure_ascii=False, indent=2)
+                doc_metadata["extraction_sidecar"] = os.path.relpath(sidecar_path, os.path.dirname(config.SESSIONS_DIR))
+            doc_metadata["page_count"] = len(pages)
+            doc_metadata["tables"] = [table for page in pages for table in page.get("tables", [])]
+            for page in pages:
+                for warning in page.get("warnings", []):
+                    if warning not in doc_metadata["warnings"]:
+                        doc_metadata["warnings"].append(warning)
             for c in clauses:
                 c["source_doc"] = filename
+                c["document_metadata"] = doc_metadata
             parsed_docs.extend(clauses)
         finally:
             if os.path.exists(temp_path):
@@ -138,30 +170,34 @@ def health():
     return jsonify({"status": "ok"})
 
 @app.route("/api/session", methods=["POST"])
+@require_auth
 def create_session():
-    session = store.create()
+    session = store.create(user_id=g.user_id)
     return jsonify({"session_id": session.session_id, "status": session.status})
 
 @app.route("/api/upload", methods=["POST"])
+@require_auth
 def upload_documents():
     session_id = request.form.get("session_id")
     if not session_id:
         return error_response("Missing 'session_id'.")
         
     try:
-        session = store.require(session_id)
+        session = store.require(session_id, g.user_id)
     except KeyError:
         return error_response("Unknown session_id. Create a session first.", 404)
+    except PermissionError:
+        return error_response("Session not found or not owned by you.", 404)
         
     regulation_files = request.files.getlist("regulation")
     policy_files = request.files.getlist("policy")
     
     if not regulation_files or not policy_files:
-        return error_response("Missing regulation or policy files.")
+        return error_response("Upload a Main Regulatory Document and at least one Policy / Master Circular document.")
         
     try:
-        reg_docs = parse_files(regulation_files)
-        policy_docs = parse_files(policy_files)
+        reg_docs = parse_files(regulation_files, "regulatory", session_id, g.user_id)
+        policy_docs = parse_files(policy_files, "policy", session_id, g.user_id)
         
         dependency_graph = build_dependency_graph(policy_docs)
         
@@ -169,7 +205,8 @@ def upload_documents():
             session_id=session_id, 
             reg_docs=reg_docs, 
             policy_docs=policy_docs, 
-            dependency_graph=dependency_graph
+            dependency_graph=dependency_graph,
+            user_id=g.user_id,
         )
         
         if result.get("status") == "error":
@@ -187,6 +224,7 @@ def upload_documents():
         return internal_error_response()
 
 @app.route("/api/analyze", methods=["POST"])
+@require_auth
 def analyze():
     payload = request.get_json(silent=True) or {}
     session_id = payload.get("session_id")
@@ -194,6 +232,11 @@ def analyze():
     
     if not session_id:
         return error_response("Missing 'session_id'.")
+
+    try:
+        store.require(session_id, g.user_id)
+    except (KeyError, PermissionError):
+        return error_response("Session not found or not owned by you.", 404)
         
     try:
         # If specific clause requested, return just that one
@@ -247,6 +290,7 @@ def get_user_documents():
 
 
 @app.route("/api/chat", methods=["POST"])
+@require_auth
 def chat_endpoint():
     payload = request.get_json(silent=True) or {}
     session_id = payload.get("session_id")
@@ -259,20 +303,29 @@ def chat_endpoint():
     if not session_id or not message:
         return error_response("Missing 'session_id' or 'message'.")
 
+    try:
+        store.require(session_id, g.user_id)
+    except (KeyError, PermissionError):
+        return error_response("Session not found or not owned by you.", 404)
+
     # If doc_id provided, validate ownership before answering
-    user_id = None
+    user_id = g.user_id
     if doc_id:
-        from services.auth_service import get_token_from_request, auth_service as _auth_svc
-        token = get_token_from_request()
-        if not token:
-            return error_response("Authentication required to query a saved document.", 401)
-        user_data = _auth_svc.verify_token(token)
-        if not user_data:
-            return error_response("Invalid or expired token.", 401)
-        user_id = user_data.get("user_id")
         owned_doc = document_registry.get_document(user_id, doc_id)
         if not owned_doc:
             return error_response("Document not found or not owned by you.", 404)
+        doc_id = owned_doc["doc_id"]
+
+    if baseline_id:
+        owned_base = document_registry.get_regulatory_baseline(user_id, baseline_id)
+        if owned_base:
+            baseline_id = owned_base["baseline_id"]
+
+    if policy_version is not None:
+        try:
+            policy_version = int(str(policy_version).lower().lstrip("v"))
+        except (ValueError, TypeError):
+            policy_version = None
 
     try:
         result = chat_service.generate_response(
@@ -288,15 +341,23 @@ def chat_endpoint():
         return internal_error_response()
 
 @app.route("/api/graph/<session_id>", methods=["GET"])
+@require_auth
 def get_graph_data(session_id):
     if not driver:
         return error_response("Graph database is currently offline.", 503)
+
+    try:
+        store.require(session_id, g.user_id)
+    except (KeyError, PermissionError):
+        return error_response("Session not found or not owned by you.", 404)
         
     try:
         with driver.session() as session:
             query = """
             MATCH (n) WHERE n.session_id = $sid
-            OPTIONAL MATCH (n)-[r]->(m) WHERE m.session_id = $sid
+            OPTIONAL MATCH (n)-[r]->(m)
+            WHERE m.session_id = $sid
+              AND (r IS NULL OR type(r) <> 'CONFLICTS_WITH' OR r.conflict_evidence_verified = true)
             RETURN n, r, m
             """
             result = session.run(query, {"sid": session_id})
@@ -313,24 +374,24 @@ def get_graph_data(session_id):
                 if n and graph_node_id(n) not in nodes:
                     node_key = graph_node_id(n)
                     node_type = next(iter(n.labels), "Clause")
-                    short_type = "Regulatory" if node_type == "RegulatoryClause" else "Policy"
+                    short_type = "Main Regulatory" if node_type in ("RegulatoryClause", "RegulatoryDocument") else "Policy / Master Circular"
                     nodes[node_key] = {
                         "id": node_key,
                         "clause_id": n["id"],
-                        "label": f"{short_type} {n.get('section') or n['id']}",
+                        "label": n.get("title") if node_type == "RegulatoryDocument" else f"{short_type} {n.get('section') or n['id']}",
                         "group": node_type,
-                        "text": n.get("text", "")[:200],
+                        "text": (n.get("text") or n.get("title") or "")[:200],
                     }
                 if m and graph_node_id(m) not in nodes:
                     node_key = graph_node_id(m)
                     node_type = next(iter(m.labels), "Clause")
-                    short_type = "Regulatory" if node_type == "RegulatoryClause" else "Policy"
+                    short_type = "Main Regulatory" if node_type in ("RegulatoryClause", "RegulatoryDocument") else "Policy / Master Circular"
                     nodes[node_key] = {
                         "id": node_key,
                         "clause_id": m["id"],
-                        "label": f"{short_type} {m.get('section') or m['id']}",
+                        "label": m.get("title") if node_type == "RegulatoryDocument" else f"{short_type} {m.get('section') or m['id']}",
                         "group": node_type,
-                        "text": m.get("text", "")[:200],
+                        "text": (m.get("text") or m.get("title") or "")[:200],
                     }
                     
                 if r:
@@ -346,35 +407,45 @@ def get_graph_data(session_id):
         return internal_error_response()
 
 @app.route("/api/risk/<session_id>", methods=["GET"])
+@require_auth
 def get_document_risk(session_id):
     """Returns aggregate compliance risk score for the session."""
     try:
+        store.require(session_id, g.user_id)
         result = compute_document_risk(session_id)
         if not result:
             return error_response("No graph data found for this session.", 404)
         return jsonify(result)
     except Exception as e:
+        if isinstance(e, (KeyError, PermissionError)):
+            return error_response("Session not found or not owned by you.", 404)
         logger.error(f"Risk computation failed: {e}")
         return internal_error_response()
 
 
 @app.route("/api/risk/<session_id>/<clause_id>", methods=["GET"])
+@require_auth
 def get_clause_risk(session_id, clause_id):
     """Returns risk score for a specific policy clause."""
     try:
+        store.require(session_id, g.user_id)
         result = compute_clause_risk(session_id, clause_id)
         if not result:
             return error_response("Clause not found.", 404)
         return jsonify(result)
     except Exception as e:
+        if isinstance(e, (KeyError, PermissionError)):
+            return error_response("Session not found or not owned by you.", 404)
         logger.error(f"Clause risk computation failed: {e}")
         return internal_error_response()
 
 
 @app.route("/api/crossfire/<session_id>", methods=["GET"])
+@require_auth
 def get_crossfire(session_id):
     """Finds policy clauses caught between contradictory regulatory demands."""
     try:
+        store.require(session_id, g.user_id)
         crossfire = detect_regulatory_crossfire(session_id)
         clusters = detect_co_impact_clusters(session_id)
         return jsonify({
@@ -382,20 +453,25 @@ def get_crossfire(session_id):
             "co_impact_clusters": clusters,
         })
     except Exception as e:
+        if isinstance(e, (KeyError, PermissionError)):
+            return error_response("Session not found or not owned by you.", 404)
         logger.error(f"Cross-impact detection failed: {e}")
         return internal_error_response()
 
 
 @app.route("/api/graph/<session_id>/neighbourhood/<clause_id>", methods=["GET"])
+@require_auth
 def get_clause_neighbourhood(session_id, clause_id):
     """Returns the 1-hop neighbourhood of a specific clause for progressive graph exploration."""
     try:
+        store.require(session_id, g.user_id)
         with driver.session() as session:
             result = session.run(
                 """
                 MATCH (center {id: $cid, session_id: $sid})
                 OPTIONAL MATCH (center)-[r]-(neighbour)
                 WHERE neighbour.session_id = $sid
+                  AND (r IS NULL OR type(r) <> 'CONFLICTS_WITH' OR r.conflict_evidence_verified = true)
                 RETURN center, r, neighbour, labels(center) AS center_labels, 
                        CASE WHEN neighbour IS NOT NULL THEN labels(neighbour) ELSE [] END AS neighbour_labels
                 """,
@@ -436,6 +512,8 @@ def get_clause_neighbourhood(session_id, clause_id):
             
             return jsonify({"nodes": list(nodes.values()), "links": edges, "center": clause_id})
     except Exception as e:
+        if isinstance(e, (KeyError, PermissionError)):
+            return error_response("Session not found or not owned by you.", 404)
         logger.error(f"Neighbourhood fetch failed: {e}")
         return internal_error_response()
 if __name__ == "__main__":

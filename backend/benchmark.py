@@ -18,6 +18,21 @@ def run_benchmark(report: IngestionReport, total_reg_clauses: int, top_k_setting
     legacy_calls_expected = total_reg_clauses * top_k_setting * 2
     actual_calls = report.llm_calls_made
     reduction = ((legacy_calls_expected - actual_calls) / legacy_calls_expected) * 100 if legacy_calls_expected else 0
+    metrics = {
+        "legacy_calls_expected": legacy_calls_expected,
+        "actual_llm_calls": actual_calls,
+        "llm_call_reduction_percent": round(reduction, 1),
+        "candidate_pairs_found": report.candidate_pairs_found,
+        "distance_threshold": config.SEARCH_DISTANCE_THRESHOLD,
+        "policy_nodes": report.policy_clauses_written,
+        "dependency_edges": report.dependency_edges_written,
+        "compliance_edges": report.compliance_edges_written,
+        "total_elapsed_seconds": round(report.total_elapsed_s, 2),
+        "stages": [
+            {"name": stage.name, "elapsed_seconds": round(stage.elapsed_s, 2)}
+            for stage in report.stages
+        ],
+    }
     
     print(f"\n🧠 LLM Inference Optimization:")
     print(f"  - Legacy Expected Calls : {legacy_calls_expected}")
@@ -45,5 +60,4 @@ def run_benchmark(report: IngestionReport, total_reg_clauses: int, top_k_setting
         print(f"  - {stage.name.ljust(20)}: {stage.elapsed_s:.2f}s")
     print(f"  - Total Ingestion Time  : {report.total_elapsed_s:.2f}s")
     print("="*50 + "\n")
-
-# To hook this up, simply import and call `run_benchmark(session.ingestion_report, len(session.regulation_clauses), config.SEARCH_TOP_K)` at the end of your `/api/upload` route in app.py.
+    return metrics

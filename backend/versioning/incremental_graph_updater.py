@@ -165,6 +165,8 @@ class IncrementalGraphUpdater:
                     "section": clause.section or "",
                     "parent_id": clause.parent_id or "",
                     "ordinal": clause.ordinal,
+                    "page_start": clause.metadata.get("page_start"),
+                    "page_end": clause.metadata.get("page_end"),
                     "status": "active",
                 })
 
@@ -188,7 +190,12 @@ class IncrementalGraphUpdater:
                         "old_clause_id": record.old_clause_id,
                         "old_text": old_c.text[:2000] if old_c else "",
                         "old_fingerprint": record.old_fingerprint or "",
+                        "old_page_start": old_c.metadata.get("page_start") if old_c else None,
+                        "old_page_end": old_c.metadata.get("page_end") if old_c else None,
                         "section": new_c.section or "",
+                        "parent_id": new_c.parent_id or "",
+                        "page_start": new_c.metadata.get("page_start"),
+                        "page_end": new_c.metadata.get("page_end"),
                         "similarity_score": record.similarity_score,
                     })
                     # Relationships involving the modified clause must be deactivated/invalidated
@@ -357,6 +364,8 @@ class IncrementalGraphUpdater:
                                 h.text_fingerprint = $old_fp,
                                 h.archived_at = $ts,
                                 h.original_label = $label,
+                            h.page_start = $old_page_start,
+                            h.page_end = $old_page_end,
                                 h.user_id = $uid
                             """
                             tx.run(hist_cypher, {
@@ -365,6 +374,8 @@ class IncrementalGraphUpdater:
                                 "old_ver": item["old_version_num"],
                                 "old_text": item["old_text"],
                                 "old_fp": item["old_fingerprint"],
+                                "old_page_start": item.get("old_page_start"),
+                                "old_page_end": item.get("old_page_end"),
                                 "ts": ts,
                                 "label": node_label,
                                 "uid": user_id,
@@ -380,6 +391,10 @@ class IncrementalGraphUpdater:
                             n.stable_id = $stable_id,
                             n.text = $new_text,
                             n.text_fingerprint = $new_fp,
+                            n.section = $section,
+                            n.parent_id = $parent_id,
+                            n.page_start = $page_start,
+                            n.page_end = $page_end,
                             n.version_num = $new_ver,
                             n.updated_at = $ts,
                             n.status = 'active',
@@ -395,6 +410,10 @@ class IncrementalGraphUpdater:
                             "stable_id": item["stable_id"],
                             "new_text": item["new_text"],
                             "new_fp": item["new_fingerprint"],
+                            "section": item.get("section", ""),
+                            "parent_id": item.get("parent_id", ""),
+                            "page_start": item.get("page_start"),
+                            "page_end": item.get("page_end"),
                             "new_ver": item["new_version_num"],
                             "old_ver": item["old_version_num"],
                             "doc_id": item["doc_id"],
@@ -452,6 +471,8 @@ class IncrementalGraphUpdater:
                             n.section = $section,
                             n.parent_id = $parent_id,
                             n.ordinal = $ordinal,
+                            n.page_start = $page_start,
+                            n.page_end = $page_end,
                             n.status = 'active',
                             n.created_at = $ts,
                             n.updated_at = $ts
@@ -467,6 +488,8 @@ class IncrementalGraphUpdater:
                             "section": item["section"],
                             "parent_id": item["parent_id"],
                             "ordinal": item["ordinal"],
+                            "page_start": item.get("page_start"),
+                            "page_end": item.get("page_end"),
                             "ts": ts,
                             "uid": user_id,
                         })
