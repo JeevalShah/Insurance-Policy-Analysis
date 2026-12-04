@@ -3,62 +3,48 @@
 Sentra Engine is an AI-assisted compliance analysis and knowledge graph maintenance platform designed for regulatory intelligence in the insurance and financial sectors.
 
 The platform provides two integrated operational modules:
+
 1. **Regulatory Impact & Crossfire Console**: Hierarchical clause extraction, semantic retrieval via FAISS, Llama-3 compliance classification, indirect cascading impact analysis, and grounded RAG conversational search.
 2. **Dynamic, Multi-User, Version-Aware Graph Subsystem**: Production-grade multi-user authentication, document identity resolution, user/document isolation in Neo4j and storage, intelligent zero-diff graph reuse for unchanged uploads, targeted incremental graph updates for modified filings, and safe transactional rollback.
 
-### Document naming used in the interface
+### Document Naming Used in the Interface
 
-- **Main Regulatory Document**: the primary comparison baseline.
-- **Policy / Master Circular**: the comparison documents uploaded in the Policy section, including master circulars.
+- **Main Regulatory Document**: The primary comparison baseline.
+- **Policy / Master Circular**: The comparison documents uploaded in the Policy section, including master circulars.
 
-These are interface labels. Existing API fields and stored document types (`regulatory` and `policy`) remain unchanged for compatibility.
+> These are interface labels. Existing API fields and stored document types (`regulatory` and `policy`) remain unchanged for compatibility.
 
 ---
 
-## Key Features
+## Core Functions & Key Features
 
-### 1. Multi-User Authentication & Data Isolation
+### 1. Multi-User Authentication & Tenant Isolation
+
 - **Cryptographic Security**: Zero-dependency user management using standard library `sqlite3`, PBKDF2 with SHA-256 (100,000 iterations, unique salts), and environment-managed signing secrets (`SENTRA_SECRET_KEY`).
 - **Token Management**: Stateless HMAC-SHA256 bearer tokens with expiration and server-side revocation, supporting both `Authorization: Bearer <token>` headers and secure `HttpOnly` cookies.
 - **Strict Multi-Tenant Isolation**:
   - **Neo4j Graph Store**: Nodes and relationships tagged with `user_id` and `doc_id`; queries and index lookups strictly scoped to prevent cross-user leakage.
   - **Vector Store & Sessions**: Session registries and FAISS vector retrieval enforce user ownership filters.
   - **File Storage**: Version snapshots and update logs partitioned into user-specific directories (`data/versions/users/<user_id>/` and `data/version_history/users/<user_id>/`).
-  - **Document Identicality**: Two users uploading identical filenames (e.g. `policy.docx`) operate in isolated namespaces with distinct document IDs and version histories.
+  - **Document Identicality**: Two users uploading identical filenames (e.g., `policy.docx`) operate in isolated namespaces with distinct document IDs and version histories.
 
 ### 2. Intelligent Graph Reuse & Version-Aware Processing
-- **Scenario A (First-Time Upload)**:
-  - Establishes document identity via explicit identifiers, header extraction, or alias registries.
-  - Parses clauses, computes content fingerprints, registers `v1`, and ingests nodes and relationships into Neo4j.
-- **Scenario B (Re-upload of Unchanged Document)**:
-  - Matches content fingerprint against the active registered version.
-  - Bypasses LLM classification, FAISS candidate generation, and Neo4j re-writes.
-  - Reuses existing graph and embeddings, returning results in milliseconds with **100% embeddings saved and 0 redundant LLM calls**.
-- **Scenario C (Re-upload of Modified Document)**:
-  - Compares new content with the latest version using hybrid clause matching (`ChangeDetector`).
-  - Generates a structured `ChangeManifest` classifying clauses into Added, Modified, Deleted, and Unchanged.
-  - Increments version dynamically (`v2`, `v3`, ...).
-  - Preserves historical snapshots in `HistoricalClause` nodes linked via `[:PREVIOUS_VERSION]`.
-  - Soft-deactivates deleted clauses (`status = 'inactive'`) and deactivates stale relationships attached to affected clauses.
-  - Runs targeted incremental updates: generates embeddings and assesses relationships **only for affected clauses**, retaining 100% of unchanged clause data.
-- **Scenario D (Different Users Uploading Same Document)**:
-  - Even if content or filenames match across users, each user operates in their own isolated document universe.
+
+- **Scenario A (First-Time Upload)**: Establishes document identity via explicit identifiers, header extraction, or alias registries; parses clauses, computes content fingerprints, registers `v1`, and ingests nodes and relationships into Neo4j.
+- **Scenario B (Re-upload of Unchanged Document)**: Matches content fingerprint against the active registered version; bypasses LLM classification, FAISS candidate generation, and Neo4j re-writes, returning results in milliseconds with **100% embeddings saved and 0 redundant LLM calls**.
+- **Scenario C (Re-upload of Modified Document)**: Compares new content with the latest version using hybrid clause matching (`ChangeDetector`), generates a structured `ChangeManifest` (Added, Modified, Deleted, Unchanged), increments version dynamically (`v2`, `v3`, ...), preserves snapshots in `HistoricalClause` nodes linked via `[:PREVIOUS_VERSION]`, soft-deactivates deleted clauses, and runs targeted incremental updates **only for affected clauses**.
+- **Scenario D (Cross-User Isolation)**: Identical content or filenames uploaded by different users remain completely isolated in separate user namespaces.
 
 ### 3. Safe Document Rollback
+
 - Reverts a document's active state to any historical version without destroying session graphs or impacting other documents.
-- Reactivates former clauses, restores modified text, soft-deactivates newer clauses, and updates document registry pointers.
-- Preserves a complete, immutable audit trail in `VersionHistoryStore`.
+- Reactivates former clauses, restores modified text, soft-deactivates newer clauses, updates document registry pointers, and maintains an immutable audit trail in `VersionHistoryStore`.
 
 ### 4. Interactive Frontend UI
+
 - **Auth Bar**: User registration, login modal, session status, and one-click logout.
-- **Dynamic Version Console**:
-  - **Document Registry**: Lists registered filings, types, active version tags, and timestamps.
-  - **Upload & Update Workflow**: Dedicated UI for registering new documents vs. updating existing versions.
-  - **Real-Time Processing Stepper**: Live feedback across identity resolution, fingerprint matching, change detection, and targeted graph ingestion.
-  - **Version Diff Inspector**: Visual breakdown of Added, Modified (with text diff and similarity score), Deleted, and Unchanged clauses.
-  - **Rollback Manager**: Dry-run simulation and one-click execution.
-  - **Document Knowledge Graph**: 2D Force-Directed visualizer scoped to the authenticated user's selected document and version.
-- **Analysis Console**: Seamless switcher to the regulatory impact, crossfire detection, and RAG chat console.
+- **Dynamic Version Console**: Document registry, upload/update workflow, real-time processing stepper, visual version diff inspector (with similarity scores), dry-run/live rollback manager, and 2D force-directed document knowledge graph visualizer.
+- **Analysis Console**: Seamless switcher to regulatory impact analysis, crossfire detection, aggregate risk dashboard, and grounded RAG chat.
 
 ---
 
@@ -101,13 +87,240 @@ These are interface labels. Existing API fields and stored document types (`regu
 
 ---
 
+## Installation & Running with Docker
+
+Sentra Engine is containerized with Docker Compose, orchestrating Neo4j, Ollama (auto-pulling `llama3` and `nomic-embed-text`), the Flask Backend (with persistent SQLite & FAISS volumes), and the React/Nginx Frontend.
+
+### Prerequisites
+
+- Docker & Docker Compose (Docker Desktop on Windows/macOS, or Docker Engine + Compose plugin on Linux)
+- RAM: 8 GB+ recommended (to run Llama 3, Neo4j, and backend services smoothly)
+
+### Option 1: Pull Pre-Built Images from Docker Hub (Recommended)
+
+Create a project folder and add `docker-compose.yml`:
+
+```yaml
+services:
+  neo4j:
+    image: neo4j:5-community
+    container_name: ipa-neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: ${NEO4J_USERNAME:-neo4j}/${NEO4J_PASSWORD:-changeme123}
+      NEO4J_PLUGINS: '["apoc"]'
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7474 >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ipa-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    container_name: ipa-ollama-pull
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command: >
+      "ollama pull ${LLAMA_MODEL:-llama3} &&
+       ollama pull ${EMBED_MODEL:-nomic-embed-text}"
+    restart: "no"
+
+  backend:
+    image: ${DOCKER_REPO:-krutarthpatel07}/insurance-policy-analysis-backend:${TAG:-latest}
+    container_name: ipa-backend
+    ports:
+      - "5000:5000"
+    environment:
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USERNAME: ${NEO4J_USERNAME:-neo4j}
+      NEO4J_USER: ${NEO4J_USERNAME:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-changeme123}
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${LLAMA_MODEL:-llama3}
+      OLLAMA_EMBED_MODEL: ${EMBED_MODEL:-nomic-embed-text}
+      SENTRA_SECRET_KEY: ${SENTRA_SECRET_KEY:-change_this_production_secret_key}
+      SENTRA_TOKEN_TTL: ${SENTRA_TOKEN_TTL:-604800}
+    volumes:
+      - ./backend/data:/app/backend/data
+      - ./data:/app/data
+      - hf_cache:/root/.cache/huggingface
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    image: ${DOCKER_REPO:-krutarthpatel07}/insurance-policy-analysis-frontend:${TAG:-latest}
+    container_name: ipa-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  neo4j_data:
+  neo4j_logs:
+  ollama_data:
+  hf_cache:
+```
+
+Pull the images and start all services:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+### Option 2: Clone from GitHub and Build Locally
+
+```bash
+git clone https://github.com/jeevalshah/insurance-policy-analysis.git
+cd insurance-policy-analysis
+
+docker compose build
+docker compose up -d
+```
+
+### Accessing the Application
+
+| Service | URL |
+|---------|-----|
+| Frontend Web UI (Docker) | http://localhost (port 80) |
+| Frontend Web UI (local `npm run dev`, no Docker) | http://localhost:5173 |
+| Backend API | http://localhost:5000 |
+| Neo4j Browser | http://localhost:7474 |
+
+The frontend port depends on how you are running the app:
+
+- **With Docker** (`docker-compose.yml` / `frontend/Dockerfile`): Nginx listens on port 80 inside the container, which is mapped to `http://localhost` (port 80) on the host.
+- **Local Vite dev server** (`npm run dev` without Docker): the app runs on `http://localhost:5173`.
+
+> **Port 80 already in use?** Change the host side of the mapping in `docker-compose.yml`, for example `"8080:80"`, and open `http://localhost:8080`. Leave `:80` on the right unchanged, because Nginx inside the container always listens on 80.
+
+> **First-Run Note:** On initial startup, the `ipa-ollama-pull` container automatically downloads `llama3` and `nomic-embed-text`. You can monitor download progress with:
+>
+> ```bash
+> docker compose logs -f ollama-pull
+> ```
+
+### Useful Docker Commands
+
+```bash
+# Check container health and status
+docker compose ps
+
+# View backend logs
+docker compose logs -f backend
+
+# Stop all containers (preserves Neo4j, Ollama, SQLite, and version data)
+docker compose down
+```
+
+---
+
+## Local Development Setup (Without Docker)
+
+### Prerequisites
+
+- **Python**: 3.10+
+- **Node.js**: 18+
+- **Neo4j Database**: Running on `bolt://127.0.0.1:7687`
+- **Ollama**: Running locally with models pulled:
+
+```bash
+ollama pull nomic-embed-text
+ollama pull llama3
+```
+
+### 1. Start Backend Server
+
+Create `backend/.env`:
+
+```env
+# Neo4j Database
+NEO4J_URI=bolt://127.0.0.1:7687
+NEO4J_USERNAME=neo4j
+NEO4J_PASSWORD=your_secure_password
+
+# Authentication & Signing
+SENTRA_SECRET_KEY=your_production_secret_key_change_me
+SENTRA_TOKEN_TTL=604800
+
+# Retrieval & Search Tuning
+SEARCH_TOP_K=4
+SEARCH_DISTANCE_THRESHOLD=0.6
+EMBED_MAX_WORKERS=4
+LLM_MAX_CONCURRENCY=2
+```
+
+Install dependencies and run Flask:
+
+```bash
+cd backend
+python -m venv venv
+
+# Windows:
+venv\Scripts\activate
+# Linux/macOS:
+source venv/bin/activate
+
+pip install -r requirements.txt
+python app.py
+```
+
+Backend runs on `http://localhost:5000`.
+
+### 2. Start Frontend Application
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend runs on `http://localhost:5173` and proxies `/api/*` requests to the Flask server.
+
+---
+
 ## Directory Structure
 
 ```text
-Chanakya/
+Insurance-Policy-Analysis/
+├── docker-compose.yml                     # Multi-service orchestration (Neo4j, Ollama, Backend, Frontend)
+├── .dockerignore                          # Build context exclusions
 ├── backend/
+│   ├── Dockerfile                         # Python 3.11 backend image definition
 │   ├── app.py                             # Flask application entry point
 │   ├── config.py                          # Server, model, and search tuning configurations
+│   ├── requirements.txt                   # Python dependencies
 │   ├── clause_extraction/
 │   │   └── clause_split.py                # Hierarchical clause segmenter
 │   ├── parsing/
@@ -150,6 +363,8 @@ Chanakya/
 │       ├── test_version_pipeline.py       # Scenarios A, B, C pipeline tests
 │       └── test_e2e_multiuser_versioning.py # 10-case end-to-end architectural test suite
 ├── frontend/
+│   ├── Dockerfile                         # Multi-stage Node build + Nginx runtime image
+│   ├── nginx.conf                         # Reverse proxy for /api/* and SPA routing
 │   ├── index.html
 │   ├── package.json
 │   ├── vite.config.js
@@ -174,16 +389,18 @@ Chanakya/
 ## API Reference
 
 ### 1. Authentication Endpoints (`/api/auth`)
+
 | Method | Endpoint | Description |
-|---|---|---|
+|--------|----------|-------------|
 | `POST` | `/api/auth/signup` | Registers a new user. Body: `{ username, email, password }` |
-| `POST` | `/api/auth/login` | Authenticates credentials and returns a secure token + HttpOnly cookie |
+| `POST` | `/api/auth/login` | Authenticates credentials and returns a secure token + `HttpOnly` cookie |
 | `POST` | `/api/auth/logout` | Revokes the active token and clears authentication cookie |
 | `GET` | `/api/auth/me` | Returns profile for the currently authenticated user (`@require_auth`) |
 
 ### 2. Versioning & Document Management Endpoints (`/api/version`)
+
 | Method | Endpoint | Description |
-|---|---|---|
+|--------|----------|-------------|
 | `GET` | `/api/version/documents` | Lists all documents owned by the authenticated user (`@require_auth`) |
 | `POST` | `/api/version/upload` | Uploads file for version-aware processing (supports new, unchanged, or update) |
 | `GET` | `/api/version/versions/<doc_id>` | Returns all version snapshots registered for a document |
@@ -194,8 +411,9 @@ Chanakya/
 | `GET` | `/api/version/demo` | Renders the isolated sample demo inspector (explicitly labeled demo fixture) |
 
 ### 3. Regulatory Impact Analysis Endpoints (`/api`)
+
 | Method | Endpoint | Description |
-|---|---|---|
+|--------|----------|-------------|
 | `POST` | `/api/session` | Initializes an analysis session |
 | `POST` | `/api/upload` | Compares the Main Regulatory Document with Policy / Master Circular files |
 | `POST` | `/api/analyze` | Computes direct and indirect regulatory impacts |
@@ -206,76 +424,16 @@ Chanakya/
 
 ---
 
-## Prerequisites
-
-- **Python**: 3.10+
-- **Node.js**: 18+
-- **Neo4j Database**: Running on `bolt://127.0.0.1:7687` (configured in `.env`)
-- **Ollama**: Running locally with required models:
-  ```bash
-  ollama pull nomic-embed-text
-  ollama pull llama3
-  ```
-
----
-
-## Configuration (`backend/.env`)
-
-Create a `.env` file inside `backend/`:
-
-```env
-# Neo4j Database
-NEO4J_URI=bolt://127.0.0.1:7687
-NEO4J_USERNAME=neo4j
-NEO4J_PASSWORD=your_secure_password
-
-# Authentication & Signing
-SENTRA_SECRET_KEY=your_production_secret_key_change_me
-SENTRA_TOKEN_TTL=604800
-
-# Retrieval & Search Tuning
-SEARCH_TOP_K=4
-SEARCH_DISTANCE_THRESHOLD=0.6
-EMBED_MAX_WORKERS=4
-LLM_MAX_CONCURRENCY=2
-```
-
----
-
-## Getting Started
-
-### 1. Start Backend Server
-```bash
-cd backend
-python -m venv venv
-# On Windows:
-venv\Scripts\activate
-# On Linux/macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-python app.py
-```
-Backend runs on `http://localhost:5000`.
-
-### 2. Start Frontend Application
-```bash
-cd frontend
-npm install
-npm run dev
-```
-Frontend runs on `http://localhost:5173`. Proxies `/api/*` requests to the Flask server.
-
----
-
 ## Testing & Verification
 
 The test suite covers unit tests, multi-user isolation tests, and 10 core architectural scenarios:
 
 ```bash
 # Set PYTHONPATH to backend
-# On Windows (PowerShell):
+# Windows (PowerShell):
 $env:PYTHONPATH="backend"
+# Linux/macOS:
+export PYTHONPATH=backend
 
 # Run all 37 core versioning unit tests
 python backend/versioning/tests/run_all_tests.py
@@ -285,6 +443,7 @@ python -m unittest backend/tests/test_auth_service.py backend/tests/test_documen
 ```
 
 ### Verified Test Scenarios
+
 1. **User A signs up and uploads Document A**: Registers `v1` and persists initial graph nodes (`A_FIRST_TIME_UPLOAD`).
 2. **User A uploads Document B**: Document-level isolation ensures independent lifecycles for the same user.
 3. **User A re-uploads unchanged Document A**: Content fingerprint match triggers Scenario B; reuses 100% of embeddings and graph nodes with zero redundant LLM calls in < 0.01s.
