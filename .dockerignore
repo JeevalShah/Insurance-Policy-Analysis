@@ -1,0 +1,22 @@
+.git
+.github
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.DS_Store
+
+# Frontend dependencies & build outputs
+frontend/node_modules/
+frontend/dist/
+
+# Keep large sample/test/doc bundles out of the image unless needed at runtime
+experiments/
+test_documents/
+sample_documents/
+Sentra_Engine_*.pdf
+Sentra_Engine_*.html
+manual_source.html
+generate_audit_pdf.py
+scripts/generate_paper_figures.py
