@@ -1,0 +1,3680 @@
+{
+  "doc_id": "mc_real",
+  "version_num": 1,
+  "content_fingerprint": "798ae3c882a4d34ad0e8470113c55ec98e966d3389e82ca0b21e0e1c037ec15c",
+  "upload_timestamp": 1796373677.3067727,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "policy",
+  "status": "active",
+  "clause_count": 196,
+  "clauses": [
+    {
+      "stable_clause_id": "mc_real::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "Master Circular on Health Insurance Business\nVersion:1\n29052024\nRef: IRDAI/HLT/CIR/PRO/84/5/ 2024 Date: 29.05.2024\nTo\nAll General Insurers, Health Insurers and Life Insurers\nSub: Master Circular on IRDAI (Insurance Products) Regulations 2024- Health\nInsurance\nA. This Master Circular is issued under the section 14(2)(e) of the IRDAI Act 1999and\nsection 34 of the Insurance Act, 1938 read with Regulation 7 of schedule-III of IRDAI\n(Insurance Products) Regulations 2024.\nB. The Master Circular shall be reviewed every year unless review or repeal is warranted\nearlier.\nC. The Returns referred under this circular shall be submitted as per the provisions herein\nand the Master Circular on submission of returns.\nD. All words and explanations used herein and not defined in this Master Circular but\ndefined in the Insurance Act, 1938 (4 of 1938) or Insurance Regulatory and\nDevelopment Authority Act, 1999 (41 of 1999) or Rules or Regulations made\nthereunder shall have the meanings respectively assigned to them in those Acts or\nRules or Regulations.\nE. In Order to remove any doubts or difficulties that may arise in the application or\ninterpretation or any of the provisions of this Master Circular, the Competent Authority\nmay issue appropriate clarifications, as and when deemed necessary.\nThis has approval of the Competent Authority.\nRamana Rao A\nChief General Manager\nINDEX\nSl No. Ref/Chapter Description Page\nno.",
+      "text_fingerprint": "ecafc4e1fe93fa4110175e71619dd2a87e8c92de7fcc4204e4c73f8bcce04de7",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 3,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::none::1#1",
+      "clause_id": "1",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "1. Effective date 4\nGeneral Information for the Policy",
+      "text_fingerprint": "d94e47d14e0dcbce8b507183c47a8a53e1443e3afea8a47ee758fe53677bd83f",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 3,
+        "page_end": 3,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::none::2#2",
+      "clause_id": "2",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "2. Chapter I 4\nHolder/Prospect/Customer\nBroad Requirements to be complied\nwith by the Insurer for offering Health\nInsurance Business:",
+      "text_fingerprint": "d3cabe52feab84ea96934afe60f7d059f0aa5e8ebb36f2dfba5a380a062aff48",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 3,
+        "page_end": 3,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::2::2_A_#3",
+      "clause_id": "2(A)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "A. General Principles",
+      "text_fingerprint": "25d69f81d678bb1cce97445417a17da30e4c7b41964383a5841c651dc85e5d90",
+      "section": "3",
+      "parent_id": "2",
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 3,
+        "page_end": 3,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::none::3#4",
+      "clause_id": "3",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "3. Chapter II",
+      "text_fingerprint": "10fbf7505ba2a397e074fb5a6c9e50ae6512a14884b6a64f7451a4fe05d99bd7",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 3,
+        "page_end": 3,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::3::3_B_#5",
+      "clause_id": "3(B)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "B. Performance Monitoring of TPAs 13",
+      "text_fingerprint": "871e5628ce49749a540c5b7e1a40c050c7e41dc1e2266172f764f7ae17b224a7",
+      "section": "3",
+      "parent_id": "3",
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 3,
+        "page_end": 3,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::3::3_C_#6",
+      "clause_id": "3(C)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "C. Product Management Committee\nand Advertisement Committee",
+      "text_fingerprint": "c76018609026b8aee9d83c4885883a045ba96e7233c8bd8e7a4151461f556be6",
+      "section": "3",
+      "parent_id": "3",
+      "ordinal": 6,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 3,
+        "page_end": 3,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::3::3_D_#7",
+      "clause_id": "3(D)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "D. Product Filing\nMiscellaneous Provisions:",
+      "text_fingerprint": "484f2c954afb47daa5eb81a1dfd9af1ab2be6bd7f4edb8985036423b27774d93",
+      "section": "3",
+      "parent_id": "3",
+      "ordinal": 7,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 3,
+        "page_end": 3,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::3_D_::3_D__I_#8",
+      "clause_id": "3(D)(I)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "I. Model Product for Persons with\nDisabilities, Persons afflicted with\nHIV/AIDS and those with Mental",
+      "text_fingerprint": "9bb41542e1293b578b27295cccacf92850f7afb26b31ff8f1c84a971968f245c",
+      "section": "4",
+      "parent_id": "3(D)",
+      "ordinal": 8,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 3,
+        "page_end": 3,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::none::4#9",
+      "clause_id": "4",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "4. Chapter III Illness",
+      "text_fingerprint": "11caaa8b5d0b78115d7063808e7911cd541ee82023e17d9d089201c49a2e270f",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 9,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 3,
+        "page_end": 3,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::4::4_II_#10",
+      "clause_id": "4(II)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "II. Ayushman Bharat Health Account\n(ABHA) number",
+      "text_fingerprint": "fffc344afb7ac6c29cd61f5a8476c3ffb6f7ba4682d62fa14963e8120894af3a",
+      "section": "4",
+      "parent_id": "4",
+      "ordinal": 10,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 3,
+        "page_end": 3,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::4::4_III_#11",
+      "clause_id": "4(III)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "III. Submission of Returns",
+      "text_fingerprint": "27da0b7227cf8ba70649715e50a5b9c651166a19f10028d23e5a054d397e8613",
+      "section": "4",
+      "parent_id": "4",
+      "ordinal": 11,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 3,
+        "page_end": 3,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::4::4_IV_#12",
+      "clause_id": "4(IV)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "IV. Repeal of Guidelines and\nCirculars 17\nSl No. | Ref/Chapter | Description | Page no.",
+      "text_fingerprint": "66c81456243fc02c8c21ebb2b764be04b86e95406924ed20e0315125d50b146f",
+      "section": "2",
+      "parent_id": "4",
+      "ordinal": 12,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 3,
+        "page_end": 3,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::none::2#13",
+      "clause_id": "2",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "2. | Chapter I | General Information for the Policy Holder/Prospect/Customer | 4",
+      "text_fingerprint": "1ebd8112cdc48a88e970c9e8fae0231f2a97e809cf3b85129e392bd6a0d24881",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 13,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 3,
+        "page_end": 3,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::none::3#14",
+      "clause_id": "3",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "3. | Chapter II | Broad Requirements to be complied with by the Insurer for offering Health Insurance Business: A. General Principles B. Performance Monitoring of TPAs C. Product Management Committee and Advertisement Committee D. Product Filing | 11 13 14 15",
+      "text_fingerprint": "71512a6b1e4c7ffd8d3da01e2a1372dea7b2ef77c7a681c7a628728d6f588227",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 14,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 3,
+        "page_end": 3,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::none::4#15",
+      "clause_id": "4",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "4. | Chapter III | Miscellaneous Provisions: I. Model Product for Persons with Disabilities, Persons afflicted with HIV/AIDS and those with Mental Illness II. Ayushman Bharat Health Account (ABHA) number III. Submission of Returns IV. Repeal of Guidelines and Circulars | 17 17 17 17\nEffective date:",
+      "text_fingerprint": "3813134344a84059bd36d8dc0dee4dda949ea885a6075b31b8a79500d5c8f9f3",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 15,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 3,
+        "page_end": 4,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::4::4_1_#16",
+      "clause_id": "4(1)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "(1) This Master circular shall come into force with immediate effect except for\nprovisions where specific effective date is mentioned.",
+      "text_fingerprint": "7f4f9774123f38a62803ba466ffba581c35727b38c6a92be8e356154957a1cd0",
+      "section": "4",
+      "parent_id": "4",
+      "ordinal": 16,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 4,
+        "page_end": 4,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::4::4_2_#17",
+      "clause_id": "4(2)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "(2) The existing products which are not complying with the IRDAI (Insurance\nProducts) Regulations 2024 and this Master Circular shall be modified on or\nbefore 30.09.2024. Revision in terms and conditions of the products that are\nwarranted exclusively due to the application of any of the updated provisions\ncontained in this circular or the IRDAI (Insurance Products) Regulations,2024\nshall be carried out under the extant UIN, with the approval of Product\nManagement Committee(PMC).\nThe PMC shall ensure that the benefits such as waiting period, Moratorium period\naccrued to the credit of the policyholder are protected and carried forward to the\nnew policy issued.",
+      "text_fingerprint": "e968d53eefea04d07632ed891defbeff103c8fd97c283fac3ebfda63c56450e5",
+      "section": "4",
+      "parent_id": "4",
+      "ordinal": 17,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 4,
+        "page_end": 4,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::4::4_3_#18",
+      "clause_id": "4(3)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "(3) The Insurer may extend the benefits arising out of the revised regulatory\nframework to the existing policyholders.\nChapter I: General Information for the Policy Holder/Prospect/Customer:",
+      "text_fingerprint": "e68dc6e74ff4fdf9bfeebe0195e762f204fb2a8e9e37f9b90f2b821bb51f2786",
+      "section": "1",
+      "parent_id": "4",
+      "ordinal": 18,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 4,
+        "page_end": 4,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::none::1#19",
+      "clause_id": "1",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "1. a. Insurers are required to make available products/add-ons/riders to\nprovide wider choice to the policyholders/prospects catering to",
+      "text_fingerprint": "312c6fb8d43179805e8236b8e38dab16e58376e30974e14350d9b023e5a276ab",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 19,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 4,
+        "page_end": 4,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_i_#20",
+      "clause_id": "1(i)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "i. all ages;",
+      "text_fingerprint": "486ed302373c311bfaf997345bcedf91210bca6c3e88db18c2033b479ba31104",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 20,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 4,
+        "page_end": 4,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_ii_#21",
+      "clause_id": "1(ii)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "ii. all types of existing medical conditions;",
+      "text_fingerprint": "e3f024bb63d228d0a4dce3462c5ab79cbc97af8f9a2bfa0d3c713617e6c4ea18",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 21,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 4,
+        "page_end": 4,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_iii_#22",
+      "clause_id": "1(iii)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "iii. pre-existing diseases and chronic conditions;",
+      "text_fingerprint": "6919e7e43037e0efc6e2f7fecb28209e96a22471f80a49a16e47f781122a2e30",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 22,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 4,
+        "page_end": 4,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_iv_#23",
+      "clause_id": "1(iv)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "iv. all systems of medicine and treatments including Allopathy, AYUSH\nand other systems of medicine;",
+      "text_fingerprint": "6e6daaa0c0f2a33daa446d9f98e509ed8248437939a0d619ad5d530a9d58db70",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 23,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 4,
+        "page_end": 4,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_v_#24",
+      "clause_id": "1(v)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "v. every situation of treatment including domiciliary hospitalization,\noutpatient treatment (OPD), Day Care and Homecare treatment;",
+      "text_fingerprint": "3888e25896872cb2081e7f4a9146b608822098eb7e2289520120e9888bcc0f79",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 24,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 4,
+        "page_end": 4,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_vi_#25",
+      "clause_id": "1(vi)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "vi. all regions, all occupational categories, persons with disabilities and any\nother categories",
+      "text_fingerprint": "534058b25e24bb985ebc0b88f761f251cd9b23dae1e27c1e2810c29175a861b3",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 25,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 4,
+        "page_end": 4,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_vii_#26",
+      "clause_id": "1(vii)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "vii. all types of Hospitals and Health Care Providers to suit the\naffordability of the policyholders/prospects. Policyholder shall not be\ndenied coverage in case of emergency situations.\nNote: The above does not imply that the Insurer shall have one product to\ncater to all of the above",
+      "text_fingerprint": "b1722f897c9fe9589407c27f34449ddb55f4fa0308b6f22b7dd95bbd98bc4f34",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 26,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::1::1_b_#27",
+      "clause_id": "1(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. Insurers shall allow for customization of products by customer by providing\nthe flexibility to choose products/add-ons/riders as per his/her medical\nconditions/specific needs.",
+      "text_fingerprint": "5acd245fd5cc91822f4c030970652cf35fd33a4806fbe907ef675126817d4b42",
+      "section": "2",
+      "parent_id": "1",
+      "ordinal": 27,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::none::2#28",
+      "clause_id": "2",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "2. Products are available to cover Technological Advancements & Treatments:\nInsurers shall endeavour to cover Technological Advancements and Treatments\nin their products. Examples of prevalent treatment / procedures that need to\nbe included, and not limited to the following:",
+      "text_fingerprint": "09c478ab46ea510dd093a5749f9cc78adc2146da7c5e47ffa7713cee6040cc10",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 28,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 2,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::2::2_a_#29",
+      "clause_id": "2(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. Uterine Artery Embolization and HIFU",
+      "text_fingerprint": "3c1d60234f88404ff5d3d889081fa501236d8eea8677e5c4fe10d38d22487c9d",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 29,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::2::2_b_#30",
+      "clause_id": "2(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. Balloon Sinuplasty",
+      "text_fingerprint": "da70095354d06ae75ed114f3abdcc7ea7258fdddf079607c8d998e37aebda5f7",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 30,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::2::2_c_#31",
+      "clause_id": "2(c)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "c. Deep Brain stimulation",
+      "text_fingerprint": "4bb4c38b00c880627eaf97fd678d3a1c4acd6c2f5bffc44f9b93ea6d820b5049",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 31,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::2::2_d_#32",
+      "clause_id": "2(d)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "d. Oral chemotherapy",
+      "text_fingerprint": "e64511d9160ce8631dd00990df0e776f91c79f9d59d030e62e6ce96ffbf7fda7",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 32,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::2::2_e_#33",
+      "clause_id": "2(e)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "e. Immunotherapy- Monoclonal Antibody to be given as injection",
+      "text_fingerprint": "ef6dae85ec5618ddf2456fccc363839d9e453023e9d27df57d7b894ec4e7010e",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 33,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::2::2_f_#34",
+      "clause_id": "2(f)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "f. Intra vitreal injections",
+      "text_fingerprint": "f87b32b1740a5cfdf2145e4289bd929f942663946870496bc68f01382cf36bec",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 34,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::2::2_g_#35",
+      "clause_id": "2(g)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "g. Robotic surgeries",
+      "text_fingerprint": "7d20d870ecd5b4282646a72e014e35274f047556fb860a2e14a3c3d6868455dc",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 35,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::2::2_h_#36",
+      "clause_id": "2(h)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "h. Stereotactic radio surgeries",
+      "text_fingerprint": "da37703d7b6ccafff4de8c9747a4042fbbede65948d08a2738b80e03fdf7e530",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 36,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::2_h_::2_h__i_#37",
+      "clause_id": "2(h)(i)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "i. Bronchial Thermoplasty",
+      "text_fingerprint": "f395936101f6a2bd0b92c258550e656cb6233f6eacd2a2e358721fb4388f9ec4",
+      "section": "2",
+      "parent_id": "2(h)",
+      "ordinal": 37,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::2::2_j_#38",
+      "clause_id": "2(j)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "j. Vaporisation of the prostrate (Green laser treatment or holmium laser\ntreatment)",
+      "text_fingerprint": "eda0cea75516a3e66405c3e33495d1f0bf46afa43a84639c59e7de3fee4888ef",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 38,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::2::2_k_#39",
+      "clause_id": "2(k)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "k. IONM - (Intra Operative Neuro Monitoring)",
+      "text_fingerprint": "c957b70332e4b22ec3acf4d5edb2445852529045643457261214baa3be618360",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 39,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::2::2_l_#40",
+      "clause_id": "2(l)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "l. Stem cell therapy: Hematopoietic stem cells for bone marrow transplant\nfor haematological conditions to be covered.",
+      "text_fingerprint": "8abd9241c988cf0d939483af845cacc4301e86779e07cb2246d4a3f8d514bdd2",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 40,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::2::2_j_#41",
+      "clause_id": "2(j)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "j. Any other treatment using advanced technology, as per the product\ndesign.",
+      "text_fingerprint": "1c93d0385b3ad83e2db78545e5bcb262daec547a9e86a163cc50820f47137f97",
+      "section": "3",
+      "parent_id": "2",
+      "ordinal": 41,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::none::3#42",
+      "clause_id": "3",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "3. Products are to be made available in compliance with various laws:\nInsurers shall offer products in accordance with relevant provisions of the following\nLaws:",
+      "text_fingerprint": "5ebeb6e85dbfc0b693c916b62518dba768112015f6ef5c2365230aa09ade0844",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 42,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 2,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::3::3_a_#43",
+      "clause_id": "3(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a) The Mental Healthcare Act, 2017;",
+      "text_fingerprint": "0ad14ed20bfa0cc1ec902ab29318e2273aa9eb9d1e04e55e62163373e5759bd2",
+      "section": "3",
+      "parent_id": "3",
+      "ordinal": 43,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::3::3_b_#44",
+      "clause_id": "3(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b) The Rights of Persons with Disabilities Act, 2016;",
+      "text_fingerprint": "d2d8cc6f2401826fb95ff1f2fa025c8a3143730a7e4483f4af00ab36727732d0",
+      "section": "3",
+      "parent_id": "3",
+      "ordinal": 44,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::3::3_c_#45",
+      "clause_id": "3(c)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "c) The Surrogacy (Regulation) Act, 2021;",
+      "text_fingerprint": "88c058bd3ff4cb8091c748d1416d7d1fe7580625e273deab548a29f9de9edbeb",
+      "section": "3",
+      "parent_id": "3",
+      "ordinal": 45,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::3::3_d_#46",
+      "clause_id": "3(d)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "d) The Transgender Persons (Protection of Rights) Act, 2019, and",
+      "text_fingerprint": "371caa1710bc5f8afc488c4013f0efb730434ecfa81f8eda989098e67d9121b4",
+      "section": "3",
+      "parent_id": "3",
+      "ordinal": 46,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::3::3_e_#47",
+      "clause_id": "3(e)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "e) The HIV and AIDS (Prevention and Control) Act, 2017",
+      "text_fingerprint": "68accbf32234470c13db18d2abcd039ef8a1be391c69730d40a22d73cbc0618e",
+      "section": "4",
+      "parent_id": "3",
+      "ordinal": 47,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 5,
+        "page_end": 5,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::none::4#48",
+      "clause_id": "4",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "4. Customer Information Sheet (CIS):\nCIS is to be provided with every policy in the format as given in Annexure 1. It is\na document provided by the Insurer along with the policy document that explains\nin simple words, basic features of a policy at one place. The CIS shall",
+      "text_fingerprint": "64128bc5023968182d2cc7f694237c9b5268dd3fbea0e5b79cb29452c27a2a57",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 48,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 2,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::4::4_a_#49",
+      "clause_id": "4(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a) be provided to every policyholder in case of both Individual Insurance policy\nholder as well as a Member of Group Insurance Policy.",
+      "text_fingerprint": "56cfb659911c2da2a86cf2c814f2d1995f5462ce699cf73491602aa538825d8c",
+      "section": "4",
+      "parent_id": "4",
+      "ordinal": 49,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::4::4_b_#50",
+      "clause_id": "4(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b) have details like",
+      "text_fingerprint": "ca22abe40b34df16f72ae5c789e5f5b03249e613d6770e96f4f13487f0512726",
+      "section": "4",
+      "parent_id": "4",
+      "ordinal": 50,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::4_b_::4_b__i_#51",
+      "clause_id": "4(b)(i)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "i. type of insurance,",
+      "text_fingerprint": "7c3522433db5c40ac6ee3e861abfeccac0613dd659c3b80dfd352222c88d9b0a",
+      "section": "4",
+      "parent_id": "4(b)",
+      "ordinal": 51,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::4_b_::4_b__ii_#52",
+      "clause_id": "4(b)(ii)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "ii. sum Insured,",
+      "text_fingerprint": "e3e74f427ad016cd8ccfdbee3712adeb618a461e08d4f134976828248f71db39",
+      "section": "4",
+      "parent_id": "4(b)",
+      "ordinal": 52,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::4_b_::4_b__iii_#53",
+      "clause_id": "4(b)(iii)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "iii. coverage provided,",
+      "text_fingerprint": "bcd78f6bd71b112fe200b7923bc3ce88bef5cab9498a14d24bbd7973732c2f68",
+      "section": "4",
+      "parent_id": "4(b)",
+      "ordinal": 53,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::4_b_::4_b__iv_#54",
+      "clause_id": "4(b)(iv)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "iv. summary of exclusions which policy does not cover,",
+      "text_fingerprint": "7a42f5e97e977c6434632a7d5d9516b9856237ca415e549973251d355521abb9",
+      "section": "4",
+      "parent_id": "4(b)",
+      "ordinal": 54,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::4_b_::4_b__v_#55",
+      "clause_id": "4(b)(v)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "v. sub-limits (a pre-defined limit above which insurance company will not\npay),",
+      "text_fingerprint": "6096e50cad35d8e374c89eb9aa26b73472817115349cdf47fee36d93a5d0fdd3",
+      "section": "4",
+      "parent_id": "4(b)",
+      "ordinal": 55,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::4_b_::4_b__vi_#56",
+      "clause_id": "4(b)(vi)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "vi. deductibles (specified amount upto which an insurance company will\nnot pay any claim/which will be deducted from total claim, if the claim\namount is more than the specified amount),",
+      "text_fingerprint": "952bdefd7dc46c630fb8459634cf0d25b6557c68810d1c63f5ab4743078dd488",
+      "section": "4",
+      "parent_id": "4(b)",
+      "ordinal": 56,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::4_b_::4_b__vii_#57",
+      "clause_id": "4(b)(vii)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "vii. waiting period(s) (time period during which specified diseases/\ntreatments are not covered), and",
+      "text_fingerprint": "6b63f74a2212c9efc6e109a4f323fc235db3ed818020e1560a6ca8604373f962",
+      "section": "4",
+      "parent_id": "4(b)",
+      "ordinal": 57,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::4_b_::4_b__viii_#58",
+      "clause_id": "4(b)(viii)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "viii. certain important things such as Free Look Period, Policy Renewal,\nMigration, Portability and Moratorium Period.",
+      "text_fingerprint": "38b93616dd6117435ae89062bdec8184c44747208c8016919b71053d9d490eec",
+      "section": "4",
+      "parent_id": "4(b)",
+      "ordinal": 58,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::5::4::4_c_#59",
+      "clause_id": "4(c)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "c) contain information regarding the Claims Procedure, Policy Servicing and\nGrievance Redressal Mechanism including contact details of Insurance\nOmbudsman of appropriate jurisdiction.\nAcknowledgment in physical or digital will have to be obtained from the\nPolicyholder. On request, CIS will be made available in local language.",
+      "text_fingerprint": "3f0be128dc565960ee1598aa63c5e47baa09868a3804d04732082dc1d694c949",
+      "section": "5",
+      "parent_id": "4",
+      "ordinal": 59,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::6::none::5#60",
+      "clause_id": "5",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "5. Free Look Period:\nA period of 30 days (from the date of receipt of the policy document) is available\nto the policyholder to review the terms and conditions of the policy. If he/she is not\nsatisfied with any of the terms and conditions, he/she has the option to cancel\nhis/her policy. This option is available in case of policies with a term of one year\nor more.",
+      "text_fingerprint": "6dcab963deddb20913421000b48fdb7573015988d4f84e8562765a728271b0d0",
+      "section": "6",
+      "parent_id": null,
+      "ordinal": 60,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::none::6#61",
+      "clause_id": "6",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "6. Cancellation of indemnity based health insurance policy by the\npolicyholder:\nThe policyholder may cancel his/her policy at any time during the term, by giving\n7 days notice in writing. The Insurer shall",
+      "text_fingerprint": "ca0faddafa0609140048d676e0d51591e5314e74971b01f2b100da43c738eed5",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 61,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::5::none::4#62",
+      "clause_id": "4",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "4. | Customer Information Sheet (CIS): CIS is to be provided with every policy in the format as given in Annexure 1. It is a document provided by the Insurer along with the policy document that explains in simple words, basic features of a policy at one place. The CIS shall a) be provided to every policyholder in case of both Individual Insurance policy holder as well as a Member of Group Insurance Policy. b) have details like i. type of insurance, ii. sum Insured, iii. coverage provided, iv. summary of exclusions which policy does not cover, v. sub-limits (a pre-defined limit above which insurance company will not pay), vi. deductibles (specified amount upto which an insurance company will not pay any claim/which will be deducted from total claim, if the claim amount is more than the specified amount), vii. waiting period(s) (time period during which specified diseases/ treatments are not covered), and viii. certain important things such as Free Look Period, Policy Renewal, Migration, Portability and Moratorium Period. c) contain information regarding the Claims Procedure, Policy Servicing and Grievance Redressal Mechanism including contact details of Insurance Ombudsman of appropriate jurisdiction. Acknowledgment in physical or digital will have to be obtained from the Policyholder. On request, CIS will be made available in local language.",
+      "text_fingerprint": "3eb29152e6999be0c28e6e78a7b568a5a3fdef9df41ae2e89da687fd90fb33a1",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 62,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 3,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::6::none::5#63",
+      "clause_id": "5",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "5. | Free Look Period: A period of 30 days (from the date of receipt of the policy document) is available to the policyholder to review the terms and conditions of the policy. If he/she is not satisfied with any of the terms and conditions, he/she has the option to cancel his/her policy. This option is available in case of policies with a term of one year or more.",
+      "text_fingerprint": "461d602fbae4da95783551dfd455fc05b8bab6a009dc7d9cf5acb519a13dfd65",
+      "section": "6",
+      "parent_id": null,
+      "ordinal": 63,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::6::none::6#64",
+      "clause_id": "6",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "6. | Cancellation of indemnity based health insurance policy by the policyholder: The policyholder may cancel his/her policy at any time during the term, by giving 7 days notice in writing. The Insurer shall",
+      "text_fingerprint": "8419491862325a9076ba9d756b430c052872528b01c8da8edfb088976907b98c",
+      "section": "6",
+      "parent_id": null,
+      "ordinal": 64,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 6,
+        "page_end": 6,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::6::6::6_a_#65",
+      "clause_id": "6(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. refund proportionate premium for unexpired policy period, if the term of\npolicy upto one year and there is no claim (s) made during the policy\nperiod.",
+      "text_fingerprint": "4e6473d237cb8e37b62d662e3b3f766c6d1c7d3c4bf29a55d546d08e959c95f0",
+      "section": "6",
+      "parent_id": "6",
+      "ordinal": 65,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 7,
+        "page_end": 7,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::7::6::6_b_#66",
+      "clause_id": "6(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. refund premium for the unexpired policy period, in respect of policies with\nterm more than 1 year and risk coverage for such policy years has not\ncommenced.",
+      "text_fingerprint": "e8f3328ade0dd1a3687259470ac9619f2f4416718a72bf7648e93e50639cd146",
+      "section": "7",
+      "parent_id": "6",
+      "ordinal": 66,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 7,
+        "page_end": 7,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::7::none::7#67",
+      "clause_id": "7",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "7. Nomination:",
+      "text_fingerprint": "670fdd5eebb4ff883eba536c6426100260196aed4405be89e065f5dcb8d1c062",
+      "section": "7",
+      "parent_id": null,
+      "ordinal": 67,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 7,
+        "page_end": 7,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::7::7::7_a_#68",
+      "clause_id": "7(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. The policyholder shall give his nomination for the purpose of payment\nof claims. In the event of death of the policyholder, the claim proceeds\nwill be paid to the nominee.",
+      "text_fingerprint": "ca8cf0340fa3395c87961142c04c79987d581cc5629e1ff137679f239fb10d22",
+      "section": "7",
+      "parent_id": "7",
+      "ordinal": 68,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 7,
+        "page_end": 7,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::8::7::7_b_#69",
+      "clause_id": "7(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. Nomination can be changed any time during the term of the policy.\nInsurer shall put in place a simple and seamless procedure for\nregistering and change in nomination in the policy.",
+      "text_fingerprint": "0c17936943446cabbae7f2a9479fc1c76b95bfd6fbacda6a124fb86afe228e34",
+      "section": "8",
+      "parent_id": "7",
+      "ordinal": 69,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 7,
+        "page_end": 7,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::8::none::8#70",
+      "clause_id": "8",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "8. Grace Period for payment of premium:",
+      "text_fingerprint": "81e9efba8ac7e1d75e6ed82bc45bd855a5b9e97792561ab18360754beaf9dba8",
+      "section": "8",
+      "parent_id": null,
+      "ordinal": 70,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 7,
+        "page_end": 7,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::8::8::8_a_#71",
+      "clause_id": "8(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a) The grace period of fifteen days (where premium is paid on a monthly\ninstalments) and thirty days (where premium is paid in quarterly/half-\nyearly/annual instalments) is available on the premium due date, to pay the\npremium.",
+      "text_fingerprint": "2856b3538d3d4f38cf46d7f1220f08eac005fdfee9cc4087e052c6c894042d4d",
+      "section": "8",
+      "parent_id": "8",
+      "ordinal": 71,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 7,
+        "page_end": 7,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::9::8::8_b_#72",
+      "clause_id": "8(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b) If the policy is renewed during grace period, all the credits (sum insured,\nNo Claim Bonus, Specific Waiting periods, waiting periods for pre-existing\ndiseases, Moratorium period etc.) accrued under the policy shall be\nprotected. The same is applicable for both Indemnity and Benefit products.",
+      "text_fingerprint": "4e97d7a037a78f802cae13d1d62749d1cc9f8f85a08b8a591c4f98993a97994d",
+      "section": "9",
+      "parent_id": "8",
+      "ordinal": 72,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 7,
+        "page_end": 7,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::10::none::9#73",
+      "clause_id": "9",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "9. Availability of insurance coverage during grace period:\nIf the premium is paid in instalments during the policy period, coverage will be\navailable for the grace period also.",
+      "text_fingerprint": "446bbf806f18716869d65208b9b1e2bdd73ff7648d5fee1c22787f038e65f22f",
+      "section": "10",
+      "parent_id": null,
+      "ordinal": 73,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 7,
+        "page_end": 7,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::10::none::10#74",
+      "clause_id": "10",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "10. Renewal of Health Insurance Policy:",
+      "text_fingerprint": "2d15cf06d73805755586f272aed9979423fb39ee4d7cae757e923a2374514f41",
+      "section": "10",
+      "parent_id": null,
+      "ordinal": 74,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 7,
+        "page_end": 7,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::10::10::10_a_#75",
+      "clause_id": "10(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. A health insurance policy shall be renewable provided the product is not\nwithdrawn, except in case of established fraud or non-disclosure or\nmisrepresentation by the Insured. If the product is withdrawn, the\npolicyholder shall be provided with suitable options to migrate as per\nthe procedure stated under Chapter II of this circular.",
+      "text_fingerprint": "759e1290039661dfdb78364b66bedbb55269e797e7a5bd87626c6bae4dcc29c9",
+      "section": "10",
+      "parent_id": "10",
+      "ordinal": 75,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 7,
+        "page_end": 7,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::10::10::10_b_#76",
+      "clause_id": "10(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. An Insurer shall not deny the renewal on the ground that the\npolicyholder had made a claim (s) in the preceding policy years.",
+      "text_fingerprint": "dd6e59e69458aae4539dabc5a8407b0e58664d44cf5ef6c1d108f090f102080a",
+      "section": "10",
+      "parent_id": "10",
+      "ordinal": 76,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 7,
+        "page_end": 7,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::11::10::10_c_#77",
+      "clause_id": "10(c)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "c. An Insurer shall not resort to fresh underwriting unless there is an\nincrease in sum insured. In case increase in sum insured is requested\nby the policyholder, the Insurer may underwrite only to the extent of\nincreased sum insured.",
+      "text_fingerprint": "452a4f685f60c762fc2bf93479ac02ae89673fb8911bf4119aad9c3ac0e7f86d",
+      "section": "11",
+      "parent_id": "10",
+      "ordinal": 77,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 7,
+        "page_end": 8,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::12::none::11#78",
+      "clause_id": "11",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "11. Migration in case of Indemnity policies:\nIn case of migration of one policy to another with the same Insurer, the\npolicyholder (including all members under family cover and group insurance\npolicies) can transfer the credits gained to the extent of the Sum Insured, No Claim\nBonus, Specific Waiting periods, waiting period for pre-existing diseases,\nMoratorium period etc. in the previous policy to the migrated policy.",
+      "text_fingerprint": "0e3f578a292004e9e2ea14aa9e76777de8997921636ae13c7b0f2f444cdfb54a",
+      "section": "12",
+      "parent_id": null,
+      "ordinal": 78,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 8,
+        "page_end": 8,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::12::none::12#79",
+      "clause_id": "12",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "12. Portability in case of Indemnity Policies:",
+      "text_fingerprint": "77308a092548f37953f1ec270ed70a73cf76b8eaf5bcb3d8d91f27289609037a",
+      "section": "12",
+      "parent_id": null,
+      "ordinal": 79,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 8,
+        "page_end": 8,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::12::12::12_a_#80",
+      "clause_id": "12(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. A Policyholder has the choice to port his/ her policies from one Insurer to\nanother. The Acquiring and the Existing Insurers shall jointly, ensure that\nthe entire underwriting details and claim history of the Policyholders are\nseamlessly transferred.",
+      "text_fingerprint": "9a7ea0e9fe6163727cc1765d6ed2906ce31d799f436113cd3d81984a375b0089",
+      "section": "12",
+      "parent_id": "12",
+      "ordinal": 80,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 8,
+        "page_end": 8,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::12::12::12_b_#81",
+      "clause_id": "12(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. The existing insurer shall provide the information sought by the Acquiring\ninsurer immediately but not more than 72 hours of receipt of request\nthrough Insurance Information Bureau of India (IIB) https://iib.gov.in/ portal.",
+      "text_fingerprint": "dfdb6dd31634dcaa6b0ad8fa22cff1cd44f1ce906c2322889a095cd895be222b",
+      "section": "12",
+      "parent_id": "12",
+      "ordinal": 81,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 8,
+        "page_end": 8,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::12::12::12_c_#82",
+      "clause_id": "12(c)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "c. The Acquiring insurer shall decide and communicate on the proposal\nimmediately but not more than 5 days of receipt of information from\nExisting insurer.",
+      "text_fingerprint": "fe8eab3e9d378924a20d57ef8c9fafa68a56c99905a6397967ecae9386e85dc5",
+      "section": "12",
+      "parent_id": "12",
+      "ordinal": 82,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 8,
+        "page_end": 8,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::13::12::12_d_#83",
+      "clause_id": "12(d)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "d. The policyholder is entitled to transfer the credits gained to the extent of\nthe Sum Insured, No Claim Bonus, specific waiting periods, waiting period\nfor pre-existing disease , Moratorium period etc from the Existing Insurer\nto the Acquiring Insurer in the previous policy.",
+      "text_fingerprint": "ee6b5787616973c473553217334b455e740f3a72e996567244c7ebbff5110f1f",
+      "section": "13",
+      "parent_id": "12",
+      "ordinal": 83,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 8,
+        "page_end": 8,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::14::none::13#84",
+      "clause_id": "13",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "13. Policy/Claim cannot be contested:\nNo policy and claim of health insurance shall be contestable on any grounds of\nnon-disclosure and/or misrepresentation except for established fraud, after the\ncompletion of the Moratorium Period, i.e. 60 months of continuous coverage\nNote :The accrued credits gained under the ported and migrated policies shall be\ncounted for the purpose of calculating the Moratorium period.",
+      "text_fingerprint": "5f312bc8267504f83d71a5d60a8d9a5d3b93eae47f17b69fb83d6f2df1a3514f",
+      "section": "14",
+      "parent_id": null,
+      "ordinal": 84,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 8,
+        "page_end": 8,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::14::none::14#85",
+      "clause_id": "14",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "14. No Claim Bonus:\nThe Insurer may reward the policyholders who do not make claim in the form of\nNo Claim Bonus (NCB). Such NCB shall be paid as per the choice/ express\nconsent of the policyholder in the following forms at the time of every renewal:",
+      "text_fingerprint": "4731e439014b4d64b7cdad067daaeec2166a4a7e75b3ae38d97e3b7c13f3a00e",
+      "section": "14",
+      "parent_id": null,
+      "ordinal": 85,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 8,
+        "page_end": 8,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::14::14::14_a_#86",
+      "clause_id": "14(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a) Cumulative Bonus: Addition in the Sum Insured without an associated\nincrease in premium.\nand/or",
+      "text_fingerprint": "c375c740a4aa9b3e1969fd3063c6c2cba0b6b934bec5ffa2f7e6a591d2f7ec49",
+      "section": "14",
+      "parent_id": "14",
+      "ordinal": 86,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 8,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::15::14::14_b_#87",
+      "clause_id": "14(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b) Discount in renewal Premium",
+      "text_fingerprint": "0aefc42179182de04a64086319cd6027e243cacbe2acf74e4a07d5b247db17f3",
+      "section": "15",
+      "parent_id": "14",
+      "ordinal": 87,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::15::none::15#88",
+      "clause_id": "15",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "15. Approval for Cashless facility:",
+      "text_fingerprint": "a6e3cffe0cf8059a54ba8b7b96ac2abf738cf8e9bcd8f4c227c0db047c9e552c",
+      "section": "15",
+      "parent_id": null,
+      "ordinal": 88,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::15::15::15_a_#89",
+      "clause_id": "15(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. Every insurer shall strive to achieve 100% cashless claim settlement in a\ntime bound manner. The insurers shall endeavor to ensure that the\ninstances of claims being settled through reimbursement are at bare\nminimum and only in exceptional circumstances.",
+      "text_fingerprint": "cb5783397079a95b28569f34b00116d59020abbb08356ec5d48a0459e245607a",
+      "section": "15",
+      "parent_id": "15",
+      "ordinal": 89,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::15::15::15_b_#90",
+      "clause_id": "15(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. Insurer shall decide on the request for cashless authorization immediately\nbut not more than one hour of receipt of request. Necessary systems and\nprocedures shall be put in place by the Insurer immediately and not later\nthan 31st July, 2024.",
+      "text_fingerprint": "e3b6c77f39674acf3d4717a4e0f3d859936bc1ad617ece5c622f85a92fd0b81b",
+      "section": "15",
+      "parent_id": "15",
+      "ordinal": 90,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::15::15::15_c_#91",
+      "clause_id": "15(c)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "c. Insurers may arrange for dedicated Help Desks in physical mode at the\nhospital to deal and assist with the cashless requests.",
+      "text_fingerprint": "c56b6c800a6d5572b7497c8a0c155be9b22b56ef5830ee5c2819deac6c8d84a7",
+      "section": "15",
+      "parent_id": "15",
+      "ordinal": 91,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::16::15::15_d_#92",
+      "clause_id": "15(d)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "d. Insurers shall also provide pre-authorization to the policyholder through\nDigital mode.",
+      "text_fingerprint": "38f350de36edaa48c692983acc833229ce579a3317440b063b19a60244d2b103",
+      "section": "16",
+      "parent_id": "15",
+      "ordinal": 92,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::16::none::16#93",
+      "clause_id": "16",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "16. Final authorization for Discharge from the hospital:",
+      "text_fingerprint": "e4694699aa206829fa98bac6037c67fedfc91ecf358bbbaf7b3967b2dc5e3934",
+      "section": "16",
+      "parent_id": null,
+      "ordinal": 93,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::16::16::16_a_#94",
+      "clause_id": "16(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. Insurer shall grant final authorization within three hours of the receipt of\ndischarge authorization request from the hospital. In no case, the\npolicyholder shall be made to wait to be discharged from the Hospital.",
+      "text_fingerprint": "d3ffc85d53020f38f304260a2ffcd361090c5d0d75bb7095886f8ebf4ba6d972",
+      "section": "16",
+      "parent_id": "16",
+      "ordinal": 94,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::16::16::16_b_#95",
+      "clause_id": "16(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. If there is any delay beyond three hours, the additional amount if any\ncharged by the hospital shall be borne by the insurer from shareholder’s\nfund.",
+      "text_fingerprint": "3607e92120ba7a450e3c462be392b8fb6d47fe02dc4223946c51163005d2582b",
+      "section": "16",
+      "parent_id": "16",
+      "ordinal": 95,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::16::16::16_c_#96",
+      "clause_id": "16(c)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "c. In the event of the death of the policyholder during the treatment, the\ninsurer shall:",
+      "text_fingerprint": "f47e9371dfaba30abca09e9169e2e2f03849107a1aed576c856750254aa53b8c",
+      "section": "16",
+      "parent_id": "16",
+      "ordinal": 96,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::16::16_c_::16_c__i_#97",
+      "clause_id": "16(c)(i)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "i. immediately process the request for claim settlement.",
+      "text_fingerprint": "e59d88942a2dc45d7404c4673ed35f95b3ae60c7c7a2622eff47b6cc9ae7a607",
+      "section": "16",
+      "parent_id": "16(c)",
+      "ordinal": 97,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::17::16_c_::16_c__ii_#98",
+      "clause_id": "16(c)(ii)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "ii. get the mortal remains (dead body) released from the hospital\nimmediately",
+      "text_fingerprint": "0bc164e6f2b3235533b7c6c097491bf547915dc752489ee15912f1be4d61164a",
+      "section": "17",
+      "parent_id": "16(c)",
+      "ordinal": 98,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::17::none::17#99",
+      "clause_id": "17",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "17. Settlement of Claims:",
+      "text_fingerprint": "393eb60101e1cf63668f432d9d7985b77fe58b3ef739811775449e7decd9235a",
+      "section": "17",
+      "parent_id": null,
+      "ordinal": 99,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::17::17::17_a_#100",
+      "clause_id": "17(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a) No claim shall be repudiated without the approval of PMC or a three-\nmember sub-group of PMC called the Claims Review Committee (CRC).",
+      "text_fingerprint": "78f9c52fa0ee02cd11fc64d5f1c133bca80a5c1a31afe7ba07521510fa614942",
+      "section": "17",
+      "parent_id": "17",
+      "ordinal": 100,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::17::17::17_b_#101",
+      "clause_id": "17(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b) In case, the claim is repudiated or disallowed partially, details shall be\nconveyed to the claimant along with full details giving reference to the\nspecific terms and conditions of the policy document.",
+      "text_fingerprint": "79be6a530054a9f974ca00f2c5f64fdb4acaa41439c9b9fa1c7e432d7174383f",
+      "section": "17",
+      "parent_id": "17",
+      "ordinal": 101,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::18::17::17_c_#102",
+      "clause_id": "17(c)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "c) Pursuant to intimation of the claim, Insurers and Third Party Administrators\n(TPAs) shall collect the required documents from the Hospitals.\nPolicyholder shall not be required to submit the documents.",
+      "text_fingerprint": "34c7a4e8b7b9e7c12d5d8cf56fd09491a464226d70df40c0d5ba4f1543f7eba8",
+      "section": "18",
+      "parent_id": "17",
+      "ordinal": 102,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 9,
+        "page_end": 9,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::18::none::18#103",
+      "clause_id": "18",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "18. Claims in respect of multiple Policies held by policyholders:",
+      "text_fingerprint": "acca9fc6d5a739ba1f485a4218a6fdc0d0b051912c4f901d45478712fe22528e",
+      "section": "18",
+      "parent_id": null,
+      "ordinal": 103,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 10,
+        "page_end": 10,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::18::18::18_a_#104",
+      "clause_id": "18(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a) Indemnity Policies:\nA policyholder can file for claim settlement as per his/her choice under any\npolicy. The Insurer of that chosen policy shall be treated as the primary\nInsurer.\nIn case the available coverage under the said policy is less than the\nadmissible claim amount, the primary Insurer shall seek the details of other\navailable policies of the policyholder and shall coordinate with other\nInsurers to ensure settlement of the balance amount as per the policy\nconditions, without causing any hassles to the policyholder.",
+      "text_fingerprint": "f76066b249cde962f1c0971a7826893dad472629aa86e14ba33af36077f307d1",
+      "section": "18",
+      "parent_id": "18",
+      "ordinal": 104,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 10,
+        "page_end": 10,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::19::18::18_b_#105",
+      "clause_id": "18(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b) Benefit based Policies:\nOn occurrence of the insured event, the policyholders can claim from all\nInsurers under all policies.",
+      "text_fingerprint": "35cbe55ded8c0a555f99b73d39a657bc3365b91cadb89acff25098d79f118676",
+      "section": "19",
+      "parent_id": "18",
+      "ordinal": 105,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 10,
+        "page_end": 10,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::none::19#106",
+      "clause_id": "19",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "19. Redressal of Grievances of the Policyholder:\nThe Insurer is required to have robust system of Grievance Redressal Process.\nThe response letter of the Insurer in any grievance shall include the contact details\nof concerned insurance ombudsmen where his/her complaint can be escalated in\ncase, the policyholder is not satisfied by the grievance redressal provided by the\nInsurer.",
+      "text_fingerprint": "27527268e014a9b0912341fe67cbeb2be136f47e59a6e38f48cfe4012737cb40",
+      "section": "20",
+      "parent_id": null,
+      "ordinal": 106,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 10,
+        "page_end": 10,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::none::20#107",
+      "clause_id": "20",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "20. Implementation of Ombudsman Award:\nThe Insurer is required to comply with the award of the Insurance Ombudsman\nwithin 30 days of receipt of award by the Insurer. In case the Insurer does not\nhonour the ombudsman award, a penalty of Rs. 5000/- per day shall be payable\nto the complainant. Such penalty is in addition to the penal interest liable to be\npaid by the Insurer under The Insurance Ombudsman Rules, 2017.\nThe detailed provisions in respect of paras 4,5,7,12,17,18,19 and 20 above will be given\nin the Master Circular issued under IRDAI (Protection of Policyholders’ Interests,\nOperations and Allied Matters of Insurers) Regulations, 2024.\nChapter II: Broad Requirements to be complied with by the Insurer in Health\nInsurance Business",
+      "text_fingerprint": "393eec23e6997d8bbbc672d28802f6eb177189ea29790ac1fa5362377e4b4695",
+      "section": "20",
+      "parent_id": null,
+      "ordinal": 107,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 10,
+        "page_end": 11,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20::20_A_#108",
+      "clause_id": "20(A)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "A. General Principles\nAll Insurers shall ensure the following Principles while conducting Health Insurance\nBusiness:",
+      "text_fingerprint": "0d4f909085bca6e349ec38d2bcabcd9f4bc3ed498190c6ed8fcd6712d1996d70",
+      "section": "20",
+      "parent_id": "20",
+      "ordinal": 108,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 11,
+        "page_end": 11,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20_A_::20_A__I_#109",
+      "clause_id": "20(A)(I)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "I. All the Insurers shall: -",
+      "text_fingerprint": "57fcbc0a5b5a6dbd1f290646963c5ca5fca6d058d954cf331814aec762b1c683",
+      "section": "20",
+      "parent_id": "20(A)",
+      "ordinal": 109,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 11,
+        "page_end": 11,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20::20_1_#110",
+      "clause_id": "20(1)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "(1) Have in place board approved underwriting policy: -",
+      "text_fingerprint": "fa91df51aefcd68e05415ffd316a92e0239bf57c4dc6d2a4f72139c550a1102e",
+      "section": "20",
+      "parent_id": "20",
+      "ordinal": 110,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 11,
+        "page_end": 11,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20_1_::20_1__a_#111",
+      "clause_id": "20(1)(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. Covering its approach and aspects relating to offering health\ninsurance coverage across all ages and medical conditions in line\nwith Para 1 of Chapter I.",
+      "text_fingerprint": "3ca2c22ab7f238273561bb0848508ae8fb65f23cfe73fa774abd7ffc234a45c1",
+      "section": "20",
+      "parent_id": "20(1)",
+      "ordinal": 111,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 11,
+        "page_end": 11,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20_1_::20_1__b_#112",
+      "clause_id": "20(1)(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. That ensure Ayush treatments at par with the other treatments so as\nto provide option to the policyholders to choose treatment of their\nchoice.",
+      "text_fingerprint": "84f562530ae5b9f1f6be2d6a218532543f9551ce4ce4a4f6bcced09e8baff078",
+      "section": "20",
+      "parent_id": "20(1)",
+      "ordinal": 112,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 11,
+        "page_end": 11,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20::20_2_#113",
+      "clause_id": "20(2)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "(2) Have in place board approved policy on quality standards and benchmarks\nfor empanelment of Hospitals and Health Care Providers:",
+      "text_fingerprint": "0fcf9bc7a474f85ed3ec9e3698c7d470a30a47e4e14e0bce8f2ee527850cd235",
+      "section": "20",
+      "parent_id": "20",
+      "ordinal": 113,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 11,
+        "page_end": 11,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20_2_::20_2__a_#114",
+      "clause_id": "20(2)(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. striving to provide 100% cashless services to the policyholders. The\nsaid policy should enable empanelment of all categories of hospitals\nconsidering the affordability of different segments of population",
+      "text_fingerprint": "72a28b93c06c81eb95e7bac9bd29f95fb6ceddeef4f2c9739a4b684002556c68",
+      "section": "20",
+      "parent_id": "20(2)",
+      "ordinal": 114,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 11,
+        "page_end": 11,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20_2_::20_2__b_#115",
+      "clause_id": "20(2)(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. for every situation of treatment including domiciliary hospitalization,\noutpatient treatment (OPD), Day Care and Homecare treatment;",
+      "text_fingerprint": "d62dd6d091c2d6c1bb58dc3e0c7abed0019ecf6d9bcea48efe267308b0e08098",
+      "section": "20",
+      "parent_id": "20(2)",
+      "ordinal": 115,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 11,
+        "page_end": 11,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20::20_3_#116",
+      "clause_id": "20(3)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "(3) Proposal Forms/ Customer Information Sheet (CIS)",
+      "text_fingerprint": "77fe9259a6583f7f12a2bd201ea8b4a549490632763da3be21caa91dc38b0f01",
+      "section": "20",
+      "parent_id": "20",
+      "ordinal": 116,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 11,
+        "page_end": 11,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20_3_::20_3__a_#117",
+      "clause_id": "20(3)(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. Design the proposal forms in simple language and may also\nprovide the proposal form and policy document in the scheduled\nlanguages.",
+      "text_fingerprint": "7368ad164dbd120afd0d0abdb3b39f864cedb9c6ee16449a3b99643e86ee70c7",
+      "section": "20",
+      "parent_id": "20(3)",
+      "ordinal": 117,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 11,
+        "page_end": 11,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20_3_::20_3__b_#118",
+      "clause_id": "20(3)(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. Disseminate information about the products to the prospects and\npolicyholders in a transparent manner. Insurers shall mandatorily\nforward CIS in the specified format and obtain acknowledgement\nof the policyholder.",
+      "text_fingerprint": "982a69f2c862f847b2552a415dcd5afe64d562c37445346443479de92b038321",
+      "section": "20",
+      "parent_id": "20(3)",
+      "ordinal": 118,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 11,
+        "page_end": 11,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20::20_4_#119",
+      "clause_id": "20(4)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "(4) Claims Handling and Settlement process:",
+      "text_fingerprint": "bcdcffd3c5f790c78d06b9134387c46149efe9ac20afaaaa7c0093e08c84781e",
+      "section": "20",
+      "parent_id": "20",
+      "ordinal": 119,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 12,
+        "page_end": 12,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20_4_::20_4__a_#120",
+      "clause_id": "20(4)(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. Have in place well defined claims handling, claim settlement\nprocedures, turnaround times (TATs) for settlement of claims and\npolicy servicing.",
+      "text_fingerprint": "a6f866078af3850018522b5fb9ba06bee64887f099a54e489e189e1e5861295a",
+      "section": "20",
+      "parent_id": "20(4)",
+      "ordinal": 120,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 12,
+        "page_end": 12,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20_4_::20_4__b_#121",
+      "clause_id": "20(4)(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. Constitute a Claims Review Committee (CRC): Either the PMC or\nthree-member sub-group of PMC may act as CRC which shall\nindependently take final decision on repudiation of every claim.",
+      "text_fingerprint": "4f4b5790b9ba6ba93e1a977769e4d0faec76cb6a22a3d082cff965b8ea052528",
+      "section": "20",
+      "parent_id": "20(4)",
+      "ordinal": 121,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 12,
+        "page_end": 12,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20::20_5_#122",
+      "clause_id": "20(5)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "(5) Display on Insurers Website: Display the following prominently on their\nwebsite:",
+      "text_fingerprint": "a6e89d47cab324a565aa887c51feb8f61e5ee36388ace431605691b70898ac95",
+      "section": "20",
+      "parent_id": "20",
+      "ordinal": 122,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 12,
+        "page_end": 12,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20_5_::20_5__a_#123",
+      "clause_id": "20(5)(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. List of the following",
+      "text_fingerprint": "b11dec60469fa87b9dadd7cec3c79ac63a1d88141d8de0049ef8a393f2b2c071",
+      "section": "20",
+      "parent_id": "20(5)",
+      "ordinal": 123,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 12,
+        "page_end": 12,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20_5__a_::20_5__a__i_#124",
+      "clause_id": "20(5)(a)(i)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "i. hospitals/healthcare service providers with whom they have tie\nup for cashless claim settlement",
+      "text_fingerprint": "33363cd07d978d8e951db79d8deb87c1b6e90b180618c1888be01b776bd63552",
+      "section": "20",
+      "parent_id": "20(5)(a)",
+      "ordinal": 124,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 12,
+        "page_end": 12,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20_5__a_::20_5__a__ii_#125",
+      "clause_id": "20(5)(a)(ii)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "ii. hospitals/healthcare service providers which are in the list of\ncommon network of hospitals as referred at para VI of Chapter\n2.",
+      "text_fingerprint": "08344d3b6ff9e2d98d8a3e9db1c0a87ca709a91e9275ff534bf1aa57cd713c32",
+      "section": "20",
+      "parent_id": "20(5)(a)",
+      "ordinal": 125,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 12,
+        "page_end": 12,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20::20_b_#126",
+      "clause_id": "20(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. Specifically indicate that if the policyholder avails services in\nhospitals / healthcare service providers other than the (a) above\nreimbursement of claim will have to be filed with the Insurer",
+      "text_fingerprint": "d0648b601bab299615e2a090ffddb6038d4f72885fc937d08d01d02cb52e48fb",
+      "section": "20",
+      "parent_id": "20",
+      "ordinal": 126,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 12,
+        "page_end": 12,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20::20_c_#127",
+      "clause_id": "20(c)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "c. Procedures to be followed by the policyholder for claim settlement\nunder cashless facility and reimbursement of claims",
+      "text_fingerprint": "f46147225feaf4d703d6cffcccad4d0c0daabdcff2920c9b456894da181e5d32",
+      "section": "20",
+      "parent_id": "20",
+      "ordinal": 127,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 12,
+        "page_end": 12,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20::20_d_#128",
+      "clause_id": "20(d)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "d. Turn Around Time for policy servicing, approvals of cashless as well\nas reimbursement claim settlement",
+      "text_fingerprint": "2ac56c9b04299cfbc9f947cdcb0a71cef17aef24acf3c87967fa2a1cf60938ba",
+      "section": "20",
+      "parent_id": "20",
+      "ordinal": 128,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 12,
+        "page_end": 12,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20::20_e_#129",
+      "clause_id": "20(e)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "e. List of products on offer and products withdrawn",
+      "text_fingerprint": "f97c0120aa19a83e4d0deae633762e990d4896ec275b6253b0f5c51b7e238769",
+      "section": "20",
+      "parent_id": "20",
+      "ordinal": 129,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 12,
+        "page_end": 12,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20::20_6_#130",
+      "clause_id": "20(6)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "(6) Training: Provide periodical training to Intermediaries, distribution channels\nand employees of the Insurers on their products (existing and new), TATs\nin policy servicing, changes in the regulations etc.",
+      "text_fingerprint": "e92f70c730c55a7726426f74a6f30772851a26f80ca7a3e605097afe70c01546",
+      "section": "20",
+      "parent_id": "20",
+      "ordinal": 130,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 12,
+        "page_end": 12,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20::20_7_#131",
+      "clause_id": "20(7)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "(7) Put in place end to end technology solutions so as to ensure an effective,\nefficient and a seamless onboarding of policyholders, renewal of policy,\npolicy servicing, grievance redressal and claim settlement process.",
+      "text_fingerprint": "1b1f05358a18b9b230a481813c03d9dc183acf1d5348d92a507effd2aeec9766",
+      "section": "20",
+      "parent_id": "20",
+      "ordinal": 131,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 12,
+        "page_end": 12,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20_7_::20_7__II_#132",
+      "clause_id": "20(7)(II)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "II. In order to provide cashless claim settlement from the date of\ncommencement of cover, the Insurer shall obtain the details of members of\nthe group from the master policyholder, at the earliest. No claim shall be\ndenied for non-availability of details of members of the group.",
+      "text_fingerprint": "3b9052c8cd6eb4167de8026f248f27e1f755ec1c77830962dcdc732263921aa1",
+      "section": "20",
+      "parent_id": "20(7)",
+      "ordinal": 132,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 13,
+        "page_end": 13,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20_7_::20_7__III_#133",
+      "clause_id": "20(7)(III)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "III. Combi Product: Insurers may offer Health Plus Life Combi products.",
+      "text_fingerprint": "1704d8a0430090a1743d06b50698cad9a431c8d4efd44f30995cd3eb9493e48f",
+      "section": "20",
+      "parent_id": "20(7)",
+      "ordinal": 133,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 13,
+        "page_end": 13,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20_7_::20_7__IV_#134",
+      "clause_id": "20(7)(IV)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "IV. Insurers along with the Insurance Councils may endeavor to -",
+      "text_fingerprint": "3c16fd6adfd8965babc774d47fa34beadd64360acb2cb897ca12b5bf50d27b14",
+      "section": "20",
+      "parent_id": "20(7)",
+      "ordinal": 134,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 13,
+        "page_end": 13,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20::20_a_#135",
+      "clause_id": "20(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. Have in place common empanelment of hospitals/healthcare\nproviders, so that cashless facility can be availed anywhere;",
+      "text_fingerprint": "f3ceadb4785dc027aff8314b8d56aa6ec3c17210dfe2b46a926a945449d9c436",
+      "section": "20",
+      "parent_id": "20",
+      "ordinal": 135,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 13,
+        "page_end": 13,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20::20_b_#136",
+      "clause_id": "20(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. Provide seamless journey to the policyholder at each point of sale,\nservice and claim;",
+      "text_fingerprint": "33541368eaa2ab267708f65083d498cc52a025f449b069d9054efef5e0858802",
+      "section": "20",
+      "parent_id": "20",
+      "ordinal": 136,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 13,
+        "page_end": 13,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::20::20::20_c_#137",
+      "clause_id": "20(c)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "c. Onboard Hospitals and Health Care Providers on National Health\nClaims Exchange (NHCX) for faster payment/ settlement of claims.",
+      "text_fingerprint": "b5dd07926f47c0dc3380bb23de5958fa84f8279d77dfe452e25543e52bcb8e63",
+      "section": "20",
+      "parent_id": "20",
+      "ordinal": 137,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 13,
+        "page_end": 13,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::20::20_B_#138",
+      "clause_id": "20(B)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "B. Performance Monitoring of TPAs",
+      "text_fingerprint": "2106c2cd74f7f54d550d4360393196969b7271b1b410f31009c62a5709f9a9ce",
+      "section": "1",
+      "parent_id": "20",
+      "ordinal": 138,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 13,
+        "page_end": 13,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::none::1#139",
+      "clause_id": "1",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "1. Insurers shall have Board approved criteria",
+      "text_fingerprint": "94cbdacb569d1866a0d38477cd693cbfebf4c38b74513d9a854cdf41ee58abee",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 139,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 2,
+        "page_start": 13,
+        "page_end": 13,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_a_#140",
+      "clause_id": "1(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. for monitoring the",
+      "text_fingerprint": "33ba27711cdd18e2bb367b9d9f4802da90b4214b2ea8d7c9a6738d5af5271929",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 140,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 13,
+        "page_end": 13,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_a_#141",
+      "clause_id": "1(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. performance of TPAs,",
+      "text_fingerprint": "ce597edccbe39011a7020ea363285c88a3617aeacbaecdd15db1cfd98cf73882",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 141,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 13,
+        "page_end": 13,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_b_#142",
+      "clause_id": "1(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. servicing of the customers,",
+      "text_fingerprint": "42ffeae3334b4c4dd9b15a308da2d7bd1d53c315106765d87273d66c0e2a5fc0",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 142,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 13,
+        "page_end": 13,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_c_#143",
+      "clause_id": "1(c)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "c. TATs and service level parameters.\nIn no case, the remuneration of TPAs shall depend upon the Incurred\nClaim Ratio (ICR) of the policies served by the TPAs;",
+      "text_fingerprint": "556bb6268eb6aec99d5a29e72edf14aa613a8166ea734c6a53450a011764307c",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 143,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 13,
+        "page_end": 13,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_b_#144",
+      "clause_id": "1(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. for obtaining feedback from the customers on the settlement of claims;",
+      "text_fingerprint": "969aa9d6b4855e38a4a14e66953215cffe65db32eef5ab9e2639ce556d028a8e",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 144,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 2,
+        "page_start": 13,
+        "page_end": 13,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::1::1_c_#145",
+      "clause_id": "1(c)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "c. for claw back of remuneration/charges paid to TPA based on the\ncustomer feedback. The clawed back amounts shall be passed to the\ncustomer.",
+      "text_fingerprint": "0874c09c5c2709f1f773acbe4fcabd9357a734fb98321551d12ec61d998b78a9",
+      "section": "2",
+      "parent_id": "1",
+      "ordinal": 145,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 13,
+        "page_end": 13,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::none::2#146",
+      "clause_id": "2",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "2. Insurers shall ensure that the payments are made to the TPAs only after\navailing the services and upon full discharge of services by the TPA\nsatisfactorily.",
+      "text_fingerprint": "a97be1410f3e1b175cd06a3cfbbddf3a9916de58957452f2241bfde6d863ee87",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 146,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 3,
+        "page_start": 13,
+        "page_end": 13,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::2::2_C_#147",
+      "clause_id": "2(C)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "C. Product Management Committee and Advertisement Committee",
+      "text_fingerprint": "c76018609026b8aee9d83c4885883a045ba96e7233c8bd8e7a4151461f556be6",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 147,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 14,
+        "page_end": 14,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::2_C_::2_C__I_#148",
+      "clause_id": "2(C)(I)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "I. Product Management Committee(PMC):",
+      "text_fingerprint": "f3ca891ac94eb4c25216444a9a8e8e744f8101cd0d57c9936ac40a6a19a04deb",
+      "section": "1",
+      "parent_id": "2(C)",
+      "ordinal": 148,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 14,
+        "page_end": 14,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::none::1#149",
+      "clause_id": "1",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "1. The PMC shall ensure:",
+      "text_fingerprint": "23402af9f278376d1a3709c6c2137899ca545ccf6c6f27f033126e2a7923d795",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 149,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 3,
+        "page_start": 14,
+        "page_end": 14,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_a_#150",
+      "clause_id": "1(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. that all the matters referred under regulation 6(1)(b) of IRDAI (Insurance\nProducts) Regulations, 2024 are complied with;",
+      "text_fingerprint": "1eb8121e30741f4c0d42e59b3793b02f8b2f3f7947d2a0904ce7236fa028612e",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 150,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 2,
+        "page_start": 14,
+        "page_end": 14,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_b_#151",
+      "clause_id": "1(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. compliance with circulars, guidance, if any, issued / communicated by the\nCompetent Authority;",
+      "text_fingerprint": "7a1348e8d3ddd794e8d21d2d17af14c4e548bc90c058d72be090494a006da0bf",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 151,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 3,
+        "page_start": 14,
+        "page_end": 14,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::1::1_c_#152",
+      "clause_id": "1(c)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "c. that the benefits reflecting in sales literature, terms and conditions reflecting\nin policy document shall be consistent with the design approved;",
+      "text_fingerprint": "e9a6acb7d0b8a7e6306b2d4755cc1ebee3591bf2c31c120645f696f50ff9bded",
+      "section": "2",
+      "parent_id": "1",
+      "ordinal": 152,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 2,
+        "page_start": 14,
+        "page_end": 14,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::none::2#153",
+      "clause_id": "2",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "2. The PMC shall be constituted with Appointed Actuary (AA), Chief Marketing /\nDistribution Officer, Chief Investment Officer, Chief Technology Officer, and Chief\nCompliance Officer of the Insurer as members. In addition to the above, the Insurer\nmay include other members of its senior management in the PMC as members or\nas invitees (refer under 6(1)(b) of IRDAI (Insurance Products) Regulation, 2024).",
+      "text_fingerprint": "c2cd796becae6f8daf6f9c847efb56949429cc6befef562ba5e6036a9a7d9ecd",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 153,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 4,
+        "page_start": 14,
+        "page_end": 14,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::none::3#154",
+      "clause_id": "3",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "3. The PMC shall carry out proper due diligence and record its concurrence/sign off\non various product related risks (such as risks related to capital requirements,\nprofitability, underwriting, reinsurance etc.) before approval of the product by PMC.",
+      "text_fingerprint": "fd867ade8b774c1714a4aa6be200b9a032cde3c2949fabfee9c4aa898f2da663",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 154,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 3,
+        "page_start": 14,
+        "page_end": 14,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::5::none::4#155",
+      "clause_id": "4",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "4. The quorum for the PMC shall be three members in addition to Appointed\nActuary",
+      "text_fingerprint": "6c510b235d0101dda1682577858961bbeca9bebdf779dd4776099d1792ab0531",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 155,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 4,
+        "page_start": 14,
+        "page_end": 14,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::5::none::5#156",
+      "clause_id": "5",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "5. The CEO of the Insurer shall have an overall responsibility for ensuring that a\nrobust due diligence process is in place to mitigate risks arising from the products\nand shall countersign the relevant certifications.",
+      "text_fingerprint": "281a7b55b3579f1a755e4fe2a30284345a8689273ba17472c162d19c881ddd54",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 156,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 2,
+        "page_start": 14,
+        "page_end": 14,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::5::5_II_#157",
+      "clause_id": "5(II)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "II. The Advertisement Committee (AC):",
+      "text_fingerprint": "eba5223fe02a06ff9564a962e7ab5511481129800d3a35c6b3daf392cc2d4ddf",
+      "section": "1",
+      "parent_id": "5",
+      "ordinal": 157,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 14,
+        "page_end": 14,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::none::1#158",
+      "clause_id": "1",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "1. The AC shall approve every advertisement of the Insurer in compliance with the\nprovisions of IRDAI (Protection of Policyholders’ Interests, Operations and Allied\nMatters of Insurers) Regulations, 2024 and Master Circular issued thereunder.",
+      "text_fingerprint": "9e6848f3213c61c6cc69f745770d28bb36fb355fa64019d252193a8ca410244b",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 158,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 4,
+        "page_start": 14,
+        "page_end": 14,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::none::2#159",
+      "clause_id": "2",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "2. The AC shall be constituted with a minimum of two Key Management Persons\n(KMP), three Senior Management Officials one level below the KMP and a\npermanent invitee from PMC of the Insurer (refer under 6(1)(c) of IRDAI\n(Insurance Products) Regulation, 2024).",
+      "text_fingerprint": "f1fbea61640b38761868a80a2b63daa766a0b4da0f5d22a977b795dea541b068",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 159,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 5,
+        "page_start": 14,
+        "page_end": 14,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::none::3#160",
+      "clause_id": "3",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "3. The quorum for the AC shall be 3 members including one KMP and the\npermanent invitee from PMC",
+      "text_fingerprint": "2d5bb8668ff90591ae3f00cec6730d59da65d1fa420ae99c1dfc01b265bd545d",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 160,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 4,
+        "page_start": 14,
+        "page_end": 14,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::3::3_D_#161",
+      "clause_id": "3(D)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "D. Product Filing",
+      "text_fingerprint": "956aa0d744371e21ea2b6f66e2294161a0e7de63bc001c7cd70cf629e8a74bbd",
+      "section": "3",
+      "parent_id": "3",
+      "ordinal": 161,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 15,
+        "page_end": 15,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::3_D_::3_D__I_#162",
+      "clause_id": "3(D)(I)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "I. Product Filing Procedure with PMC",
+      "text_fingerprint": "e4c80821cae118725fa57447e3283224914f5c02e61443503608e70573ff2199",
+      "section": "1",
+      "parent_id": "3(D)",
+      "ordinal": 162,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 15,
+        "page_end": 15,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::none::1#163",
+      "clause_id": "1",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "1. Any new product or Rider or Add-on or modification of an existing Individual\nproduct or Rider or Add-on shall be approved by the Product Management\nCommittee (PMC) of the Insurer.",
+      "text_fingerprint": "6830c055d4cb63162fd24b380db0a089ec5864c0e90f5c201fb444346df7e2f2",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 163,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 5,
+        "page_start": 15,
+        "page_end": 15,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::none::2#164",
+      "clause_id": "2",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "2. Insurers shall file the proposed name of the product, date of approval by PMC as\nper the Format at Annexure-2 and shall obtain the Unique Identification Number\n(UIN). However, Life insurers may obtain UIN as per the procedure applicable to\nLife insurance products.",
+      "text_fingerprint": "f39a2df4c8db08564a653ca51f2d8c9279fba600472f1a565565185d37c0db85",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 164,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 6,
+        "page_start": 15,
+        "page_end": 15,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::none::3#165",
+      "clause_id": "3",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "3. Insurers shall maintain details of the",
+      "text_fingerprint": "8a79c844bc47ff523e690cd4c851c71c9bed78df4a0945d191f0981905aa10da",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 165,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 5,
+        "page_start": 15,
+        "page_end": 15,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::3::3_a_#166",
+      "clause_id": "3(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "(a) individual products /Riders/Add-Ons in the specified Form - IRDAI –HIP\n(Annexure - 3).",
+      "text_fingerprint": "fae374af19bc1cc9d5cdd9f0eaaf38d13b5a41b0e3bb84b6a66fa55362f471b8",
+      "section": "3",
+      "parent_id": "3",
+      "ordinal": 166,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 15,
+        "page_end": 15,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::3::3_b_#167",
+      "clause_id": "3(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "(b) Group products (including Government Sponsored Schemes) in the Form\nIRDAI-HLTGRP (Annexure-4)",
+      "text_fingerprint": "e6fa51b91e4e482174eb62df1139eb8aecc345ddfc858af4cc6b00f5c5fbf9e0",
+      "section": "4",
+      "parent_id": "3",
+      "ordinal": 167,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 15,
+        "page_end": 15,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::5::none::4#168",
+      "clause_id": "4",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "4. All categories of the products, namely, Health plus Life Combi Products and Health\nPackage Products are also allowed to be launched under the above procedure\nstated in paras (1), (2) and (3).",
+      "text_fingerprint": "50a24da15356f251e607f4a985a62ccb4629c13eb289a70fc3861aa0e2b3fa6b",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 168,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 5,
+        "page_start": 15,
+        "page_end": 15,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::6::none::5#169",
+      "clause_id": "5",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "5. Insurers shall not alter the contents of the products without following due process\nof modification specified under para (1).",
+      "text_fingerprint": "6a922af06f66cc5bc10f8ed42ad91168aba307f749e3ef3085705a3ef435fdf4",
+      "section": "6",
+      "parent_id": null,
+      "ordinal": 169,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 3,
+        "page_start": 15,
+        "page_end": 15,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::7::none::6#170",
+      "clause_id": "6",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "6. Modification of an existing product shall be approved by PMC. An Application as\nspecified at Annexure 3 (Form - IRDAI –HIP) of this Circular shall be filed with\nPMC.",
+      "text_fingerprint": "027fa23b8acf474f6bc60a9d486af58ef42cd98afe11468fc3b5db9fcd3f3ee6",
+      "section": "7",
+      "parent_id": null,
+      "ordinal": 170,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 2,
+        "page_start": 15,
+        "page_end": 15,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::7::none::7#171",
+      "clause_id": "7",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "7. If an Insurer does not launch the product or modified product within a period of 30\ndays from the date of generation of UIN, the Insurer shall be required to undertake\nthe process for obtaining approvals of the product or the modification afresh from\nthe PMC.",
+      "text_fingerprint": "bd0783adae17f8e0da55c38746c65c2c46a592cec9c6c83af446ce908de26218",
+      "section": "7",
+      "parent_id": null,
+      "ordinal": 171,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 15,
+        "page_end": 15,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::7::7_II_#172",
+      "clause_id": "7(II)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "II. Withdrawal of Products",
+      "text_fingerprint": "cd856d7f50fb7c291d5e5a403d6a557a3d19a9f6080083d70d65402b2374c2ae",
+      "section": "1",
+      "parent_id": "7",
+      "ordinal": 172,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 15,
+        "page_end": 15,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::none::1#173",
+      "clause_id": "1",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "1. Where Insurers wish to withdraw any product(s), add-on(s), rider(s), the same shall\nbe informed vide Form IRDAI-HPW (Annexure – 5) within 30 (thirty) days from the\ndate of withdrawal.",
+      "text_fingerprint": "06f6ff2913114613836b730c1491f86c2d8a2caf4708829437dc0b1b64dead59",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 173,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 6,
+        "page_start": 15,
+        "page_end": 15,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::none::2#174",
+      "clause_id": "2",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "2. The decision to withdraw any Health Insurance product /add-on/rider shall be taken\nby the PMC. The reason for withdrawal of the product shall be clearly documented\nand filed with the PMC.",
+      "text_fingerprint": "87b41c6dafc07ca0804300365e7c9055f0ee7c812c1509edffc06dac014eef0b",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 174,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 7,
+        "page_start": 15,
+        "page_end": 15,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::4::none::3#175",
+      "clause_id": "3",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "3. The Policy document shall clearly indicate the possibility of withdrawal of the\nproduct/add-on/rider in future and suitable options that would be made available\nto the policyholder on withdrawal of the products.",
+      "text_fingerprint": "3bfaee17aa1cfa343b72a26ff453b5f7b35e64471bcba36164ee47955b22946c",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 175,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 6,
+        "page_start": 16,
+        "page_end": 16,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::5::none::4#176",
+      "clause_id": "4",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "4. A withdrawn Individual Health Insurance product/add-on/rider shall not be offered\nto new customers after the date of the withdrawal.",
+      "text_fingerprint": "0424bd6dbd4d5ccd6ce44453b6ba0a6066cc3b5571bea2854dd8defdc43a0b1e",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 176,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 6,
+        "page_start": 16,
+        "page_end": 16,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::5::none::5#177",
+      "clause_id": "5",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "5. The existing customers of a withdrawn product shall be provided the following\noptions:",
+      "text_fingerprint": "c71ca01d5b21efbad3de53da134015fbc2fb8b30f259e25034f826a62557f5bd",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 177,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 4,
+        "page_start": 16,
+        "page_end": 16,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::5::5::5_a_#178",
+      "clause_id": "5(a)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "a. A one-time option to renew the existing product, if renewal falls within the\n90 days from the date of withdrawal of the product; or",
+      "text_fingerprint": "976cad47f63029c1064458389e9fb6b6aec4a0ae6212ba6d9f66ad950167696f",
+      "section": "5",
+      "parent_id": "5",
+      "ordinal": 178,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 16,
+        "page_end": 16,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::6::5::5_b_#179",
+      "clause_id": "5(b)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "b. Migrate to any other suitable product (any other existing product or modified\nversion of the withdrawn product) as per the choice of the policyholder",
+      "text_fingerprint": "7d321769824a924013cdd66b302c6c5a86e4b0a7bf89f21d04677271534da41b",
+      "section": "6",
+      "parent_id": "5",
+      "ordinal": 179,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 16,
+        "page_end": 16,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::7::none::6#180",
+      "clause_id": "6",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "6. Any Individual or Group Health Insurance Product offered with a term exceeding\none year, shall be continued on the agreed terms for all the existing policyholders\nfor the entire policy term.\nProvided in case of Group Health Insurance Product, the PMC shall put in place\nguidelines for withdrawal. The guidelines, inter alia, shall address the basis of the\nwithdrawal, the notice period to be made available to the Master Policyholder,\noptions to be offered if any, to the Master Policyholder and/or the insured members\nof the Group.",
+      "text_fingerprint": "dc769b247d28f6c3385a33ee2e23383b2d2e3a883ecbaac4c7c5cdc6b2f7991a",
+      "section": "7",
+      "parent_id": null,
+      "ordinal": 180,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 3,
+        "page_start": 16,
+        "page_end": 16,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::8::none::7#181",
+      "clause_id": "7",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "7. All the distribution channels shall be informed about the withdrawal of a product\nwell in advance.",
+      "text_fingerprint": "4f74dac60052f7ff881c3e57f7cd074b0bf27cf753704f331ef8292e811b5bdb",
+      "section": "8",
+      "parent_id": null,
+      "ordinal": 181,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 2,
+        "page_start": 16,
+        "page_end": 16,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::9::none::8#182",
+      "clause_id": "8",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "8. Any premiums or deposit received towards the product that is withdrawn, but\nwhere no policy has been issued, shall be refunded to the policyholders\nimmediately. Such monies shall not be adjusted for issuance of any other policies\nexcept with specific consent of the policyholder and the consent of the policyholder\nshall be recorded in written or digital mode.",
+      "text_fingerprint": "fca9699b3194db14a6bbb3c249bcbc6eba4d4baab3611b6d63390bd93ba2ecb9",
+      "section": "9",
+      "parent_id": null,
+      "ordinal": 182,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 16,
+        "page_end": 16,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::9::none::9#183",
+      "clause_id": "9",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "9. Insurers shall also put in place measures for immediate withdrawal of sales\nliterature, prospectus and publicity material that is issued in respect of the product\nwithdrawn.\nChapter III: Miscellaneous Provisions",
+      "text_fingerprint": "86396887b06d4dfd0c6ca7d4eeddc96c30fd20baa4893b5a9bb44de369386e03",
+      "section": "9",
+      "parent_id": null,
+      "ordinal": 183,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 1,
+        "page_start": 16,
+        "page_end": 17,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::9::9_I_#184",
+      "clause_id": "9(I)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "I. Model Product for Persons with Disabilities (PWD), Persons afflicted with\nHIV/AIDS, and those with Mental Illness:",
+      "text_fingerprint": "afd7c3c45fbfb53c4aa7d2ef3f77c38bf0a23c56eab4646d8603d47c7794ba0a",
+      "section": "1",
+      "parent_id": "9",
+      "ordinal": 184,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 17,
+        "page_end": 17,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::none::1#185",
+      "clause_id": "1",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "1. All general and health Insurers shall offer a specific cover for Persons with\nDisabilities (PWD), persons affected with HIV/AIDS, and those with mental\nillness in compliance with the following provisions;",
+      "text_fingerprint": "af9c69ed81a19dcc16ad8e0da80f418363ba3c199e739c2e50be2b1d39ad1c10",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 185,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 7,
+        "page_start": 17,
+        "page_end": 17,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_I_#186",
+      "clause_id": "1(I)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "I. Section 21(4) of The Mental Healthcare Act, 2017;",
+      "text_fingerprint": "5a76e905d18a13a602339ae24fded7e8eabf0cad2fa41ca7690a36b0795d6d0a",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 186,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 17,
+        "page_end": 17,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::1::1_II_#187",
+      "clause_id": "1(II)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "II. Section 3 of The Rights of Persons with Disabilities Act, 2016; and",
+      "text_fingerprint": "5ca525435579ef7ca52057b1ed36ef89307043dcf5b6cd966efe567ed761df7a",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 187,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 17,
+        "page_end": 17,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::1::1_III_#188",
+      "clause_id": "1(III)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "III. Section 3(j) of The HIV and AIDS (Prevention and Control) Act, 2017;",
+      "text_fingerprint": "c3469daf0fe650cdf30af4661d1c98f8f9114d83c9b89cdcb996e0ef20fc997e",
+      "section": "2",
+      "parent_id": "1",
+      "ordinal": 188,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 17,
+        "page_end": 17,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::none::2#189",
+      "clause_id": "2",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "2. A model product setting out the minimum scope and parameters for design of\nthe product is as per Cir. No. IRDAI/HLT/CIR/MISC/58/2/2023 dated 27.02.2023\nand the CIS shall be as per the format attached at Annexure 1. Insurers may\nwiden the scope of the product but in no case the scope of the product can be\nnarrowed down.",
+      "text_fingerprint": "d3afc674dd91e5c50b0b79899e754676b0ee8618612c5c13ee709c7000b07f63",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 189,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 8,
+        "page_start": 17,
+        "page_end": 17,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::1::2::2_II_#190",
+      "clause_id": "2(II)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "II. Ayushman Bharat Health Account (ABHA) number:",
+      "text_fingerprint": "7db5727508104d018e2a9bb2693a429f2e5ca343f2df067adf500c27bad88e67",
+      "section": "1",
+      "parent_id": "2",
+      "ordinal": 190,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 17,
+        "page_end": 17,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::2::none::1#191",
+      "clause_id": "1",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "1. “Ayushman Bharat Health Account” (ABHA) number is a hassle-free method of\naccessing and sharing health records digitally. It enables interaction with\nparticipating healthcare providers, and allows to receive digital lab reports,\nprescriptions and diagnosis seamlessly from verified healthcare professionals\nand health service providers.",
+      "text_fingerprint": "c38bbe84b21f4b45cb06f815f05da5f1ed63b0b24d79f189d679ffa549583c30",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 191,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 8,
+        "page_start": 17,
+        "page_end": 17,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::none::2#192",
+      "clause_id": "2",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "2. With specific consent of the policyholder, Insurers may facilitate creation of\nABHA number as per procedures laid down.",
+      "text_fingerprint": "a968fc1700339b57e11685ded8c5f0672bbe36fd9c5b07d83c9de95e4aa2b3e2",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 192,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 9,
+        "page_start": 17,
+        "page_end": 17,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::none::3#193",
+      "clause_id": "3",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "3. Further, express consent of the policyholder shall be obtained for sharing of\nmedical records and any other related information in every instance.",
+      "text_fingerprint": "5ecc660c53cf2a54d32cb72912b1f69cf437954f8d004995bfef96e10e5c6e6b",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 193,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 7,
+        "page_start": 17,
+        "page_end": 17,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::3::3_III_#194",
+      "clause_id": "3(III)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "III. Submission of Returns:\nInsurers shall submit periodic returns on Premium, claims etc. as per the provisions\nof the master circular on submission of returns issued by the Competent Authority.",
+      "text_fingerprint": "3ee91d47eb890234b1929a0c8484949bc262c4f4382363f81f7f353bcb1c44f4",
+      "section": "3",
+      "parent_id": "3",
+      "ordinal": 194,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 17,
+        "page_end": 17,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_real::3::3::3_IV_#195",
+      "clause_id": "3(IV)",
+      "doc_id": "mc_real",
+      "version_num": 1,
+      "text": "IV. Repeal of the Guidelines /Circulars:\nThis Circular supersedes all the Guidelines/Circulars listed in Annexure-6.\n****",
+      "text_fingerprint": "d4a7d8bbd5fb7755514666900a2c6054a0eebe2a0a0b6f81d24c99ae112d4d17",
+      "section": "3",
+      "parent_id": "3",
+      "ordinal": 195,
+      "metadata": {
+        "source_doc": "5._master_circular_on_health_insurance_business_2024.pdf",
+        "occurrence_index": 0,
+        "page_start": 17,
+        "page_end": 17,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "5._master_circular_on_health_insurance_business_2024.pdf",
+    "source": "upload",
+    "user_id": "user_35c7ee134eb747f0c935b66b",
+    "family_id": "mc_real",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "Master Circular on Health Insurance Business",
+      "document_type": "master_circular",
+      "declared_type": "policy",
+      "issuer": "IRDAI",
+      "identifiers": [
+        "IRDAI/HLT/CIR/PRO/84/5/2024"
+      ],
+      "primary_identifier": "IRDAI/HLT/CIR/PRO/84/5/2024",
+      "cited_identifiers": [],
+      "issue_dates": [
+        "29.05.2024"
+      ],
+      "effective_dates": [],
+      "clause_references": [
+        "section 14(2)(e)",
+        "section 34",
+        "Regulation 7",
+        "Chapter D",
+        "Chapter I",
+        "Chapter II",
+        "Chapter III",
+        "Para 1",
+        "para VI",
+        "Chapter 2",
+        "regulation 6(1)(b)",
+        "Section 21(4)",
+        "Section 3",
+        "Section 3(j)"
+      ],
+      "warnings": [
+        "Annexure/table cue found, but no structured multi-cell table was extracted from this page."
+      ],
+      "relationship_evidence": [
+        {
+          "relationship": "REFERENCES",
+          "target_identifier": "IRDAI/HLT/CIR/MISC/58/2/2023",
+          "evidence": "the product is as per Cir. No. IRDAI/HLT/CIR/MISC/58/2/2023 dated 27.02.2023",
+          "confidence": "explicit_identifier_reference"
+        }
+      ],
+      "filename": "5._master_circular_on_health_insurance_business_2024.pdf",
+      "page_count": 17,
+      "tables": [
+        {
+          "page": 3,
+          "table_index": 1,
+          "row_index": 1,
+          "cells": [
+            "Sl No.",
+            "Ref/Chapter",
+            "Description",
+            "Page no."
+          ]
+        },
+        {
+          "page": 3,
+          "table_index": 1,
+          "row_index": 2,
+          "cells": [
+            "1.",
+            "",
+            "Effective date",
+            "4"
+          ]
+        },
+        {
+          "page": 3,
+          "table_index": 1,
+          "row_index": 3,
+          "cells": [
+            "2.",
+            "Chapter I",
+            "General Information for the Policy Holder/Prospect/Customer",
+            "4"
+          ]
+        },
+        {
+          "page": 3,
+          "table_index": 1,
+          "row_index": 4,
+          "cells": [
+            "3.",
+            "Chapter II",
+            "Broad Requirements to be complied with by the Insurer for offering Health Insurance Business: A. General Principles B. Performance Monitoring of TPAs C. Product Management Committee and Advertisement Committee D. Product Filing",
+            "11 13 14 15"
+          ]
+        },
+        {
+          "page": 3,
+          "table_index": 1,
+          "row_index": 5,
+          "cells": [
+            "4.",
+            "Chapter III",
+            "Miscellaneous Provisions: I. Model Product for Persons with Disabilities, Persons afflicted with HIV/AIDS and those with Mental Illness II. Ayushman Bharat Health Account (ABHA) number III. Submission of Returns IV. Repeal of Guidelines and Circulars",
+            "17 17 17 17"
+          ]
+        },
+        {
+          "page": 6,
+          "table_index": 1,
+          "row_index": 1,
+          "cells": [
+            "4)",
+            "Customer Information Sheet (CIS): CIS is to be provided with every policy in the format as given in Annexure 1. It is a document provided by the Insurer along with the policy document that explains in simple words, basic features of a policy at one place. The CIS shall a) be provided to every policyholder in case of both Individual Insurance policy holder as well as a Member of Group Insurance Policy. b) have details like i. type of insurance, ii. sum Insured, iii. coverage provided, iv. summary of exclusions which policy does not cover, v. sub-limits (a pre-defined limit above which insurance company will not pay), vi. deductibles (specified amount upto which an insurance company will not pay any claim/which will be deducted from total claim, if the claim amount is more than the specified amount), vii. waiting period(s) (time period during which specified diseases/ treatments are not covered), and viii. certain important things such as Free Look Period, Policy Renewal, Migration, Portability and Moratorium Period. c) contain information regarding the Claims Procedure, Policy Servicing and Grievance Redressal Mechanism including contact details of Insurance Ombudsman of appropriate jurisdiction. Acknowledgment in physical or digital will have to be obtained from the Policyholder. On request, CIS will be made available in local language."
+          ]
+        },
+        {
+          "page": 6,
+          "table_index": 1,
+          "row_index": 2,
+          "cells": [
+            "5)",
+            "Free Look Period: A period of 30 days (from the date of receipt of the policy document) is available to the policyholder to review the terms and conditions of the policy. If he/she is not satisfied with any of the terms and conditions, he/she has the option to cancel his/her policy. This option is available in case of policies with a term of one year or more."
+          ]
+        },
+        {
+          "page": 6,
+          "table_index": 1,
+          "row_index": 3,
+          "cells": [
+            "6)",
+            "Cancellation of indemnity based health insurance policy by the policyholder: The policyholder may cancel his/her policy at any time during the term, by giving 7 days notice in writing. The Insurer shall"
+          ]
+        }
+      ],
+      "source_file": "data\\source_documents\\d0f4b1a00656d1627d3b\\22da0ea6682b5e7581f59161\\v1_5._master_circular_on_health_insurance_business_2024.pdf",
+      "extraction_sidecar": "data\\source_documents\\d0f4b1a00656d1627d3b\\22da0ea6682b5e7581f59161\\v1_5._master_circular_on_health_insurance_business_2024.pdf.extraction.json"
+    },
+    "source_file": "data\\source_documents\\d0f4b1a00656d1627d3b\\22da0ea6682b5e7581f59161\\v1_5._master_circular_on_health_insurance_business_2024.pdf"
+  }
+}

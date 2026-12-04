@@ -52,9 +52,13 @@ class UploadPipelineService:
                     "type": "regulatory" if doc in reg_docs else "policy"
                 })
 
-            # 2. Ingest into Vector Store
-            self.session_store.initialize_store(texts, metadatas)
-            logger.info("Vector store initialization complete.")
+            # 2. Ingest into Vector Store (non-fatal fallback if store/embedder fails)
+            if texts:
+                try:
+                    self.session_store.initialize_store(texts, metadatas)
+                    logger.info("Vector store initialization complete.")
+                except Exception as vs_exc:
+                    logger.warning(f"Vector store initialization warning for session {session_id}: {vs_exc}")
 
             # 3. Trigger Zero-Time Graph Ingestion (Heavy LLM lifting happens here)
             report = self.graph_pipeline.ingest(

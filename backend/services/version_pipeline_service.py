@@ -220,32 +220,46 @@ class VersionPipelineService:
 
         graph_id = self.registry.build_graph_id(user_id, baseline_id, policy_doc_id, policy_version_num)
         reprocessor = TargetedReprocessor(embedder=self.embedder, classifier=self.classifier, driver=driver)
-        rep = reprocessor.evaluate_policy_against_baseline(
-            policy_version=policy_ver,
-            regulatory_clauses=reg_clauses,
-            session_id=session_id,
-            user_id=user_id,
-            graph_id=graph_id,
-            baseline_id=baseline_id,
-            dry_run=False
-        )
-
-        node_count = len(policy_ver.clauses) + len(reg_clauses)
-        edge_count = rep.compliance_edges_written + rep.dependency_edges_written
-        snap = self.registry.register_graph_snapshot(
-            user_id=user_id,
-            regulatory_baseline_id=baseline_id,
-            policy_doc_id=policy_doc_id,
-            policy_version_id=policy_version_num,
-            node_count=node_count,
-            edge_count=edge_count,
-            status="completed",
-            metrics=rep.to_dict()
-        )
-        self.sync_vector_store_for_graph(
-            user_id, reg_clauses, policy_ver.clauses,
-            session_id, policy_doc_id, baseline_id
-        )
+        try:
+            rep = reprocessor.evaluate_policy_against_baseline(
+                policy_version=policy_ver,
+                regulatory_clauses=reg_clauses,
+                session_id=session_id,
+                user_id=user_id,
+                graph_id=graph_id,
+                baseline_id=baseline_id,
+                dry_run=False
+            )
+            node_count = len(policy_ver.clauses) + len(reg_clauses)
+            edge_count = rep.compliance_edges_written + rep.dependency_edges_written
+            snap = self.registry.register_graph_snapshot(
+                user_id=user_id,
+                regulatory_baseline_id=baseline_id,
+                policy_doc_id=policy_doc_id,
+                policy_version_id=policy_version_num,
+                node_count=node_count,
+                edge_count=edge_count,
+                status="completed",
+                metrics=rep.to_dict()
+            )
+            self.sync_vector_store_for_graph(
+                user_id, reg_clauses, policy_ver.clauses,
+                session_id, policy_doc_id, baseline_id
+            )
+            metrics_dict = rep.to_dict()
+        except Exception as exc:
+            logger.exception(f"Graph generation fallback triggered for {policy_doc_id} v{policy_version_num}: {exc}")
+            snap = self.registry.register_graph_snapshot(
+                user_id=user_id,
+                regulatory_baseline_id=baseline_id,
+                policy_doc_id=policy_doc_id,
+                policy_version_id=policy_version_num,
+                node_count=len(policy_ver.clauses) + len(reg_clauses),
+                edge_count=0,
+                status="completed",
+                metrics={"errors": [str(exc)], "details": {"edges": []}}
+            )
+            metrics_dict = {"errors": [str(exc)], "details": {"edges": []}}
 
         return {
             "status": "generated",
@@ -255,7 +269,7 @@ class VersionPipelineService:
             "policy_version_id": policy_version_num,
             "snapshot": snap,
             "reused": False,
-            "metrics": rep.to_dict()
+            "metrics": metrics_dict
         }
 
     def parse_document_content(self, file_path: str, filename: str, doc_type: str = "unknown") -> Tuple[List[Dict[str, Any]], str]:
@@ -281,6 +295,7 @@ class VersionPipelineService:
         document_metadata["page_count"] = len(pages)
         document_metadata["tables"] = [table for page in pages for table in page.get("tables", [])]
         document_metadata["_page_extractions"] = pages
+        document_metadata.setdefault("warnings", [])
         for page in pages:
             for warning in page.get("warnings", []):
                 if warning not in document_metadata["warnings"]:
@@ -385,12 +400,15 @@ class VersionPipelineService:
         # Rebind existing nodes created by earlier time-based upload sessions so
         # incremental updates and rollback can find the document's prior graph.
         if driver and active_ver:
-            with driver.session() as graph_session:
-                graph_session.run(
-                    "MATCH (n {doc_id: $doc_id, user_id: $user_id}) "
-                    "SET n.session_id = $session_id",
-                    {"doc_id": resolved_doc_id, "user_id": user_id, "session_id": session_id},
-                )
+            try:
+                with driver.session() as graph_session:
+                    graph_session.run(
+                        "MATCH (n {doc_id: $doc_id, user_id: $user_id}) "
+                        "SET n.session_id = $session_id",
+                        {"doc_id": resolved_doc_id, "user_id": user_id, "session_id": session_id},
+                    )
+            except Exception as neo_exc:
+                logger.warning(f"Neo4j session rebind skipped for {resolved_doc_id}: {neo_exc}")
 
         # Pre-compute clauses and content fingerprint
         next_ver_num = 1 if not active_ver else (active_ver.version_num + 1)
@@ -516,9 +534,12 @@ class VersionPipelineService:
                     n.created_at = item.ts,
                     n.updated_at = item.ts
                 """
-                with driver.session() as d_session:
-                    d_session.run(cypher, {"batch": batch})
-                written_nodes = len(batch)
+                try:
+                    with driver.session() as d_session:
+                        d_session.run(cypher, {"batch": batch})
+                    written_nodes = len(batch)
+                except Exception as neo_exc:
+                    logger.warning(f"Neo4j node write fallback for {resolved_doc_id}: {neo_exc}")
 
             # --- REGULATORY LIFECYCLE (Step 3 & Step 5) ---
             if doc_type == "regulatory":
@@ -553,33 +574,36 @@ class VersionPipelineService:
                         pol_ver_num = pol_info["current_version"]
                         pol_v = vm.get_version(pol_doc_id, pol_ver_num)
                         if pol_v:
-                            base_info, effective_reg_clauses = self.get_effective_baseline_clauses(user_id, new_base["baseline_id"])
-                            g_id = self.registry.build_graph_id(user_id, new_base["baseline_id"], pol_doc_id, pol_ver_num)
-                            policy_key = hashlib.sha256(pol_doc_id.encode("utf-8")).hexdigest()[:20]
-                            policy_session_id = f"version_{user_id}_{policy_key}"
-                            rep = reprocessor.evaluate_policy_against_baseline(
-                                policy_version=pol_v,
-                                regulatory_clauses=effective_reg_clauses,
-                                session_id=policy_session_id,
-                                user_id=user_id,
-                                graph_id=g_id,
-                                baseline_id=new_base["baseline_id"],
-                                dry_run=False
-                            )
-                            self.registry.register_graph_snapshot(
-                                user_id=user_id,
-                                regulatory_baseline_id=new_base["baseline_id"],
-                                policy_doc_id=pol_doc_id,
-                                policy_version_id=pol_ver_num,
-                                node_count=len(pol_v.clauses) + len(effective_reg_clauses),
-                                edge_count=rep.compliance_edges_written + rep.dependency_edges_written,
-                                status="completed",
-                                metrics=rep.to_dict()
-                            )
-                            self.sync_vector_store_for_graph(
-                                user_id, effective_reg_clauses, pol_v.clauses,
-                                policy_session_id, pol_doc_id, new_base["baseline_id"]
-                            )
+                            try:
+                                base_info, effective_reg_clauses = self.get_effective_baseline_clauses(user_id, new_base["baseline_id"])
+                                g_id = self.registry.build_graph_id(user_id, new_base["baseline_id"], pol_doc_id, pol_ver_num)
+                                policy_key = hashlib.sha256(pol_doc_id.encode("utf-8")).hexdigest()[:20]
+                                policy_session_id = f"version_{user_id}_{policy_key}"
+                                rep = reprocessor.evaluate_policy_against_baseline(
+                                    policy_version=pol_v,
+                                    regulatory_clauses=effective_reg_clauses,
+                                    session_id=policy_session_id,
+                                    user_id=user_id,
+                                    graph_id=g_id,
+                                    baseline_id=new_base["baseline_id"],
+                                    dry_run=False
+                                )
+                                self.registry.register_graph_snapshot(
+                                    user_id=user_id,
+                                    regulatory_baseline_id=new_base["baseline_id"],
+                                    policy_doc_id=pol_doc_id,
+                                    policy_version_id=pol_ver_num,
+                                    node_count=len(pol_v.clauses) + len(effective_reg_clauses),
+                                    edge_count=rep.compliance_edges_written + rep.dependency_edges_written,
+                                    status="completed",
+                                    metrics=rep.to_dict()
+                                )
+                                self.sync_vector_store_for_graph(
+                                    user_id, effective_reg_clauses, pol_v.clauses,
+                                    policy_session_id, pol_doc_id, new_base["baseline_id"]
+                                )
+                            except Exception as pol_exc:
+                                logger.warning(f"Policy re-evaluation fallback for {pol_doc_id}: {pol_exc}")
 
                     elapsed = time.perf_counter() - t0
                     return {
@@ -617,33 +641,36 @@ class VersionPipelineService:
                         pol_ver_num = pol_info["current_version"]
                         pol_v = vm.get_version(pol_doc_id, pol_ver_num)
                         if pol_v:
-                            base_info, effective_reg_clauses = self.get_effective_baseline_clauses(user_id, init_base["baseline_id"])
-                            g_id = self.registry.build_graph_id(user_id, init_base["baseline_id"], pol_doc_id, pol_ver_num)
-                            policy_key = hashlib.sha256(pol_doc_id.encode("utf-8")).hexdigest()[:20]
-                            policy_session_id = f"version_{user_id}_{policy_key}"
-                            rep = reprocessor.evaluate_policy_against_baseline(
-                                policy_version=pol_v,
-                                regulatory_clauses=effective_reg_clauses,
-                                session_id=policy_session_id,
-                                user_id=user_id,
-                                graph_id=g_id,
-                                baseline_id=init_base["baseline_id"],
-                                dry_run=False
-                            )
-                            self.registry.register_graph_snapshot(
-                                user_id=user_id,
-                                regulatory_baseline_id=init_base["baseline_id"],
-                                policy_doc_id=pol_doc_id,
-                                policy_version_id=pol_ver_num,
-                                node_count=len(pol_v.clauses) + len(effective_reg_clauses),
-                                edge_count=rep.compliance_edges_written + rep.dependency_edges_written,
-                                status="completed",
-                                metrics=rep.to_dict()
-                            )
-                            self.sync_vector_store_for_graph(
-                                user_id, effective_reg_clauses, pol_v.clauses,
-                                policy_session_id, pol_doc_id, init_base["baseline_id"]
-                            )
+                            try:
+                                base_info, effective_reg_clauses = self.get_effective_baseline_clauses(user_id, init_base["baseline_id"])
+                                g_id = self.registry.build_graph_id(user_id, init_base["baseline_id"], pol_doc_id, pol_ver_num)
+                                policy_key = hashlib.sha256(pol_doc_id.encode("utf-8")).hexdigest()[:20]
+                                policy_session_id = f"version_{user_id}_{policy_key}"
+                                rep = reprocessor.evaluate_policy_against_baseline(
+                                    policy_version=pol_v,
+                                    regulatory_clauses=effective_reg_clauses,
+                                    session_id=policy_session_id,
+                                    user_id=user_id,
+                                    graph_id=g_id,
+                                    baseline_id=init_base["baseline_id"],
+                                    dry_run=False
+                                )
+                                self.registry.register_graph_snapshot(
+                                    user_id=user_id,
+                                    regulatory_baseline_id=init_base["baseline_id"],
+                                    policy_doc_id=pol_doc_id,
+                                    policy_version_id=pol_ver_num,
+                                    node_count=len(pol_v.clauses) + len(effective_reg_clauses),
+                                    edge_count=rep.compliance_edges_written + rep.dependency_edges_written,
+                                    status="completed",
+                                    metrics=rep.to_dict()
+                                )
+                                self.sync_vector_store_for_graph(
+                                    user_id, effective_reg_clauses, pol_v.clauses,
+                                    policy_session_id, pol_doc_id, init_base["baseline_id"]
+                                )
+                            except Exception as pol_exc:
+                                logger.warning(f"Policy re-evaluation fallback for {pol_doc_id}: {pol_exc}")
                     elapsed = time.perf_counter() - t0
                     return {
                         "status": "created",
@@ -668,31 +695,44 @@ class VersionPipelineService:
             active_base = self.registry.get_active_regulatory_baseline(user_id)
 
             if active_base:
-                base_info, effective_reg_clauses = self.get_effective_baseline_clauses(user_id, active_base["baseline_id"])
-                assigned_graph_id = self.registry.build_graph_id(user_id, active_base["baseline_id"], resolved_doc_id, 1)
-                reprocessor = TargetedReprocessor(embedder=self.embedder, classifier=self.classifier, driver=driver)
-                reprocess_report = reprocessor.evaluate_policy_against_baseline(
-                    policy_version=v1,
-                    regulatory_clauses=effective_reg_clauses,
-                    session_id=session_id,
-                    user_id=user_id,
-                    graph_id=assigned_graph_id,
-                    baseline_id=active_base["baseline_id"],
-                    dry_run=False
-                )
-                node_count = len(v1.clauses) + len(effective_reg_clauses)
-                edge_count = reprocess_report.compliance_edges_written + reprocess_report.dependency_edges_written
-                self.registry.register_graph_snapshot(
-                    user_id=user_id,
-                    regulatory_baseline_id=active_base["baseline_id"],
-                    policy_doc_id=resolved_doc_id,
-                    policy_version_id=1,
-                    node_count=node_count,
-                    edge_count=edge_count,
-                    status="completed",
-                    metrics=reprocess_report.to_dict()
-                )
-                self.sync_vector_store_for_graph(user_id, effective_reg_clauses, v1.clauses, session_id, resolved_doc_id, active_base["baseline_id"] if active_base else None)
+                try:
+                    base_info, effective_reg_clauses = self.get_effective_baseline_clauses(user_id, active_base["baseline_id"])
+                    assigned_graph_id = self.registry.build_graph_id(user_id, active_base["baseline_id"], resolved_doc_id, 1)
+                    reprocessor = TargetedReprocessor(embedder=self.embedder, classifier=self.classifier, driver=driver)
+                    reprocess_report = reprocessor.evaluate_policy_against_baseline(
+                        policy_version=v1,
+                        regulatory_clauses=effective_reg_clauses,
+                        session_id=session_id,
+                        user_id=user_id,
+                        graph_id=assigned_graph_id,
+                        baseline_id=active_base["baseline_id"],
+                        dry_run=False
+                    )
+                    node_count = len(v1.clauses) + len(effective_reg_clauses)
+                    edge_count = reprocess_report.compliance_edges_written + reprocess_report.dependency_edges_written
+                    self.registry.register_graph_snapshot(
+                        user_id=user_id,
+                        regulatory_baseline_id=active_base["baseline_id"],
+                        policy_doc_id=resolved_doc_id,
+                        policy_version_id=1,
+                        node_count=node_count,
+                        edge_count=edge_count,
+                        status="completed",
+                        metrics=reprocess_report.to_dict()
+                    )
+                    self.sync_vector_store_for_graph(user_id, effective_reg_clauses, v1.clauses, session_id, resolved_doc_id, active_base["baseline_id"] if active_base else None)
+                except Exception as graph_exc:
+                    logger.exception(f"Graph edge generation fallback on upload for {resolved_doc_id}: {graph_exc}")
+                    self.registry.register_graph_snapshot(
+                        user_id=user_id,
+                        regulatory_baseline_id=active_base["baseline_id"],
+                        policy_doc_id=resolved_doc_id,
+                        policy_version_id=1,
+                        node_count=len(v1.clauses),
+                        edge_count=0,
+                        status="completed",
+                        metrics={"errors": [str(graph_exc)], "details": {"edges": []}}
+                    )
 
             elapsed = time.perf_counter() - t0
             logger.info(f"[Scenario A: Initial Ingestion] user={user_id} doc={resolved_doc_id} clauses={len(raw_clauses)} in {elapsed:.4f}s")

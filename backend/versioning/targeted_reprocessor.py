@@ -190,6 +190,31 @@ class TargetedReprocessor:
             logger.warning(f"Failed to query previously connected relationships: {e}")
             return set()
 
+    def _deterministic_classify_pair(
+        self,
+        reg_text: str,
+        pol_text: str,
+    ) -> Tuple[str, str]:
+        """Deterministic textual classification fallback when LLM is unavailable or timed out."""
+        if conflict_is_textually_supported(reg_text, pol_text):
+            return (
+                "CONFLICTS_WITH",
+                "Direct textually supported contradiction between regulatory requirement and policy clause.",
+            )
+        shared_terms = _shared_subject_terms(reg_text, pol_text)
+        if len(shared_terms) >= 2 or "ayush" in shared_terms:
+            pol_lower = pol_text.lower()
+            if any(term in pol_lower for term in ["hour", "portal", "template", "turnaround", "sla", "sop", "within", "procedure", "step"]):
+                return (
+                    "SUPPORTS",
+                    f"Policy operationalizes and supports baseline requirement with specific procedures/SLAs ({', '.join(sorted(shared_terms)[:2])}).",
+                )
+            return (
+                "COMPLIES_WITH",
+                f"Substantive alignment identified on key terms: {', '.join(sorted(shared_terms)[:3])}.",
+            )
+        return REL_NOT_RELATED, ""
+
     def _classify_pair_internal(
         self,
         reg_id: str,
@@ -197,9 +222,12 @@ class TargetedReprocessor:
         pol_c: VersionedClause,
         model_name: str,
         dry_run: bool,
-        report: TargetedReprocessingReport
-    ) -> Tuple[Optional[str], str]:
-        """Classifies a regulatory-policy clause pair using cache, LLM, or fallback."""
+        report: TargetedReprocessingReport,
+        use_llm: bool = True,
+    ) -> Tuple[Optional[str], str, bool]:
+        """Classifies a regulatory-policy clause pair using cache, LLM, or fallback.
+        Returns (rel_type, reasoning, llm_failed).
+        """
         reg_fp = compute_text_fingerprint(reg_text)
         pol_fp = compute_text_fingerprint(pol_c.text)
 
@@ -207,11 +235,11 @@ class TargetedReprocessor:
         if cached:
             relationship = validated_relationship(cached["relationship"], reg_text, pol_c.text)
             if relationship == "POTENTIAL_CONFLICT":
-                return relationship, cached.get("reasoning", "")
+                return relationship, cached.get("reasoning", ""), False
             rel_type = LABEL_TO_REL_TYPE.get(relationship, REL_NOT_RELATED)
-            return rel_type, cached.get("reasoning", "")
+            return rel_type, cached.get("reasoning", ""), False
 
-        if self.classifier and not dry_run:
+        if self.classifier and not dry_run and use_llm:
             try:
                 report.llm_classification_calls += 1
                 prompt = f"""
@@ -246,33 +274,109 @@ Return JSON:
                 raw_rel = str(parsed.get("relationship", "")).upper().strip()
                 relationship = validated_relationship(raw_rel, reg_text, pol_c.text)
                 if relationship == "POTENTIAL_CONFLICT":
-                    return relationship, parsed.get("reasoning", "")
+                    return relationship, parsed.get("reasoning", ""), False
                 rel_type = LABEL_TO_REL_TYPE.get(relationship, REL_NOT_RELATED)
                 reasoning = parsed.get("reasoning", "")
                 llm_cache.put(reg_fp, pol_fp, model_name, raw_rel, reasoning)
-                return rel_type, reasoning
+                return rel_type, reasoning, False
             except Exception as e:
-                report.errors.append(f"Classification error for reg {reg_id} -> pol {pol_c.clause_id}: {e}")
-                return REL_NOT_RELATED, ""
+                logger.warning(f"LLM classification fallback for reg {reg_id} -> pol {pol_c.clause_id}: {e}")
+                report.errors.append(f"Classification fallback for reg {reg_id} -> pol {pol_c.clause_id}: {e}")
+                rel_type, reasoning = self._deterministic_classify_pair(reg_text, pol_c.text)
+                return rel_type, reasoning, True
         else:
-            # Deterministic fallback mode
-            if conflict_is_textually_supported(reg_text, pol_c.text):
-                rel_type = "CONFLICTS_WITH"
-                reasoning = "Direct textually supported contradiction between regulatory requirement and policy clause."
-            else:
-                shared_terms = _shared_subject_terms(reg_text, pol_c.text)
-                if len(shared_terms) >= 2 or "ayush" in shared_terms:
+            rel_type, reasoning = self._deterministic_classify_pair(reg_text, pol_c.text)
+            return rel_type, reasoning, False
+
+    def _select_candidate_pairs(
+        self,
+        regulatory_clauses: List[Dict[str, Any]],
+        policy_version: DocumentVersion,
+    ) -> List[Tuple[Dict[str, Any], VersionedClause]]:
+        """Selects relevant (regulatory, policy) candidate pairs using FAISS when available,
+        with bounded textual fallback so large Master Circulars never trigger O(N*M) LLM storms.
+        """
+        policy_clauses = policy_version.clauses
+        eligible_policies = [
+            pol_c for pol_c in policy_clauses
+            if (pol_c.text or "").strip() and not is_definition_clause(pol_c.text, pol_c.section)
+        ]
+        eligible_regs = [
+            reg for reg in regulatory_clauses
+            if (reg.get("clause_id") or reg.get("id"))
+            and (reg.get("text") or "").strip()
+            and not is_definition_clause(reg.get("text", ""), reg.get("section"))
+            and not same_source_document(reg, policy_version)
+        ]
+        if not eligible_policies or not eligible_regs:
+            return []
+
+        # Small synthetic document sets: preserve exhaustive evaluation
+        if len(eligible_regs) * len(eligible_policies) <= 100:
+            pairs = []
+            for reg in eligible_regs:
+                reg_lower = reg.get("text", "").lower()
+                for pol_c in eligible_policies:
                     pol_lower = pol_c.text.lower()
-                    if any(term in pol_lower for term in ["hour", "portal", "template", "turnaround", "sla", "sop", "within", "procedure", "step"]):
-                        rel_type = "SUPPORTS"
-                        reasoning = f"Policy operationalizes and supports baseline requirement with specific procedures/SLAs ({', '.join(sorted(shared_terms)[:2])})."
-                    else:
-                        rel_type = "COMPLIES_WITH"
-                        reasoning = f"Substantive alignment identified on key terms: {', '.join(sorted(shared_terms)[:3])}."
-                else:
-                    rel_type = REL_NOT_RELATED
-                    reasoning = ""
-            return rel_type, reasoning
+                    token_overlap = any(
+                        word in pol_lower
+                        for word in ["claim", "coverage", "deductible", "exclusion", "premium", "notice", "limit", "cancel", "period", "dispute"]
+                        if word in reg_lower
+                    )
+                    if token_overlap or len(policy_clauses) <= 15:
+                        pairs.append((reg, pol_c))
+            return pairs
+
+        # Try FAISS vector retrieval for large document pairs (e.g. Master Circulars)
+        if self.embedder and hasattr(self.embedder, "generate_embeddings") and hasattr(self.embedder, "build_index"):
+            try:
+                pol_dicts = [
+                    {"clause_id": c.clause_id, "text": c.text, "parent_id": c.parent_id}
+                    for c in eligible_policies
+                ]
+                vectors, valid_pol_dicts = self.embedder.generate_embeddings(pol_dicts)
+                if len(valid_pol_dicts) > 0 and getattr(vectors, "size", 0) > 0:
+                    index = self.embedder.build_index(vectors)
+                    pol_by_id = {c.clause_id: c for c in eligible_policies}
+                    reg_texts = [(r.get("text") or "")[:4000] for r in eligible_regs]
+                    query_vectors = self.embedder.embed_documents(reg_texts)
+                    pairs = []
+                    seen = set()
+                    for reg, q_vec in zip(eligible_regs, query_vectors):
+                        reg_id = reg.get("clause_id") or reg.get("id") or ""
+                        hits = self.embedder.secure_search(
+                            index=index,
+                            query_vector=q_vec,
+                            clauses=valid_pol_dicts,
+                            k=min(4, len(valid_pol_dicts)),
+                            distance_threshold=0.70,
+                        )
+                        for h in hits:
+                            cid = h.get("clause_id")
+                            pol_c = pol_by_id.get(cid)
+                            if pol_c and (reg_id, cid) not in seen:
+                                seen.add((reg_id, cid))
+                                pairs.append((reg, pol_c))
+                    if pairs:
+                        return pairs
+            except Exception as exc:
+                logger.warning(f"FAISS candidate retrieval unavailable, using textual matching fallback: {exc}")
+
+        # Bounded textual matching fallback (prevents O(N*M) explosion on Master Circulars)
+        pairs = []
+        for reg in eligible_regs:
+            reg_text = reg.get("text", "")
+            scored = []
+            for pol_c in eligible_policies:
+                is_conflict = conflict_is_textually_supported(reg_text, pol_c.text)
+                shared = _shared_subject_terms(reg_text, pol_c.text)
+                if is_conflict or len(shared) >= 2 or "ayush" in shared:
+                    score = (100 if is_conflict else 0) + len(shared)
+                    scored.append((score, pol_c))
+            scored.sort(key=lambda item: item[0], reverse=True)
+            for _, pol_c in scored[:4]:
+                pairs.append((reg, pol_c))
+        return pairs
 
     def evaluate_policy_against_baseline(
         self,
@@ -327,51 +431,50 @@ Return JSON:
             except Exception as e:
                 logger.error(f"Failed to write dependencies: {e}")
 
-        # 2. Evaluate candidate pairs
+        # 2. Evaluate candidate pairs (bounded + circuit-breaker + deterministic fallback)
+        candidate_pairs = self._select_candidate_pairs(regulatory_clauses, policy_version)
         new_edges = []
-        for reg in regulatory_clauses:
+        consecutive_llm_failures = 0
+        llm_time_budget_s = 30.0
+        llm_started = time.perf_counter()
+
+        for reg, pol_c in candidate_pairs:
             reg_id = reg.get("clause_id") or reg.get("id") or ""
             reg_text = reg.get("text", "")
-            if (not reg_id or not reg_text
-                    or is_definition_clause(reg_text, reg.get("section"))
-                    or same_source_document(reg, policy_version)):
-                continue
+            report.candidate_pairs_evaluated += 1
+            allow_llm = (
+                consecutive_llm_failures < 2
+                and (len(candidate_pairs) <= 40 or (time.perf_counter() - llm_started) < llm_time_budget_s)
+            )
+            rel_type, reasoning, llm_failed = self._classify_pair_internal(
+                reg_id, reg_text, pol_c, model_name, dry_run, report, use_llm=allow_llm
+            )
+            if llm_failed:
+                consecutive_llm_failures += 1
+            elif allow_llm and self.classifier and not dry_run:
+                consecutive_llm_failures = 0
 
-            for pol_c in policy_clauses:
-                if is_definition_clause(pol_c.text, pol_c.section):
-                    continue
-                # Similarity heuristic
-                token_overlap = any(
-                    word in pol_c.text.lower()
-                    for word in ["claim", "coverage", "deductible", "exclusion", "premium", "notice", "limit", "cancel", "period", "dispute"]
-                    if word in reg_text.lower()
-                )
-                if token_overlap or len(policy_clauses) <= 15:
-                    report.candidate_pairs_evaluated += 1
-                    rel_type, reasoning = self._classify_pair_internal(
-                        reg_id, reg_text, pol_c, model_name, dry_run, report
-                    )
-                    if rel_type == "POTENTIAL_CONFLICT":
-                        report.potential_conflicts_held += 1
-                        continue
-                    if rel_type and rel_type in ALL_COMPLIANCE_RELS:
-                        report.compliance_edges_written += 1
-                        new_edges.append({
-                            "rid": reg_id,
-                            "rdoc": reg.get("doc_id"),
-                            "pid": pol_c.clause_id,
-                            "rel": rel_type,
-                            "reasoning": reasoning,
-                            "ts": int(time.time()),
-                            "model": model_name,
-                            "conflict_verified": rel_type == "CONFLICTS_WITH",
-                            "ver": policy_version.version_num,
-                            "sid": session_id,
-                            "gid": graph_id or f"graph_{user_id}_{baseline_id}_{policy_version.doc_id}_v{policy_version.version_num}",
-                            "bid": baseline_id or "default_baseline",
-                            "uid": user_id or "default_user",
-                            "pdoc": policy_version.doc_id
-                        })
+            if rel_type == "POTENTIAL_CONFLICT":
+                report.potential_conflicts_held += 1
+                continue
+            if rel_type and rel_type in ALL_COMPLIANCE_RELS:
+                report.compliance_edges_written += 1
+                new_edges.append({
+                    "rid": reg_id,
+                    "rdoc": reg.get("doc_id"),
+                    "pid": pol_c.clause_id,
+                    "rel": rel_type,
+                    "reasoning": reasoning,
+                    "ts": int(time.time()),
+                    "model": model_name,
+                    "conflict_verified": rel_type == "CONFLICTS_WITH",
+                    "ver": policy_version.version_num,
+                    "sid": session_id,
+                    "gid": graph_id or f"graph_{user_id}_{baseline_id}_{policy_version.doc_id}_v{policy_version.version_num}",
+                    "bid": baseline_id or "default_baseline",
+                    "uid": user_id or "default_user",
+                    "pdoc": policy_version.doc_id
+                })
 
         # 3. Write edges to Neo4j
         if self.driver and new_edges and not dry_run:
@@ -436,51 +539,56 @@ Return JSON:
         report.embeddings_generated = len(affected_regs)
 
         model_name = getattr(self.classifier, "model_name", "llama3") if self.classifier else "llama3"
+        all_new_edges = []
+        consecutive_llm_failures = 0
+        llm_started = time.perf_counter()
+        llm_time_budget_s = 30.0
 
         for pol_ver in policy_versions:
             new_edges = []
             policy_key = hashlib.sha256(pol_ver.doc_id.encode("utf-8")).hexdigest()[:20]
             policy_session_id = f"version_{user_id}_{policy_key}" if user_id else session_id
             gid = f"graph_{user_id}_{baseline_id}_{pol_ver.doc_id}_v{pol_ver.version_num}"
-            for reg in affected_regs:
+            candidate_pairs = self._select_candidate_pairs(affected_regs, pol_ver)
+            for reg, pol_c in candidate_pairs:
                 reg_id = reg.get("clause_id") or reg.get("id") or ""
                 reg_text = reg.get("text", "")
-                if is_definition_clause(reg_text, reg.get("section")) or same_source_document(reg, pol_ver):
+                report.candidate_pairs_evaluated += 1
+                allow_llm = (
+                    consecutive_llm_failures < 2
+                    and (len(candidate_pairs) <= 40 or (time.perf_counter() - llm_started) < llm_time_budget_s)
+                )
+                rel_type, reasoning, llm_failed = self._classify_pair_internal(
+                    reg_id, reg_text, pol_c, model_name, dry_run, report, use_llm=allow_llm
+                )
+                if llm_failed:
+                    consecutive_llm_failures += 1
+                elif allow_llm and self.classifier and not dry_run:
+                    consecutive_llm_failures = 0
+
+                if rel_type == "POTENTIAL_CONFLICT":
+                    report.potential_conflicts_held += 1
                     continue
-                for pol_c in pol_ver.clauses:
-                    if is_definition_clause(pol_c.text, pol_c.section):
-                        continue
-                    token_overlap = any(
-                        word in pol_c.text.lower()
-                        for word in ["claim", "coverage", "deductible", "exclusion", "premium", "notice", "limit", "cancel", "period", "dispute"]
-                        if word in reg_text.lower()
-                    )
-                    if token_overlap or len(pol_ver.clauses) <= 15:
-                        report.candidate_pairs_evaluated += 1
-                        rel_type, reasoning = self._classify_pair_internal(
-                            reg_id, reg_text, pol_c, model_name, dry_run, report
-                        )
-                        if rel_type == "POTENTIAL_CONFLICT":
-                            report.potential_conflicts_held += 1
-                            continue
-                        if rel_type and rel_type in ALL_COMPLIANCE_RELS:
-                            report.compliance_edges_written += 1
-                            new_edges.append({
-                                "rid": reg_id,
-                                "rdoc": reg.get("doc_id"),
-                                "pid": pol_c.clause_id,
-                                "rel": rel_type,
-                                "reasoning": reasoning,
-                                "ts": int(time.time()),
-                                "model": model_name,
-                            "conflict_verified": rel_type == "CONFLICTS_WITH",
-                                "ver": pol_ver.version_num,
-                                "sid": policy_session_id,
-                                "gid": gid,
-                                "bid": baseline_id or "default_baseline",
-                                "uid": user_id or "default_user",
-                                "pdoc": pol_ver.doc_id
-                            })
+                if rel_type and rel_type in ALL_COMPLIANCE_RELS:
+                    report.compliance_edges_written += 1
+                    edge_dict = {
+                        "rid": reg_id,
+                        "rdoc": reg.get("doc_id"),
+                        "pid": pol_c.clause_id,
+                        "rel": rel_type,
+                        "reasoning": reasoning,
+                        "ts": int(time.time()),
+                        "model": model_name,
+                        "conflict_verified": rel_type == "CONFLICTS_WITH",
+                        "ver": pol_ver.version_num,
+                        "sid": policy_session_id,
+                        "gid": gid,
+                        "bid": baseline_id or "default_baseline",
+                        "uid": user_id or "default_user",
+                        "pdoc": pol_ver.doc_id
+                    }
+                    new_edges.append(edge_dict)
+                    all_new_edges.append(edge_dict)
 
             if self.driver and new_edges and not dry_run:
                 try:
@@ -510,7 +618,7 @@ Return JSON:
                     logger.error(f"Failed to write incremental regulatory compliance edges: {e}")
                     report.errors.append(str(e))
 
-        report.details["edges"] = new_edges
+        report.details["edges"] = all_new_edges
         report.duration_seconds = time.perf_counter() - t0
         return report
 
@@ -615,9 +723,11 @@ Return JSON:
             old_modified_ids, session_id, user_id=user_id, doc_id=new_version.doc_id
         )
 
+        new_edges = []
         if regulatory_clauses and affected_clauses:
             # Map of regulatory triggers to relevant candidate policy clauses
             reg_candidate_map: Dict[str, List[VersionedClause]] = {}
+            small_matrix = (len(regulatory_clauses) * len(affected_clauses)) <= 100
             for reg in regulatory_clauses:
                 reg_id = reg.get("clause_id") or reg.get("id") or ""
                 reg_text = reg.get("text", "")
@@ -630,29 +740,32 @@ Return JSON:
                 for pol_c in affected_clauses:
                     if is_definition_clause(pol_c.text, pol_c.section):
                         continue
-                    # Condition 1: Previously connected in old version
                     is_prev = (reg_id in prev_connected_reg_ids)
-                    # Condition 2: Keyword / vector relevance
-                    token_overlap = any(
-                        word in pol_c.text.lower()
-                        for word in ["claim", "coverage", "deductible", "exclusion", "premium", "notice", "limit", "cancel"]
-                        if word in reg_text.lower()
-                    )
-                    # If embedder available, we can also check cosine similarity
-                    is_vector_match = True if not self.embedder else False
-                    if self.embedder and reg_id in clause_embeddings:
-                        pass # Embedder check handled below if needed
+                    if small_matrix:
+                        token_overlap = any(
+                            word in pol_c.text.lower()
+                            for word in ["claim", "coverage", "deductible", "exclusion", "premium", "notice", "limit", "cancel"]
+                            if word in reg_text.lower()
+                        )
+                        match = is_prev or token_overlap or len(affected_clauses) <= 10
+                    else:
+                        is_conflict = conflict_is_textually_supported(reg_text, pol_c.text)
+                        shared = _shared_subject_terms(reg_text, pol_c.text)
+                        match = is_prev or is_conflict or len(shared) >= 2 or "ayush" in shared
 
-                    if is_prev or token_overlap or len(affected_clauses) <= 10:
+                    if match:
                         candidates_for_reg.append(pol_c)
                         report.candidate_pairs_evaluated += 1
 
                 if candidates_for_reg:
-                    reg_candidate_map[reg_id] = candidates_for_reg
+                    reg_candidate_map[reg_id] = candidates_for_reg if small_matrix else candidates_for_reg[:4]
 
             # 6. Classify Affected Pairs
             model_name = getattr(self.classifier, "model_name", "llama3") if self.classifier else "llama3"
-            new_edges = []
+            consecutive_llm_failures = 0
+            llm_started = time.perf_counter()
+            llm_time_budget_s = 30.0
+            total_pairs = sum(len(v) for v in reg_candidate_map.values())
 
             for reg in regulatory_clauses:
                 reg_id = reg.get("clause_id") or reg.get("id") or ""
@@ -661,77 +774,18 @@ Return JSON:
                 if not candidates:
                     continue
 
-                reg_fp = compute_text_fingerprint(reg_text)
-
                 for pol_c in candidates:
-                    pol_fp = compute_text_fingerprint(pol_c.text)
-                    # Check cache first
-                    cached = llm_cache.get(reg_fp, pol_fp, model_name)
-                    if cached:
-                        relationship = validated_relationship(cached["relationship"], reg_text, pol_c.text)
-                        rel_type = relationship if relationship == "POTENTIAL_CONFLICT" else LABEL_TO_REL_TYPE.get(relationship, REL_NOT_RELATED)
-                        reasoning = cached["reasoning"]
-                    elif self.classifier and not dry_run:
-                        # Invoke LLM for this uncached candidate pair
-                        try:
-                            report.llm_classification_calls += 1
-                            prompt = f"""
-Compare the regulatory baseline clause with the policy/circular clause. Classify their substantive relationship.
-Relationship must be one of: CONFLICTS_WITH, SUPPORTS, COMPLIES_WITH, IS_REDUNDANT, NONE.
-
-Guidelines:
-- CONFLICTS_WITH (or AMENDS): Direct numerical, timeline, or rule contradictions (e.g. 15 days vs. 30 days, 48 months vs. 36/24 months, % interest vs. fixed daily fee, exclusion vs. mandatory coverage).
-- SUPPORTS (or OPERATIONALIZES): Child circular/policy adds concrete numbers, operational SLAs, templates, or procedural steps to a broad baseline principle without contradicting it.
-- COMPLIES_WITH: Identical rule adhering to baseline requirements with no conflict.
-- IS_REDUNDANT: Exact duplicate restating the baseline verbatim.
-- NONE: Different, unrelated subjects. Lexical overlap alone is not a relationship.
-
-Definitions, headings, and preamble statements are not operative requirements and must NOT produce CONFLICTS_WITH.
-
-Regulation:
-{reg_text[:1200]}
-
-Policy ({pol_c.clause_id}):
-{pol_c.text[:800]}
-
-Return JSON:
-{{"relationship": "...", "reasoning": "..."}}
-"""
-                            client = self.classifier.llm if hasattr(self.classifier, 'llm') else self.classifier
-                            resp = client.predict(prompt, format="json").strip()
-                            clean = re.sub(r"^```(?:json)?\s*|\s*```$", "", resp, flags=re.MULTILINE)
-                            m = re.search(r"(\{.*\})", clean, re.DOTALL)
-                            if m:
-                                clean = m.group(1)
-                            parsed = json.loads(clean)
-                            raw_rel = str(parsed.get("relationship", "")).upper().strip()
-                            relationship = validated_relationship(raw_rel, reg_text, pol_c.text)
-                            rel_type = relationship if relationship == "POTENTIAL_CONFLICT" else LABEL_TO_REL_TYPE.get(relationship, REL_NOT_RELATED)
-                            reasoning = parsed.get("reasoning", "")
-                            # Cache the result
-                            llm_cache.put(reg_fp, pol_fp, model_name, raw_rel, reasoning)
-                        except Exception as e:
-                            report.errors.append(f"Classification error for reg {reg_id} -> pol {pol_c.clause_id}: {e}")
-                            rel_type = REL_NOT_RELATED
-                            reasoning = ""
-                    else:
-                        # Offline / unit-test fallback mode
-                        if conflict_is_textually_supported(reg_text, pol_c.text):
-                            rel_type = "CONFLICTS_WITH"
-                            reasoning = "Direct textually supported contradiction between regulatory requirement and policy clause."
-                        else:
-                            shared_terms = _shared_subject_terms(reg_text, pol_c.text)
-                            if len(shared_terms) >= 2 or "ayush" in shared_terms:
-                                pol_lower = pol_c.text.lower()
-                                if any(term in pol_lower for term in ["hour", "portal", "template", "turnaround", "sla", "sop", "within", "procedure", "step"]):
-                                    rel_type = "SUPPORTS"
-                                    reasoning = f"Policy operationalizes and supports baseline requirement with specific procedures/SLAs ({', '.join(sorted(shared_terms)[:2])})."
-                                else:
-                                    rel_type = "COMPLIES_WITH"
-                                    reasoning = f"Substantive alignment identified on key terms: {', '.join(sorted(shared_terms)[:3])}."
-                            else:
-                                rel_type = REL_NOT_RELATED
-                                reasoning = ""
+                    allow_llm = (
+                        consecutive_llm_failures < 2
+                        and (total_pairs <= 40 or (time.perf_counter() - llm_started) < llm_time_budget_s)
+                    )
+                    rel_type, reasoning, llm_failed = self._classify_pair_internal(
+                        reg_id, reg_text, pol_c, model_name, dry_run, report, use_llm=allow_llm
+                    )
+                    if llm_failed:
+                        consecutive_llm_failures += 1
+                    elif allow_llm and self.classifier and not dry_run:
+                        consecutive_llm_failures = 0
 
                     if rel_type == "POTENTIAL_CONFLICT":
                         report.potential_conflicts_held += 1

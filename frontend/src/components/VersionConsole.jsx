@@ -189,13 +189,14 @@ export default function VersionConsole({ user }) {
       if (parentDocId) formData.append('parent_doc_id', parentDocId)
     }
 
+    let stepTimer1 = null
+    let stepTimer2 = null
     try {
-      setTimeout(() => setUploadProgressStep('Comparing content fingerprints & detecting changes…'), 300)
-      setTimeout(() => setUploadProgressStep('Executing targeted graph update & reusing embeddings…'), 700)
+      stepTimer1 = setTimeout(() => setUploadProgressStep('Comparing content fingerprints & detecting changes…'), 300)
+      stepTimer2 = setTimeout(() => setUploadProgressStep('Executing targeted graph update & reusing embeddings…'), 700)
 
       const result = await uploadVersionDocument(formData)
       setUploadResult(result)
-      setUploadProgressStep(null)
       setSelectedFile(null)
 
       // Refresh documents and baselines
@@ -203,10 +204,20 @@ export default function VersionConsole({ user }) {
       if (result.document_id) {
         setSelectedDocId(result.document_id)
         loadDocDetails(result.document_id)
+        if (result.doc_type === 'policy' || (uploadMode === 'new' && docType === 'policy')) {
+          setSelectedGraphDocId(result.document_id)
+          loadGraphDocDetails(result.document_id, result.version_num || result.new_version || 1)
+        }
+      }
+      if (result.baseline_id) {
+        setSelectedBaselineId(result.baseline_id)
       }
     } catch (err) {
-      setUploadProgressStep(null)
       setError(extractErrorMessage(err))
+    } finally {
+      if (stepTimer1) clearTimeout(stepTimer1)
+      if (stepTimer2) clearTimeout(stepTimer2)
+      setUploadProgressStep(null)
     }
   }
 
@@ -270,6 +281,7 @@ export default function VersionConsole({ user }) {
       })
     } catch (err) {
       console.error('Failed to load version graph', err)
+      setGraphData({ nodes: [], links: [], edges: [] })
     } finally {
       setGraphLoading(false)
     }
@@ -1034,7 +1046,12 @@ export default function VersionConsole({ user }) {
 
           {/* Graph Visualization Canvas */}
           <div style={{ height: '520px', border: '1px solid var(--line)', borderRadius: '4px', backgroundColor: '#fafafa', position: 'relative' }}>
-            {graphData.nodes?.length > 0 ? (
+            {graphLoading ? (
+              <div className="empty-state" style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+                <span className="spinner" />
+                <span>Loading Knowledge Graph…</span>
+              </div>
+            ) : graphData.nodes?.length > 0 ? (
               <ForceGraph2D
                 graphData={graphData}
                 nodeAutoColorBy="group"

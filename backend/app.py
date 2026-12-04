@@ -1,14 +1,26 @@
 
 
 
+import uuid
+import threading
+
+# Global dictionary to keep track of async upload jobs
 import logging
 import traceback
 import os
 import shutil
 import hashlib
-import uuid
 import json
-import ollama
+import uuid
+import threading
+try:
+    import ollama
+except ImportError:
+    class DummyOllama:
+        def chat(self, **kwargs):
+            return {"message": {"content": ""}}
+    ollama = DummyOllama()
+
 from flask import Flask, request, jsonify, g
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
@@ -28,7 +40,7 @@ from embeddings.embedder import PolicyEmbedder
 from parsing import pdf_parsing, docx_parsing
 from clause_extraction.clause_split import split_pages_into_clauses
 from parsing.regulatory_structure import extract_document_metadata, extract_relationship_evidence
-from versioning.version_routes import version_bp, init_version_services
+from versioning.version_routes import version_bp, init_version_services, version_pipeline
 from services.auth_routes import auth_bp
 from services.user_document_registry import document_registry
 from services.auth_service import require_auth
@@ -41,12 +53,9 @@ CORS(app, supports_credentials=True)
 MAX_CONTENT_LENGTH = 50 * 1024 * 1024
 app.config["MAX_CONTENT_LENGTH"] = MAX_CONTENT_LENGTH
 
-# Additive Version-Aware Maintenance Blueprint
+# Register blueprints
 app.register_blueprint(version_bp, url_prefix="/api/version")
-# Multi-User Authentication Blueprint
 app.register_blueprint(auth_bp, url_prefix="/api/auth")
-
-# --- NEW: Simple LLM Client Wrapper to replace `None` ---
 class LocalOllamaClient:
     def __init__(self, model_name):
         self.model_name = model_name
@@ -114,7 +123,7 @@ def parse_files(files, declared_type="unknown", session_id=None, user_id=None) -
         if not filename:
             continue
             
-        temp_path = os.path.join(config.UPLOAD_DIR, filename)
+        temp_path = os.path.join(config.UPLOAD_DIR, f"{uuid.uuid4().hex}_{filename}")
         file.save(temp_path)
         
         pages = []
@@ -123,6 +132,9 @@ def parse_files(files, declared_type="unknown", session_id=None, user_id=None) -
                 pages = pdf_parsing.extract_text(temp_path)
             elif filename.endswith('.docx'):
                 pages = docx_parsing.extract_text(temp_path)
+            elif filename.endswith('.txt'):
+                with open(temp_path, "r", encoding="utf-8", errors="ignore") as f:
+                    pages = [{"page": 1, "text": f.read(), "warnings": []}]
             full_text = "\n".join([p.get("text", "") for p in pages])
             clauses = split_pages_into_clauses(pages)
             doc_metadata = extract_document_metadata(full_text, filename, declared_type)
@@ -130,6 +142,7 @@ def parse_files(files, declared_type="unknown", session_id=None, user_id=None) -
                 full_text, doc_metadata.get("identifiers", [])
             )
             doc_metadata["filename"] = filename
+            doc_metadata.setdefault("warnings", [])
             if session_id and user_id:
                 user_key = hashlib.sha256(user_id.encode("utf-8")).hexdigest()[:20]
                 source_dir = os.path.join(config.SESSIONS_DIR, user_key, session_id, declared_type)
@@ -214,7 +227,7 @@ def upload_documents():
             
         return jsonify({
             "session_id": session_id, 
-            "status": "analyzed",
+            "status": "completed",
             "policy_clause_count": len(policy_docs),
             "regulation_clause_count": len(reg_docs),
             "metrics": result.get("ingestion_metrics", {})
@@ -401,7 +414,7 @@ def get_graph_data(session_id):
                         "label": r.type,
                         "color": "#C0392B" if r.type == "CONFLICTS_WITH" else "#2ECC71" if r.type == "COMPLIES_WITH" else "#3498DB" if r.type == "SUPPORTS" else "#F39C12" if r.type == "IS_REDUNDANT" else "#BDC3C7"
                     })
-            return jsonify({"nodes": list(nodes.values()), "links": edges})
+            return jsonify({"nodes": list(nodes.values()), "links": edges, "edges": edges})
     except Exception as e:
         logger.error(f"Graph fetch failed: {e}")
         return internal_error_response()

@@ -39,6 +39,8 @@ from reasoning.relationship_guard import (
     is_definition_clause,
     same_source_document,
     validated_relationship,
+    conflict_is_textually_supported,
+    _shared_subject_terms,
 )
 from reasoning.llm_cache import llm_cache
 from embeddings.embedding_cache import compute_text_fingerprint
@@ -230,6 +232,9 @@ class GraphIngestionPipeline:
 
     def _clear_session_nodes(self, session_id: str, report: IngestionReport) -> None:
         t0 = time.perf_counter()
+        if not driver:
+            report.stages.append(StageTimer("clear_stale", time.perf_counter() - t0, 0, "Neo4j driver offline"))
+            return
         with driver.session() as session:
             session.run(
                 f"MATCH (n:{NODE_REGULATORY} {{session_id: $sid}}) DETACH DELETE n",
@@ -261,8 +266,8 @@ class GraphIngestionPipeline:
                 "page_end": clause.get("page_end"),
             })
 
-        written = len(batch)
-        if batch:
+        written = len(batch) if driver else 0
+        if batch and driver:
             cypher = f"""
             UNWIND $batch AS item
             MERGE (n:{NODE_REGULATORY} {{id: item.id, session_id: $sid}})
@@ -298,8 +303,8 @@ class GraphIngestionPipeline:
                 "page_end": clause.get("page_end"),
             })
 
-        written = len(batch)
-        if batch:
+        written = len(batch) if driver else 0
+        if batch and driver:
             cypher = f"""
             UNWIND $batch AS item
             MERGE (n:{NODE_POLICY} {{id: item.id, session_id: $sid}})
@@ -321,8 +326,8 @@ class GraphIngestionPipeline:
     def _write_dependency_edges(self, dependency_graph: Dict[str, List[str]], session_id: str, report: IngestionReport) -> None:
         t0 = time.perf_counter()
         pairs = [{"src": s, "tgt": t} for s, targets in dependency_graph.items() for t in targets]
-        written = len(pairs)
-        if pairs:
+        written = len(pairs) if driver else 0
+        if pairs and driver:
             cypher = f"""
             UNWIND $pairs AS pair
             MATCH (s:{NODE_POLICY} {{id: pair.src, session_id: $sid}})
@@ -349,14 +354,37 @@ class GraphIngestionPipeline:
         embedding_started = time.perf_counter()
         eligible_policy_clauses = [
             clause for clause in policy_clauses
-            if not is_definition_clause(clause.get("text", ""), clause.get("section"))
+            if (clause.get("text") or "").strip()
+            and not is_definition_clause(clause.get("text", ""), clause.get("section"))
         ]
-        vectors, valid_clauses = self.embedder.generate_embeddings(eligible_policy_clauses)
-        logger.info("Embedding generation complete: %d clauses", len(valid_clauses))
+        if not eligible_policy_clauses:
+            report.stages.append(StageTimer(
+                "policy_embeddings", time.perf_counter() - embedding_started,
+                0, "no eligible policy clauses"
+            ))
+            return
 
-        logger.info("Building FAISS index")
-        self.index = self.embedder.build_index(vectors)
-        logger.info("FAISS index built")
+        try:
+            vectors, valid_clauses = self.embedder.generate_embeddings(eligible_policy_clauses)
+            if not valid_clauses or getattr(vectors, "size", 0) == 0:
+                report.stages.append(StageTimer(
+                    "policy_embeddings", time.perf_counter() - embedding_started,
+                    0, "no embeddings generated"
+                ))
+                return
+            logger.info("Embedding generation complete: %d clauses", len(valid_clauses))
+            logger.info("Building FAISS index")
+            self.index = self.embedder.build_index(vectors)
+            logger.info("FAISS index built")
+        except Exception as emb_exc:
+            logger.warning("Embedding/FAISS stage skipped safely: %s", emb_exc)
+            report.errors.append(f"Embedding fallback: {emb_exc}")
+            report.stages.append(StageTimer(
+                "policy_embeddings", time.perf_counter() - embedding_started,
+                0, "embedding fallback"
+            ))
+            return
+
         report.stages.append(StageTimer(
             "policy_embeddings", time.perf_counter() - embedding_started,
             len(valid_clauses), "policy clause embeddings and FAISS index"
@@ -373,9 +401,14 @@ class GraphIngestionPipeline:
             and clause.get("text", "").strip()
             and not is_definition_clause(clause.get("text", ""), clause.get("section"))
         ]
-        query_vectors = self.embedder.embed_documents([
-            (clause.get("text") or "")[:4000] for clause in valid_regulations
-        ]) if valid_regulations else []
+        try:
+            query_vectors = self.embedder.embed_documents([
+                (clause.get("text") or "")[:4000] for clause in valid_regulations
+            ]) if valid_regulations else []
+        except Exception as q_exc:
+            logger.warning("Regulatory query embedding failed safely: %s", q_exc)
+            report.errors.append(f"Query embedding fallback: {q_exc}")
+            query_vectors = []
 
         # 1. Retrieve candidates for all regulatory clauses
         reg_to_policies = {}
@@ -518,6 +551,8 @@ class GraphIngestionPipeline:
 
             try:
                 client = self.classifier.llm if hasattr(self.classifier, 'llm') else self.classifier
+                if client is None:
+                    raise ValueError("LLM classifier is not configured")
                 try:
                     response = client.predict(prompt, format=response_schema).strip()
                 except Exception as schema_error:
@@ -553,8 +588,26 @@ class GraphIngestionPipeline:
 
                 classifications.extend(new_classifications)
             except Exception as e:
-                logger.error(f"Failed to process batch for reg {reg_id}: {e}")
-                raise e
+                logger.warning(f"LLM batch fallback for reg {reg_id}: {e}")
+                report.errors.append(f"Batch fallback for reg {reg_id}: {e}")
+                for c in uncached_candidates:
+                    p_text = source_text_by_id.get(str(c["policy_id"]), c.get("text", ""))
+                    if conflict_is_textually_supported(data.get("reg_text", ""), p_text):
+                        rel = "CONFLICTS_WITH"
+                        reason = "Direct textually supported contradiction between baseline and policy."
+                    else:
+                        shared = _shared_subject_terms(data.get("reg_text", ""), p_text)
+                        if len(shared) >= 2 or "ayush" in shared:
+                            rel = "COMPLIES_WITH"
+                            reason = f"Alignment on key terms: {', '.join(sorted(shared)[:3])}"
+                        else:
+                            rel = "NONE"
+                            reason = "Fallback classification applied because LLM classifier was unavailable."
+                    classifications.append({
+                        "policy_id": c["policy_id"],
+                        "relationship": rel,
+                        "reasoning": reason,
+                    })
         else:
             logger.info(f"All {len(policy_candidates)} candidates for reg {reg_id} retrieved from LLM cache.")
 
@@ -582,6 +635,9 @@ class GraphIngestionPipeline:
                 for policy_id in sorted(missing_ids)
             )
         
+        if not driver:
+            return edges_written, unrelated_written, potential_conflicts
+
         with driver.session() as session:
             for item in classifications:
                 # FIX: Guard against string outputs or malformed list items
@@ -688,6 +744,8 @@ def get_direct_impacts(
         rel_types = ALL_COMPLIANCE_RELS
 
     rel_pattern = "|".join(rel_types)
+    if not driver:
+        return []
 
     with driver.session() as session:
         result = session.run(
@@ -713,6 +771,8 @@ def get_indirect_impacts(
     session_id: str,
     max_hops: int = 3,
 ) -> List[Dict[str, Any]]:
+    if not driver:
+        return []
     with driver.session() as session:
         result = session.run(
             f"""

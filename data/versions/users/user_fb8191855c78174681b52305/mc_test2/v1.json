@@ -1,0 +1,189 @@
+{
+  "doc_id": "mc_test2",
+  "version_num": 1,
+  "content_fingerprint": "5f8dc4e51fb5b274387ad6f78a912c84731435df40b906e0091bad7edec2dcbe",
+  "upload_timestamp": 1796369761.8411362,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "policy",
+  "status": "active",
+  "clause_count": 8,
+  "clauses": [
+    {
+      "stable_clause_id": "mc_test2::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "mc_test2",
+      "version_num": 1,
+      "text": "INSURANCE REGULATORY AND DEVELOPMENT AUTHORITY OF INDIA\nRef: IRDAI/HLT/CIR/MISC/109/09/2024\nDate: 05th September, 2024\nTo: All General and Health Insurers\nSub: Master Circular on Operational Norms for Policyholder Servicing and Health Claims\nIn exercise of the powers conferred under Section 14(2) of the IRDA Act, 1999, and to operationalize the IRDAI (Protection of Policyholders' Interests and Servicing) Regulations, 2024, the Authority hereby issues the following operational directions:",
+      "text_fingerprint": "9cdc51165997d4f4a451cbdb9e6be8f8fc0473b9bac2224ed13f3dcd4b73824b",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "mc_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_test2::2::none::1#1",
+      "clause_id": "1",
+      "doc_id": "mc_test2",
+      "version_num": 1,
+      "text": "1. Applicability and Scope\nThese directions apply to all insurers transacting life, general, and health insurance business in India and shall supersede earlier operational guidelines on matters specifically covered herein.",
+      "text_fingerprint": "884a48e6e883d247baa4c141945a273532319a5c57928817b3033b1be61ea3ed",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "mc_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_test2::3::none::2#2",
+      "clause_id": "2",
+      "doc_id": "mc_test2",
+      "version_num": 1,
+      "text": "2. Revised Free-Look Period\nNotwithstanding anything contained in earlier product filings, every insurer shall mandatorily provide a minimum free-look period of 30 days from the date of receipt of the policy document, whether received electronically or in physical form.",
+      "text_fingerprint": "3a58deebe268bd30c3ffb358c415f3da41986f275d754198a9264b1bfd30cf0a",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "mc_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_test2::4::none::3#3",
+      "clause_id": "3",
+      "doc_id": "mc_test2",
+      "version_num": 1,
+      "text": "3. Strict Turnaround Times (TAT) for Cashless Claims\nTo ensure prompt servicing of health claims, insurers shall decide on cashless pre-authorization requests within 1 hour of receipt of the request from the hospital, and grant final discharge authorization within 3 hours of receiving discharge summary bills.",
+      "text_fingerprint": "d81bb8e06affc5ebe286a615af6faa059e204abe66268801b0017341d29152e9",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "mc_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_test2::5::none::4#4",
+      "clause_id": "4",
+      "doc_id": "mc_test2",
+      "version_num": 1,
+      "text": "4. Reduction in Maximum PED Waiting Period\nThe maximum permissible waiting period for pre-existing diseases (PED) under any health insurance product is hereby capped at 36 months of continuous coverage, replacing the earlier 48-month limit.",
+      "text_fingerprint": "59bcfe9eb231951d196763ea1326de871769b1be4cc7861d896f719b1e364277",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "mc_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_test2::6::none::5#5",
+      "clause_id": "5",
+      "doc_id": "mc_test2",
+      "version_num": 1,
+      "text": "5. Timeline for Grievance Resolution\nEvery insurer shall register, investigate, and send a final written resolution to any policyholder grievance within 14 days from the date of receipt of the complaint on the Bima Bharosa portal.",
+      "text_fingerprint": "9c67afa216494c1cc67df1705ae6fcb887a26a23154c7fdde01d8bb02a6a7ae1",
+      "section": "6",
+      "parent_id": null,
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "mc_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_test2::7::none::6#6",
+      "clause_id": "6",
+      "doc_id": "mc_test2",
+      "version_num": 1,
+      "text": "6. Fixed Daily Penalty for Ombudsman Non-Compliance\nIn modification of percentage-based interest penalties, if an insurer fails to implement an Insurance Ombudsman award within 30 days of receipt, the insurer shall pay a fixed penalty of Rs. 5,000 per day to the complainant for each day of delay.",
+      "text_fingerprint": "90792c896094badf2457b7ab357bea6cb102c0ddad4e98fd4658f3810961da27",
+      "section": "7",
+      "parent_id": null,
+      "ordinal": 6,
+      "metadata": {
+        "source_doc": "mc_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mc_test2::7::none::7#7",
+      "clause_id": "7",
+      "doc_id": "mc_test2",
+      "version_num": 1,
+      "text": "7. Direct Claim Settlement to Group Beneficiaries\nInsurers shall disburse all approved claim amounts directly into the verified bank account of the individual group member (insured beneficiary) and shall not route claim payouts through the master policyholder's account.",
+      "text_fingerprint": "a4f07c1ca2294c4fc109ff131d7f08c4db596770fa8b9aaf7cb61c7ee1a69a86",
+      "section": "7",
+      "parent_id": null,
+      "ordinal": 7,
+      "metadata": {
+        "source_doc": "mc_test1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "mc_test1.docx",
+    "source": "upload",
+    "user_id": "user_fb8191855c78174681b52305",
+    "family_id": "mc_test2",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "Sub: Master Circular on Operational Norms for Policyholder Servicing and Health Claims",
+      "document_type": "master_circular",
+      "declared_type": "policy",
+      "issuer": "IRDAI",
+      "identifiers": [
+        "IRDAI/HLT/CIR/MISC/109/09/2024"
+      ],
+      "primary_identifier": "IRDAI/HLT/CIR/MISC/109/09/2024",
+      "cited_identifiers": [],
+      "issue_dates": [],
+      "effective_dates": [],
+      "clause_references": [
+        "Section 14(2)"
+      ],
+      "warnings": [],
+      "relationship_evidence": [],
+      "filename": "mc_test1.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\e52e64217c140ff28c77\\b10c08920b30914f26c10609\\v1_mc_test1.docx",
+      "extraction_sidecar": "data\\source_documents\\e52e64217c140ff28c77\\b10c08920b30914f26c10609\\v1_mc_test1.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\e52e64217c140ff28c77\\b10c08920b30914f26c10609\\v1_mc_test1.docx"
+  }
+}

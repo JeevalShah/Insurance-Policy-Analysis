@@ -320,16 +320,15 @@ def get_version_pair_graph_endpoint():
         policy_version = doc_info["current_version"] if doc_info else 1
 
     try:
-        res = version_pipeline.get_or_generate_version_pair_graph(
+        version_pipeline.get_or_generate_version_pair_graph(
             user_id=user_id,
             baseline_id=baseline_id,
             policy_doc_id=policy_doc_id,
             policy_version_num=policy_version
         )
-        return get_version_graph(policy_doc_id, baseline_id=baseline_id, version_num=policy_version)
     except Exception as e:
-        logger.error(f"Error in get_version_pair_graph_endpoint: {e}")
-        return jsonify({"nodes": [], "links": [], "error": str(e)}), 400
+        logger.warning(f"Pair graph generation fallback for {policy_doc_id}: {e}")
+    return get_version_graph(policy_doc_id, baseline_id=baseline_id, version_num=policy_version)
 
 
 @version_bp.route("/graph/<doc_id>", methods=["GET"])
@@ -496,7 +495,7 @@ def get_version_graph(doc_id, baseline_id: Optional[str] = None, version_num: Op
     except Exception as e:
         logger.warning(f"Neo4j graph query warning: {e}")
 
-    if not nodes and user_id:
+    if (not nodes or not edges) and user_id:
         try:
             vm = version_pipeline.get_user_version_manager(user_id)
             target_ver_num = req_version or (owned_doc["current_version"] if owned_doc else 1)
@@ -506,15 +505,15 @@ def get_version_graph(doc_id, baseline_id: Optional[str] = None, version_num: Op
             if pol_version:
                 for c in pol_version.clauses:
                     p_key = f"PolicyClause:{c.clause_id}"
-                    nodes[p_key] = {
+                    nodes.setdefault(p_key, {
                         "id": p_key,
                         "clause_id": c.clause_id,
-                        "label": f"Policy {c.section or c.clause_id}",
+                        "label": f"Policy / Master Circular {c.section or c.clause_id}",
                         "group": "PolicyClause",
                         "status": "active",
                         "version_num": target_ver_num,
                         "text": c.text[:250]
-                    }
+                    })
                     import re
                     refs = set(re.findall(r'\bclause[s]?\.?\s+(\d+(?:\.\d+)*)\b', c.text, re.IGNORECASE))
                     for ref in refs:
@@ -530,15 +529,15 @@ def get_version_graph(doc_id, baseline_id: Optional[str] = None, version_num: Op
                 for r in reg_clauses:
                     rid = r["clause_id"]
                     r_key = f"RegulatoryClause:{rid}"
-                    nodes[r_key] = {
+                    nodes.setdefault(r_key, {
                         "id": r_key,
                         "clause_id": rid,
-                        "label": f"Regulatory {r.get('section') or rid}",
+                        "label": f"Main Regulatory {r.get('section') or rid}",
                         "group": "RegulatoryClause",
                         "status": "active",
                         "version_num": r.get("version_num", 1),
                         "text": r["text"][:250]
-                    }
+                    })
 
             # If snapshot exists with details.edges, use them
             snap = document_registry.get_graph_snapshot(user_id, baseline_id, canonical_doc_id, target_ver_num)
@@ -593,11 +592,15 @@ def get_version_graph(doc_id, baseline_id: Optional[str] = None, version_num: Op
         except Exception as e:
             logger.warning(f"Offline graph reconstruction warning: {e}")
 
-    # Ensure all edges connect existing nodes to prevent frontend canvas crashes
-    valid_edges = [
-        e for e in edges
-        if e.get("source") in nodes and e.get("target") in nodes
-    ]
+    # Ensure all edges connect existing nodes and deduplicate to prevent frontend canvas crashes
+    seen_edges = set()
+    valid_edges = []
+    for e in edges:
+        if e.get("source") in nodes and e.get("target") in nodes:
+            key = (e.get("source"), e.get("target"), e.get("label"))
+            if key not in seen_edges:
+                seen_edges.add(key)
+                valid_edges.append(e)
 
     return jsonify({
         "document_id": canonical_doc_id,

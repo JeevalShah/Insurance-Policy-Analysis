@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForceGraph2D from 'react-force-graph-2d';
 import axios from 'axios';
+import { getAuthToken } from '../api.js';
 
 export default function GraphVisualizer({ sessionId }) {
   const [graphData, setGraphData] = useState({ nodes: [], links: [] });
@@ -8,16 +9,26 @@ export default function GraphVisualizer({ sessionId }) {
 
   useEffect(() => {
     async function fetchGraph() {
+      if (!sessionId) {
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
       try {
-        const { data } = await axios.get(`/api/graph/${sessionId}`);
-        setGraphData(data);
+        const token = getAuthToken();
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const { data } = await axios.get(`/api/graph/${sessionId}`, { headers, withCredentials: true });
+        const nodes = Array.isArray(data?.nodes) ? data.nodes : [];
+        const links = Array.isArray(data?.links) ? data.links : (Array.isArray(data?.edges) ? data.edges : []);
+        setGraphData({ nodes, links });
       } catch (err) {
         console.error("Failed to load graph data", err);
+        setGraphData({ nodes: [], links: [] });
       } finally {
         setLoading(false);
       }
     }
-    if (sessionId) fetchGraph();
+    fetchGraph();
   }, [sessionId]);
 
   if (loading) return <div className="empty-state"><span className="spinner" />Loading Graph...</div>;

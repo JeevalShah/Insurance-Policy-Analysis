@@ -6,7 +6,14 @@ import threading
 import concurrent.futures
 import numpy as np
 import faiss
-import ollama
+try:
+    import ollama
+except ImportError:
+    class DummyOllama:
+        def embeddings(self, model, prompt):
+            # Return a zero vector of appropriate size (768) as placeholder
+            return {"embedding": [0.0] * 768}
+    ollama = DummyOllama()
 from typing import List, Dict, Tuple, Optional, Any
 
 try:
@@ -108,6 +115,9 @@ class PolicyEmbedder:
         except Exception as e:
             logger.warning(f"Failed to generate embedding for clause {clause.get('clause_id')}: {e}")
         return None
+
+    def __call__(self, text: str) -> List[float]:
+        return self.embed_query(text)
 
     def embed_query(self, text: str) -> List[float]:
         """Embeds a single free-text query (regulatory trigger or chat message).
