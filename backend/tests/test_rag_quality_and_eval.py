@@ -634,6 +634,231 @@ class TestRAGQualityAndEvaluation(unittest.TestCase):
         self.assertIn("99.4", res["ungrounded_citations"])
         self.assertIn("15 days", res["ungrounded_numbers"])
 
+    def test_master_regulation_vs_health_v1_completeness_and_domain_applicability(self):
+        resp = self._ask(
+            "Compare synthetic master insurance regulations with Pair 02 Health Insurance V1.",
+            [
+                {"doc_id": "SYNTH_MASTER_REG", "version": 1},
+                {"doc_id": "TEST_HEALTH_002", "version": 1},
+            ],
+        )
+        self.assertEqual(resp["status"], "success")
+        ctx = resp["context_used"]
+        self.assertEqual(ctx["mode"], "mode_b_inter_doc")
+        self.assertTrue(ctx.get("grounding_valid"), f"Unexpected grounding warning: {ctx}")
+
+        cov = ctx.get("comparison_coverage") or {}
+        # Verify all 9 comparison coverage metrics + retrieved vs evaluated distinction
+        self.assertEqual(cov["doc_a_domain"], "multi_domain")
+        self.assertEqual(cov["doc_b_domain"], "health")
+        self.assertEqual(cov["total_clauses_a"], 59)
+        self.assertEqual(cov["total_clauses_b"], 6)
+        self.assertEqual(cov["clauses_considered_a"], 59)
+        self.assertEqual(cov["clauses_considered_b"], 6)
+        self.assertEqual(cov["clauses_considered"], 65)
+        self.assertTrue(cov["complete_document_a_examined"])
+        self.assertTrue(cov["complete_document_b_examined"])
+        self.assertEqual(cov["comparison_mode"], "bounded_document_wide")
+        self.assertEqual(cov["relevant_clauses_identified_a"], 29)
+        self.assertEqual(cov["relevant_clauses_identified_b"], 5)
+        self.assertGreaterEqual(cov["partial_match_count"], 4)
+        self.assertEqual(cov["not_applicable_domain_count"], 21)
+        self.assertGreater(cov["not_present_verified_count"], 0)
+        self.assertEqual(cov["no_match_found_count"], 0)
+        self.assertEqual(cov["needs_verification_count"], 0)
+        self.assertIn("retrieved_candidates", cov)
+
+        results = ctx.get("comparison_results") or []
+        by_src_a = {
+            str(r["source_clause_id"]): r
+            for r in results
+            if r.get("source_doc_id") == "SYNTH_MASTER_REG"
+        }
+
+        # Relevant Health & Common requirements must be aligned (not lost to top-k cutoff)
+        for master_cid, expected_health_cid in [("5", "1.1"), ("27", "2.1"), ("28", "2.2"), ("32", "3.1")]:
+            self.assertEqual(by_src_a[master_cid]["outcome"], "PARTIAL_MATCH")
+            self.assertEqual(str(by_src_a[master_cid]["counterpart_clause_id"]), expected_health_cid)
+            self.assertTrue(by_src_a[master_cid].get("substantive_differences"))
+
+        # Missing Health / Common provisions must be NOT_PRESENT_VERIFIED with verification scope
+        for missing_health_cid in ["29", "30", "31", "33", "34", "8", "9"]:
+            self.assertEqual(by_src_a[missing_health_cid]["outcome"], "NOT_PRESENT_VERIFIED")
+            self.assertIn("Evaluated all", by_src_a[missing_health_cid].get("verification_scope", ""))
+
+        # Motor (19-26), Travel (35-41), and Personal Accident (42-47) must be NOT_APPLICABLE (not missing!)
+        for cid in [str(n) for n in range(19, 27)] + [str(n) for n in range(35, 48)]:
+            self.assertEqual(
+                by_src_a[cid]["outcome"],
+                "NOT_APPLICABLE",
+                f"Foreign-domain clause {cid} incorrectly classified as {by_src_a[cid]['outcome']}",
+            )
+
+    def test_master_regulation_vs_motor_travel_and_personal_accident(self):
+        # 1. Master Reg vs Pair 01 Motor V1 & V2
+        for ver, expected_pairs in [
+            (1, {("20", "2.1"), ("21", "2.2"), ("22", "3.2"), ("8", "4.1")}),
+            (2, {("20", "2.1"), ("25", "2.3"), ("22", "3.2"), ("8", "4.1")}),
+        ]:
+            resp = self._ask(
+                "Compare synthetic master insurance regulations with Pair 01 Motor Policy.",
+                [
+                    {"doc_id": "SYNTH_MASTER_REG", "version": 1},
+                    {"doc_id": "TEST_MOTOR_001", "version": ver},
+                ],
+            )
+            cov = resp["context_used"]["comparison_coverage"]
+            self.assertEqual(cov["doc_b_domain"], "motor")
+            self.assertTrue(cov["complete_document_b_examined"])
+            results = resp["context_used"]["comparison_results"]
+            pair_set = {
+                (str(r["source_clause_id"]), str(r["counterpart_clause_id"]))
+                for r in results
+                if r["outcome"] in ("MATCHED", "PARTIAL_MATCH")
+            }
+            for req in expected_pairs:
+                self.assertIn(req, pair_set, f"Expected {req} in Motor v{ver} comparison: {pair_set}")
+            by_src_a = {
+                str(r["source_clause_id"]): r
+                for r in results
+                if r.get("source_doc_id") == "SYNTH_MASTER_REG"
+            }
+            for cid in [str(n) for n in range(27, 48)]:
+                self.assertEqual(by_src_a[cid]["outcome"], "NOT_APPLICABLE")
+
+        # 2. Master Reg vs Pair 03 Travel V1 & V2
+        for ver in (1, 2):
+            resp = self._ask(
+                "Compare synthetic master insurance regulations with Pair 03 Travel Policy.",
+                [
+                    {"doc_id": "SYNTH_MASTER_REG", "version": 1},
+                    {"doc_id": "TEST_TRAVEL_003", "version": ver},
+                ],
+            )
+            cov = resp["context_used"]["comparison_coverage"]
+            self.assertEqual(cov["doc_b_domain"], "travel")
+            results = resp["context_used"]["comparison_results"]
+            by_src_a = {
+                str(r["source_clause_id"]): r
+                for r in results
+                if r.get("source_doc_id") == "SYNTH_MASTER_REG"
+            }
+            self.assertIn(by_src_a["36"]["outcome"], ("MATCHED", "PARTIAL_MATCH"))
+            self.assertIn(by_src_a["38"]["outcome"], ("MATCHED", "PARTIAL_MATCH"))
+            self.assertIn(by_src_a["39"]["outcome"], ("MATCHED", "PARTIAL_MATCH"))
+            for cid in [str(n) for n in range(19, 35)] + [str(n) for n in range(42, 48)]:
+                self.assertEqual(by_src_a[cid]["outcome"], "NOT_APPLICABLE")
+
+        # 3. Master Reg vs Synthetic Personal Accident V1 & V2 (repository lacks pair_04 on disk)
+        self.pipeline.process_version_upload(
+            user_id=self.uid_a,
+            raw_clauses=[
+                {"clause_id": "1.1", "text": "Personal Accident Benefit Schedule: This personal accident policy pays the sum insured for accidental death and permanent total disability."},
+                {"clause_id": "1.2", "text": "Accidental Death Claim: Claimant must submit proof of death, identity and nominee details establishing accidental cause of death."},
+                {"clause_id": "2.1", "text": "Disability Assessment: Permanent partial disability claims are assessed using the stated benefit schedule and medical evidence."},
+            ],
+            filename="pair_04_personal_accident_v1.docx",
+            doc_type="policy",
+            explicit_doc_id="TEST_PA_004",
+        )
+        self.pipeline.process_version_upload(
+            user_id=self.uid_a,
+            raw_clauses=[
+                {"clause_id": "1.1", "text": "Personal Accident Benefit Schedule: This personal accident policy pays the sum insured for accidental death, permanent total disability, and permanent partial disability categories."},
+                {"clause_id": "1.2", "text": "Accidental Death Claim: Claimant must submit proof of death, identity and nominee or legal-heir details establishing accidental cause of death."},
+                {"clause_id": "2.1", "text": "Temporary Total Disability: Covered with a 7 days waiting period and maximum payment duration of 52 weeks upon medical proof of inability to work."},
+            ],
+            filename="pair_04_personal_accident_v2.docx",
+            doc_type="policy",
+            explicit_doc_id="TEST_PA_004",
+        )
+        for ver in (1, 2):
+            resp = self._ask(
+                "Compare synthetic master insurance regulations with Personal Accident Policy.",
+                [
+                    {"doc_id": "SYNTH_MASTER_REG", "version": 1},
+                    {"doc_id": "TEST_PA_004", "version": ver},
+                ],
+            )
+            cov = resp["context_used"]["comparison_coverage"]
+            self.assertEqual(cov["doc_b_domain"], "personal_accident")
+            results = resp["context_used"]["comparison_results"]
+            by_src_a = {
+                str(r["source_clause_id"]): r
+                for r in results
+                if r.get("source_doc_id") == "SYNTH_MASTER_REG"
+            }
+            self.assertIn(by_src_a["42"]["outcome"], ("MATCHED", "PARTIAL_MATCH"))
+            self.assertIn(by_src_a["43"]["outcome"], ("MATCHED", "PARTIAL_MATCH"))
+            for cid in [str(n) for n in range(19, 42)]:
+                self.assertEqual(by_src_a[cid]["outcome"], "NOT_APPLICABLE")
+
+    def test_retrieval_failure_vs_verified_absence_and_outcomes(self):
+        from services.rag_guardrails import build_cross_document_alignment
+
+        doc_a_clauses = [
+            {"id": "1", "text": "1. Grievance Acknowledgement\nThe insurer shall acknowledge grievances within three working days."},
+            {"id": "2", "text": "2. Hospital Network\nThe insurer shall maintain an accessible list of network hospitals."},
+            {"id": "3", "text": "3. Short Clause"},
+        ]
+        doc_b_clauses = [
+            {"id": "1.1", "text": "1.1 Grievance Acknowledgement\nThe insurer shall acknowledge grievances within three working days."},
+            {"id": "1.2", "text": "1.2 Cashless Repair\nMotor repair garage network details."},
+            {"id": "1.3", "text": "1.3 Pre-authorisation\nPlanned admission requires prior request."},
+            {"id": "1.4", "text": "1.4 Renewal\nPolicy renewal terms and premium notice."},
+        ]
+
+        # A. Incomplete retrieval (no full counterpart map provided) -> NO_MATCH_FOUND, NEVER NOT_PRESENT_VERIFIED
+        incomplete = build_cross_document_alignment(
+            [doc_a_clauses[0], doc_a_clauses[1]],
+            [doc_b_clauses[0]],
+            doc_a_meta={"doc_id": "A", "filename": "A.docx", "doc_type": "regulatory"},
+            doc_b_meta={"doc_id": "B", "filename": "B.docx", "doc_type": "policy"},
+            all_clauses_a=None,
+            all_clauses_b=None,
+            retrieved_a_count=2,
+            retrieved_b_count=1,
+        )
+        cov_inc = incomplete["coverage"]
+        self.assertFalse(cov_inc["complete_document_b_examined"])
+        self.assertEqual(cov_inc["matched_count"], 1)
+        self.assertEqual(cov_inc["no_match_found_count"], 1)
+        self.assertEqual(cov_inc["not_present_verified_count"], 0)
+        self.assertGreaterEqual(cov_inc["needs_verification_count"], 1)
+
+        # B. Bounded limit exceeded (4 clauses in B > max_clauses_per_doc=2) -> NO_MATCH_FOUND
+        bounded_exceeded = build_cross_document_alignment(
+            [doc_a_clauses[1]],
+            [doc_b_clauses[0]],
+            doc_a_meta={"doc_id": "A", "filename": "A.docx"},
+            doc_b_meta={"doc_id": "B", "filename": "B.docx"},
+            all_clauses_a=doc_a_clauses,
+            all_clauses_b=doc_b_clauses,
+            max_clauses_per_doc=2,
+        )
+        self.assertFalse(bounded_exceeded["coverage"]["complete_document_b_examined"])
+        self.assertEqual(bounded_exceeded["coverage"]["no_match_found_count"], 1)
+        self.assertEqual(bounded_exceeded["coverage"]["not_present_verified_count"], 0)
+
+        # C. Full verification + truncated/insufficient clause -> MATCHED + NOT_PRESENT_VERIFIED + INSUFFICIENT_EVIDENCE
+        verified = build_cross_document_alignment(
+            doc_a_clauses,
+            doc_b_clauses,
+            doc_a_meta={"doc_id": "A", "filename": "A.docx"},
+            doc_b_meta={"doc_id": "B", "filename": "B.docx"},
+            all_clauses_a=doc_a_clauses,
+            all_clauses_b=doc_b_clauses,
+            max_clauses_per_doc=50,
+            is_broad_comparison=True,
+        )
+        cov_ver = verified["coverage"]
+        self.assertTrue(cov_ver["complete_document_a_examined"])
+        self.assertTrue(cov_ver["complete_document_b_examined"])
+        self.assertEqual(cov_ver["matched_count"], 1)
+        self.assertEqual(cov_ver["not_present_verified_count"], 4)  # A.2 + B.1.2, B.1.3, B.1.4
+        self.assertEqual(cov_ver["insufficient_evidence_count"], 1)  # A.3 Short Clause (< 20 chars)
+        self.assertEqual(cov_ver["no_match_found_count"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

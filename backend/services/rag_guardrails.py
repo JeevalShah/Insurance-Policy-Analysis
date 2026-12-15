@@ -55,6 +55,128 @@ ABSTENTION_MESSAGE = (
     "to answer this question."
 )
 
+# Explicit inter-document comparison outcomes (distinguishing retrieval failure from verified absence)
+OUTCOME_MATCHED = "MATCHED"
+OUTCOME_PARTIAL_MATCH = "PARTIAL_MATCH"
+OUTCOME_NO_MATCH_FOUND = "NO_MATCH_FOUND"
+OUTCOME_NOT_PRESENT_VERIFIED = "NOT_PRESENT_VERIFIED"
+OUTCOME_NOT_APPLICABLE = "NOT_APPLICABLE"
+OUTCOME_INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"
+
+_PRODUCT_DOMAINS = ("motor", "health", "travel", "personal_accident")
+
+_DOMAIN_KEYWORDS: Dict[str, Dict[str, float]] = {
+    "motor": {
+        "motor insurance": 4.0,
+        "motor policy": 4.0,
+        "insured vehicle": 3.5,
+        "vehicle particulars": 3.5,
+        "vehicle keys": 3.5,
+        "insured declared value": 3.5,
+        "registration number": 2.5,
+        "roadside assistance": 3.5,
+        "cashless repair": 3.0,
+        "constructive total loss": 3.5,
+        "total loss": 2.5,
+        "salvage": 3.0,
+        "licensed surveyor": 3.0,
+        "surveyor": 2.5,
+        "loss assessor": 2.5,
+        "accidental physical loss": 3.0,
+        "theft of the insured vehicle": 3.5,
+        "commercial carriage": 3.0,
+        "motor": 2.0,
+        "vehicle": 2.0,
+    },
+    "health": {
+        "health insurance": 4.0,
+        "health policy": 4.0,
+        "starcare": 4.0,
+        "rival shield": 3.5,
+        "hospitalisation": 3.5,
+        "hospitalization": 3.5,
+        "inpatient": 3.0,
+        "pre-authorisation": 3.5,
+        "preauthorisation": 3.5,
+        "pre-authorization": 3.5,
+        "emergency admission": 3.5,
+        "network hospital": 3.5,
+        "network hospitals": 3.5,
+        "discharge summary": 3.0,
+        "medical necessity": 3.0,
+        "pre-existing": 3.0,
+        "day-care": 3.0,
+        "co-payment": 3.0,
+        "room eligibility": 3.0,
+        "ayush": 3.0,
+        "continuity benefit": 2.5,
+        "continuity benefits": 2.5,
+        "reimbursement claims": 2.0,
+        "health": 1.5,
+    },
+    "travel": {
+        "travel insurance": 4.0,
+        "travel policy": 4.0,
+        "travel insurer": 4.0,
+        "territorial and journey": 3.5,
+        "trip duration": 3.5,
+        "trip cancellation": 3.5,
+        "trip interruption": 3.5,
+        "checked-baggage": 3.5,
+        "baggage loss": 3.5,
+        "baggage": 3.0,
+        "property irregularity report": 3.5,
+        "travel-document": 3.5,
+        "travel document": 3.5,
+        "lost passports": 3.5,
+        "passport": 3.0,
+        "missed connection": 3.5,
+        "missed-connection": 3.5,
+        "incurred abroad": 3.5,
+        "expenses abroad": 3.5,
+        "abroad": 2.5,
+        "airline": 2.5,
+        "carrier": 2.0,
+        "journey": 2.5,
+        "travel": 2.0,
+    },
+    "personal_accident": {
+        "personal accident": 4.5,
+        "accidental death": 4.0,
+        "permanent total disability": 4.5,
+        "permanent partial disability": 4.5,
+        "temporary total disability": 4.5,
+        "disability claim": 3.5,
+        "disability assessment": 3.5,
+        "inability to work": 3.5,
+        "nominee and beneficiary": 3.0,
+        "legal-heir": 2.5,
+        "occupational": 2.5,
+        "specified activities": 2.5,
+        "disability": 2.5,
+    },
+}
+
+_STRUCTURAL_META_HEADINGS_RE = re.compile(
+    r"^\s*(?:clause\s+|section\s+|regulation\s+)?(?:\d+(?:\.\d+)*[.:)\-\s]+)?"
+    r"(?:short\s+title(?:\s+and\s+commencement)?|application|definitions|"
+    r"transitional\s+treatment|severability|version\s+and\s+amendment\s+record|"
+    r"schedule\s+[ivx]+|domain\s+coverage\s+index|testing\s+notes)\b",
+    re.IGNORECASE,
+)
+
+_BOILERPLATE_SUBJECT_STOPWORDS = {
+    "insurer", "insurers", "policyholder", "policyholders", "claimant", "claimants",
+    "policy", "policies", "clause", "clauses", "section", "regulation", "regulations",
+    "provision", "provisions", "shall", "must", "may", "should", "will", "would",
+    "can", "provide", "provides", "provided", "subject", "applicable", "apply",
+    "applies", "term", "terms", "condition", "conditions", "stated", "specified",
+    "means", "under", "within", "before", "after", "unless", "except", "including",
+    "include", "person", "persons", "insured", "relevant", "material", "reasonable",
+    "reasonably", "required", "require", "requires", "following", "accordance",
+    "synthetic", "fictional", "testing", "purposes", "test", "document", "contract",
+}
+
 _COMPARISON_QUERY_RE = re.compile(
     r"\b(?:difference|differences|diff|differ\w*|compare|comparison|changed|changes|"
     r"between|versus|vs\.?|split|merge|renumber\w*|same\s+coverage|broader|narrower|"
@@ -412,22 +534,293 @@ def expand_clause_context(
     return expanded[:max_total]
 
 
-def _pair_similarity(text_a: str, text_b: str, sec_a: str = "", sec_b: str = "") -> float:
+def _clause_id_of(clause: Any) -> str:
+    return str(_get(clause, "clause_id") or _get(clause, "id") or "").strip()
+
+
+def _extract_clause_title(clause: Any) -> str:
+    text = str(_get(clause, "text") or "").strip()
+    cid = _clause_id_of(clause)
+    first_line = text.splitlines()[0].strip() if text else ""
+    if cid:
+        first_line = re.sub(
+            rf"^(?:clause\s+|section\s+|regulation\s+|rule\s+)?{re.escape(cid)}[\s:.\-\)]+",
+            "",
+            first_line,
+            flags=re.IGNORECASE,
+        ).strip()
+    else:
+        first_line = re.sub(
+            r"^(?:clause\s+|section\s+|regulation\s+|rule\s+)?\d+(?:\.\d+)*[\s:.\-\)]+",
+            "",
+            first_line,
+            flags=re.IGNORECASE,
+        ).strip()
+    section = str(_get(clause, "section") or "").strip()
+    if section and re.search(r"[a-zA-Z]{3,}", section) and section.casefold() not in first_line.casefold():
+        return f"{section} {first_line}".strip()
+    return first_line
+
+
+def _subject_tokens(text: str, title: str = "") -> set[str]:
+    raw_toks = _tokens(f"{title} {text}", include_numbers=False)
+    subj = {t for t in raw_toks if t not in _BOILERPLATE_SUBJECT_STOPWORDS and len(t) > 1}
+    # Light concept normalization for regulatory <-> policy phrasing differences
+    syn_groups = (
+        {"hospitalis", "inpatient", "admiss"},
+        {"preauthoris", "preauthoriz", "cashless"},
+        {"limit", "sublimit", "cap", "ceil"},
+        {"grievanc", "complaint"},
+        {"notif", "registr"},
+        {"deduct", "excess"},
+        {"propos", "eligib", "disclos"},
+        {"renew", "continu"},
+        {"medic", "clinic", "hospitalis"},
+    )
+    expanded = set(subj)
+    for grp in syn_groups:
+        if any(any(tok.startswith(stem) for stem in grp) for tok in subj):
+            expanded.update(grp)
+    return expanded
+
+
+def is_structural_clause(clause: Any) -> bool:
+    """Return True for non-operative document headers, preambles, definitions, or testing schedules."""
+    cid = _clause_id_of(clause)
+    cid_cf = cid.casefold()
+    text = str(_get(clause, "text") or "").strip()
+    sec = str(_get(clause, "section") or "").strip()
+    if cid_cf == "preamble" or cid_cf.startswith("annexure:") or cid_cf.startswith("schedule"):
+        return True
+    first_line = text.splitlines()[0].strip() if text else ""
+    if _STRUCTURAL_META_HEADINGS_RE.match(first_line):
+        return True
+    if is_definition_clause(text, sec) and "unless the context otherwise requires" in text.casefold():
+        return True
+    return False
+
+
+def extract_domain_range_map(clauses: Sequence[Any]) -> Dict[str, str]:
+    """Parse explicit Domain Coverage Index tables or Chapter headers if present in clauses."""
+    range_map: Dict[str, str] = {}
+    domain_patterns = (
+        ("motor", re.compile(r"motor\s+insurance", re.I)),
+        ("health", re.compile(r"health\s+insurance", re.I)),
+        ("travel", re.compile(r"travel\s+insurance", re.I)),
+        ("personal_accident", re.compile(r"personal\s+accident\s+insurance", re.I)),
+        ("common", re.compile(r"common\s+policyholder|cross-domain\s+operations", re.I)),
+    )
+    range_re = re.compile(r"clauses?\s+(\d+)\s*[–\-to]+\s*(\d+)", re.IGNORECASE)
+    for c in clauses or []:
+        txt = str(_get(c, "text") or "")
+        for line in txt.splitlines():
+            m = range_re.search(line)
+            if not m:
+                continue
+            start_num, end_num = int(m.group(1)), int(m.group(2))
+            for dom, pat in domain_patterns:
+                if pat.search(line):
+                    for n in range(start_num, end_num + 1):
+                        range_map[str(n)] = dom
+                    break
+    return range_map
+
+
+def classify_clause_domain(
+    clause: Any,
+    doc_domain: str = "general",
+    range_map: Optional[Dict[str, str]] = None,
+) -> Dict[str, Any]:
+    """Classify a clause's domain applicability (motor, health, travel, personal_accident, common, structural)."""
+    cid = _clause_id_of(clause)
+    if is_structural_clause(clause):
+        return {"domain": "structural", "is_operative": False, "confidence": 1.0, "source": "structural_rule"}
+
+    if range_map and cid in range_map:
+        mapped = range_map[cid]
+        return {"domain": mapped, "is_operative": True, "confidence": 0.95, "source": "document_index"}
+
+    text = str(_get(clause, "text") or "")
+    title = _extract_clause_title(clause)
+    haystack = f"{title}\n{text}".casefold()
+
+    scores: Dict[str, float] = {dom: 0.0 for dom in _PRODUCT_DOMAINS}
+    for dom, kw_map in _DOMAIN_KEYWORDS.items():
+        for phrase, weight in kw_map.items():
+            if re.search(rf"\b{re.escape(phrase)}\b", haystack):
+                # Boost phrase hits appearing in clause heading/title
+                title_boost = 1.5 if re.search(rf"\b{re.escape(phrase)}\b", title.casefold()) else 1.0
+                scores[dom] += weight * title_boost
+
+    # Multi-domain / cross-domain operational clauses (e.g. "surveyor, repair network, hospital network or travel assistance")
+    positive_domains = [d for d, s in scores.items() if s >= 2.5]
+    if len(positive_domains) >= 2:
+        # Only mark common if scores across domains are comparable (otherwise pick dominant clear winner)
+        ranked = sorted(scores.items(), key=lambda kv: -kv[1])
+        if ranked[1][1] >= ranked[0][1] * 0.55 and ranked[1][1] >= 2.5:
+            return {"domain": "common", "is_operative": True, "confidence": 0.75, "source": "multi_domain_text"}
+
+    best_dom, best_score = max(scores.items(), key=lambda kv: kv[1])
+    if best_score >= 2.0:
+        return {"domain": best_dom, "is_operative": True, "confidence": min(0.95, best_score / 8.0), "source": "keyword_score"}
+
+    # Clauses without strong product-specific terminology are domain-neutral/common
+    return {"domain": "common", "is_operative": True, "confidence": 0.7, "source": "neutral_common"}
+
+
+def infer_document_domain(doc_meta: Optional[Dict[str, Any]], clauses: Sequence[Any]) -> str:
+    """Infer whether a document covers a single product domain or multiple domains."""
+    meta = doc_meta or {}
+    meta_text = " ".join(str(meta.get(k) or "") for k in ("filename", "title", "doc_id")).casefold()
+    range_map = extract_domain_range_map(clauses)
+    mapped_product_domains = {v for v in range_map.values() if v in _PRODUCT_DOMAINS}
+    if len(mapped_product_domains) >= 2:
+        return "multi_domain"
+
+    # Check filename/title strong signals first
+    meta_hits = []
+    for dom in _PRODUCT_DOMAINS:
+        if dom.replace("_", " ") in meta_text or (dom == "health" and "starcare" in meta_text):
+            meta_hits.append(dom)
+
+    # Check preamble / application clauses mentioning multiple lines of insurance
+    head_text = " ".join(str(_get(c, "text") or "") for c in (clauses or [])[:4]).casefold()
+    covered_in_head = [
+        dom for dom in _PRODUCT_DOMAINS
+        if re.search(rf"\b{re.escape(dom.replace('_', ' '))}\b", head_text)
+    ]
+    if len(covered_in_head) >= 2 or ("master" in meta_text and len(meta_hits) == 0 and len(covered_in_head) >= 2):
+        return "multi_domain"
+
+    if len(meta_hits) == 1:
+        return meta_hits[0]
+
+    # Fall back to aggregating operative clause domains
+    counts: Dict[str, int] = {dom: 0 for dom in _PRODUCT_DOMAINS}
+    for c in clauses or []:
+        info = classify_clause_domain(c, doc_domain="common", range_map=range_map)
+        if info["is_operative"] and info["domain"] in counts:
+            counts[info["domain"]] += 1
+    active_doms = [d for d, cnt in counts.items() if cnt >= 2]
+    if len(active_doms) >= 2:
+        return "multi_domain"
+    best_dom, best_cnt = max(counts.items(), key=lambda kv: kv[1])
+    if best_cnt >= 1:
+        return best_dom
+    return "general"
+
+
+def is_clause_applicable(
+    clause_info: Dict[str, Any],
+    clause_text: str,
+    target_doc_domain: str,
+    source_doc_domain: str,
+    source_doc_type: str = "policy",
+    query: str = "",
+) -> Tuple[bool, str]:
+    """Determine if a source clause is applicable to the target document's domain."""
+    if not clause_info.get("is_operative", True):
+        return False, "Non-operative structural, preamble, definition, or metadata entry."
+
+    c_dom = clause_info.get("domain", "common")
+    if c_dom not in _PRODUCT_DOMAINS or target_doc_domain not in _PRODUCT_DOMAINS:
+        return True, "Common or cross-domain provision."
+
+    if c_dom == target_doc_domain:
+        return True, f"Matches target document domain ({target_doc_domain})."
+
+    # Different specific product domains:
+    # For multi-domain / regulatory source vs single-domain policy, skip foreign product chapters as NOT_APPLICABLE
+    # unless the user query explicitly asks about that foreign domain/provision.
+    if source_doc_domain == "multi_domain" or source_doc_type == "regulatory":
+        q_cf = (query or "").casefold()
+        c_dom_words = [w for w in c_dom.split("_") if len(w) > 3]
+        if any(re.search(rf"\b{re.escape(w)}\b", q_cf) for w in c_dom_words):
+            return True, f"Explicitly referenced in query despite domain difference ({c_dom} vs {target_doc_domain})."
+        return (
+            False,
+            f"Specific to {c_dom.replace('_', ' ')} insurance; not applicable to {target_doc_domain.replace('_', ' ')} policy.",
+        )
+
+    # Policy-to-policy explicit comparison across two different single-domain policies (e.g., Motor vs Travel):
+    # Keep applicable for direct policy gap / missing-provision comparison.
+    return True, f"Cross-domain policy comparison ({c_dom} vs {target_doc_domain})."
+
+
+def _pair_similarity(
+    text_a: str,
+    text_b: str,
+    sec_a: str = "",
+    sec_b: str = "",
+    title_a: str = "",
+    title_b: str = "",
+    dom_a: str = "",
+    dom_b: str = "",
+) -> float:
     toks_a = set(_tokens(text_a, include_numbers=False))
     toks_b = set(_tokens(text_b, include_numbers=False))
     if not toks_a or not toks_b:
         return 0.0
+
+    # Penalize cross-product domain mismatch (e.g., Travel emergency abroad vs Health hospitalisation)
+    if dom_a in _PRODUCT_DOMAINS and dom_b in _PRODUCT_DOMAINS and dom_a != dom_b:
+        return 0.05
+
     jaccard = len(toks_a & toks_b) / len(toks_a | toks_b)
+
+    subj_a = _subject_tokens(text_a, title_a)
+    subj_b = _subject_tokens(text_b, title_b)
+    shared_subj = subj_a & subj_b
+    if subj_a and subj_b:
+        dice_subj = (2.0 * len(shared_subj)) / (len(subj_a) + len(subj_b))
+        contain_subj = len(shared_subj) / min(len(subj_a), len(subj_b))
+    else:
+        dice_subj = 0.0
+        contain_subj = 0.0
+
+    t_toks_a = _subject_tokens("", title_a) if title_a else set()
+    t_toks_b = _subject_tokens("", title_b) if title_b else set()
+    shared_title = t_toks_a & t_toks_b
+    title_sim = (
+        len(shared_title) / min(len(t_toks_a), len(t_toks_b))
+        if (t_toks_a and t_toks_b)
+        else 0.0
+    )
+
     sec_toks_a = set(_tokens(sec_a, include_numbers=False))
     sec_toks_b = set(_tokens(sec_b, include_numbers=False))
-    sec_bonus = 0.15 if (sec_toks_a and sec_toks_b and (sec_toks_a & sec_toks_b)) else 0.0
-    return min(1.0, jaccard + sec_bonus)
+    sec_bonus = 0.12 if (sec_toks_a and sec_toks_b and (sec_toks_a & sec_toks_b)) else 0.0
+
+    combined = max(
+        jaccard + sec_bonus,
+        0.40 * dice_subj + 0.35 * contain_subj + 0.25 * title_sim + sec_bonus,
+    )
+    # Require at least 2 shared subject concepts (or strong title overlap) to avoid single-word noise
+    if len(shared_subj) < 2 and title_sim < 0.5:
+        combined = min(combined, 0.20)
+    return min(1.0, combined)
 
 
-def analyze_cross_document_pair(clause_a: Dict[str, Any], clause_b: Dict[str, Any]) -> Dict[str, Any]:
-    """Classify semantic/obligational comparison outcome between two clauses from different documents."""
+def _extract_obligation_summary(text: str) -> List[str]:
+    obligations: List[str] = []
+    for m in re.finditer(r"([^.!?]*\b(?:shall\s+not|must\s+not|may\s+not|shall|must|should|required\s+to|may)\b[^.!?]*)", text or "", re.I):
+        snippet = " ".join(m.group(1).split())
+        if snippet and snippet not in obligations:
+            obligations.append(snippet[:180])
+    return obligations[:3]
+
+
+def analyze_cross_document_pair(
+    clause_a: Dict[str, Any],
+    clause_b: Dict[str, Any],
+    dom_a: str = "",
+    dom_b: str = "",
+) -> Dict[str, Any]:
+    """Classify semantic/obligational comparison outcome and outcome level between two clauses."""
     text_a = str(_get(clause_a, "text") or "")
     text_b = str(_get(clause_b, "text") or "")
+    title_a = _extract_clause_title(clause_a)
+    title_b = _extract_clause_title(clause_b)
     q_a = extract_quantities(text_a)
     q_b = extract_quantities(text_b)
 
@@ -445,87 +838,556 @@ def analyze_cross_document_pair(clause_a: Dict[str, Any], clause_b: Dict[str, An
                 if _shared_subject_terms(qa["context"], qb["context"]) or _shared_subject_terms(text_a, text_b):
                     num_diffs.append(f"{qa['raw']} vs {qb['raw']}")
 
+    sim = _pair_similarity(
+        text_a,
+        text_b,
+        str(_get(clause_a, "section") or ""),
+        str(_get(clause_b, "section") or ""),
+        title_a=title_a,
+        title_b=title_b,
+        dom_a=dom_a,
+        dom_b=dom_b,
+    )
+
     neg_a = bool(_NEGATIVE_MANDATE.search(text_a))
     neg_b = bool(_NEGATIVE_MANDATE.search(text_b))
     pos_a = bool(_POSITIVE_MANDATE.search(text_a))
     pos_b = bool(_POSITIVE_MANDATE.search(text_b))
-    if (neg_a and pos_b) or (neg_b and pos_a):
+    if sim >= 0.28 and ((neg_a and pos_b) or (neg_b and pos_a)):
         contradiction_reasons.append("Opposing positive and negative obligations/exclusions on the same subject.")
 
-    cond_a = set(m.group(0).casefold() for m in _CONDITION_MARKER_RE.finditer(text_a))
-    cond_b = set(m.group(0).casefold() for m in _CONDITION_MARKER_RE.finditer(text_b))
-    cond_diff = (cond_a - cond_b) or (cond_b - cond_a)
+    cond_a = sorted({m.group(0).casefold() for m in _CONDITION_MARKER_RE.finditer(text_a)})
+    cond_b = sorted({m.group(0).casefold() for m in _CONDITION_MARKER_RE.finditer(text_b)})
+    cond_diff = sorted(set(cond_a) ^ set(cond_b))
+
+    obligations_a = _extract_obligation_summary(text_a)
+    obligations_b = _extract_obligation_summary(text_b)
 
     norm_a = " ".join(_tokens(text_a, include_numbers=True))
     norm_b = " ".join(_tokens(text_b, include_numbers=True))
-    sim = _pair_similarity(text_a, text_b, str(_get(clause_a, "section") or ""), str(_get(clause_b, "section") or ""))
+
+    substantive_differences: List[str] = []
+    if contradiction_reasons:
+        substantive_differences.extend(contradiction_reasons)
+    if num_diffs:
+        substantive_differences.append("Different limits/thresholds/deadlines: " + ", ".join(num_diffs))
+    if cond_diff:
+        substantive_differences.append("Differing conditions/exceptions/qualifiers: " + ", ".join(cond_diff[:5]))
+
+    # Check if one clause covers materially fewer specific concepts than the other
+    subj_a = _subject_tokens(text_a, title_a)
+    subj_b = _subject_tokens(text_b, title_b)
+    unmatched_subj_a = sorted(subj_a - subj_b)
+    unmatched_subj_b = sorted(subj_b - subj_a)
+    if len(unmatched_subj_a) >= 4 and len(subj_a) > len(subj_b) * 1.4:
+        substantive_differences.append(
+            f"Document A imposes additional requirements/scope not detailed in Document B ({', '.join(unmatched_subj_a[:5])})."
+        )
+    elif len(unmatched_subj_b) >= 4 and len(subj_b) > len(subj_a) * 1.4:
+        substantive_differences.append(
+            f"Document B includes additional details/conditions not present in Document A ({', '.join(unmatched_subj_b[:5])})."
+        )
 
     if contradiction_reasons:
         label = "CONTRADICTION"
+        outcome = OUTCOME_PARTIAL_MATCH
         summary = " ".join(contradiction_reasons)
     elif num_diffs:
         label = "NUMERICAL_OR_DEADLINE_DIFF"
+        outcome = OUTCOME_PARTIAL_MATCH
         summary = "Different numerical threshold(s)/deadline(s): " + ", ".join(num_diffs)
     elif norm_a == norm_b:
         label = "EQUIVALENT"
+        outcome = OUTCOME_MATCHED
         summary = "Substantively identical provision."
-    elif cond_diff and sim >= 0.3:
+    elif cond_diff and sim >= 0.30:
         label = "PARTIAL_COVERAGE" if len(text_a) != len(text_b) else "DIFFERENT_CONDITIONS"
-        summary = f"Similar topic but differing conditions/exceptions ({', '.join(sorted(cond_diff)[:4])})."
-    elif sim >= 0.65:
+        outcome = OUTCOME_PARTIAL_MATCH
+        summary = f"Similar topic but differing conditions/exceptions ({', '.join(cond_diff[:4])})."
+    elif sim >= 0.68 and not substantive_differences:
         label = "WORDING_DIFF_NO_MATERIAL_CHANGE"
+        outcome = OUTCOME_MATCHED
         summary = "Materially equivalent wording with minor phrasing differences."
     elif sim >= 0.28:
         label = "PARTIAL_COVERAGE"
-        summary = "Addresses overlapping topic with partial or differing scope."
+        outcome = OUTCOME_PARTIAL_MATCH
+        summary = (
+            substantive_differences[0]
+            if substantive_differences
+            else "Addresses overlapping topic with partial or differing scope."
+        )
+    elif sim >= 0.16:
+        label = "INSUFFICIENT_EVIDENCE"
+        outcome = OUTCOME_INSUFFICIENT_EVIDENCE
+        summary = "Weak topical overlap; cannot reliably establish match or absence without verification."
     else:
         label = "UNRELATED"
+        outcome = OUTCOME_NO_MATCH_FOUND
         summary = "Distinct provisions."
 
     return {
         "label": label,
+        "outcome": outcome,
         "similarity": round(sim, 3),
         "numerical_differences": num_diffs,
         "contradiction_reasons": contradiction_reasons,
+        "substantive_differences": substantive_differences,
+        "obligations_a": obligations_a,
+        "obligations_b": obligations_b,
+        "conditions_a": cond_a,
+        "conditions_b": cond_b,
+        "quantities_a": [q["raw"] for q in q_a],
+        "quantities_b": [q["raw"] for q in q_b],
         "summary": summary,
+    }
+
+
+def _to_clause_dict(clause: Any, doc_meta: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    meta = doc_meta or {}
+    if isinstance(clause, dict):
+        d = dict(clause)
+        if "id" not in d and "clause_id" in d:
+            d["id"] = d["clause_id"]
+        if "doc_id" not in d and meta.get("doc_id"):
+            d["doc_id"] = meta["doc_id"]
+        if "version" not in d and meta.get("version") is not None:
+            d["version"] = meta["version"]
+        if "source_doc" not in d and (meta.get("filename") or meta.get("title")):
+            d["source_doc"] = meta.get("filename") or meta.get("title")
+        if "type" not in d and meta.get("doc_type"):
+            d["type"] = meta["doc_type"]
+        return d
+    return {
+        "id": getattr(clause, "clause_id", ""),
+        "clause_id": getattr(clause, "clause_id", ""),
+        "text": getattr(clause, "text", ""),
+        "section": getattr(clause, "section", "") or "",
+        "doc_id": meta.get("doc_id", ""),
+        "version": meta.get("version", 1),
+        "source_doc": meta.get("filename") or meta.get("title") or meta.get("doc_id", ""),
+        "type": meta.get("doc_type", "policy"),
     }
 
 
 def build_cross_document_alignment(
     clauses_a: List[Dict[str, Any]],
     clauses_b: List[Dict[str, Any]],
+    doc_a_meta: Optional[Dict[str, Any]] = None,
+    doc_b_meta: Optional[Dict[str, Any]] = None,
+    all_clauses_a: Optional[Sequence[Any]] = None,
+    all_clauses_b: Optional[Sequence[Any]] = None,
+    retrieved_a_count: Optional[int] = None,
+    retrieved_b_count: Optional[int] = None,
+    query: str = "",
+    max_clauses_per_doc: int = 150,
+    is_broad_comparison: bool = False,
 ) -> Dict[str, Any]:
-    """Align retrieved clauses from Document A and Document B for grounded Mode B reasoning."""
-    matched_b = set()
-    pairs = []
-    only_a = []
+    """Align clauses between Document A and Document B with domain applicability and verification scope."""
+    norm_ret_a = [_to_clause_dict(c, doc_a_meta) for c in (clauses_a or [])]
+    norm_ret_b = [_to_clause_dict(c, doc_b_meta) for c in (clauses_b or [])]
 
-    for ca in clauses_a:
-        best_cb = None
-        best_sim = 0.0
-        for idx_b, cb in enumerate(clauses_b):
-            if idx_b in matched_b:
+    full_a = [_to_clause_dict(c, doc_a_meta) for c in all_clauses_a] if all_clauses_a is not None else list(norm_ret_a)
+    full_b = [_to_clause_dict(c, doc_b_meta) for c in all_clauses_b] if all_clauses_b is not None else list(norm_ret_b)
+
+    has_full_a = all_clauses_a is not None and len(full_a) > 0
+    has_full_b = all_clauses_b is not None and len(full_b) > 0
+    complete_a_examined = has_full_a and len(full_a) <= max_clauses_per_doc
+    complete_b_examined = has_full_b and len(full_b) <= max_clauses_per_doc
+
+    doc_a_domain = infer_document_domain(doc_a_meta, full_a)
+    doc_b_domain = infer_document_domain(doc_b_meta, full_b)
+    doc_a_type = str((doc_a_meta or {}).get("doc_type") or (full_a[0].get("type") if full_a else "policy"))
+    doc_b_type = str((doc_b_meta or {}).get("doc_type") or (full_b[0].get("type") if full_b else "policy"))
+    name_a = str((doc_a_meta or {}).get("filename") or (doc_a_meta or {}).get("title") or (doc_a_meta or {}).get("doc_id") or "Document A")
+    name_b = str((doc_b_meta or {}).get("filename") or (doc_b_meta or {}).get("title") or (doc_b_meta or {}).get("doc_id") or "Document B")
+
+    range_map_a = extract_domain_range_map(full_a)
+    range_map_b = extract_domain_range_map(full_b)
+
+    # Decide evaluation set for each document:
+    # - In broad/document-wide comparisons with full docs available, consider up to max_clauses_per_doc.
+    # - In topic-scoped comparisons, focus Document A on retrieved clauses (if any) and verify against FULL B (and vice-versa).
+    if is_broad_comparison and has_full_a and has_full_b:
+        eval_a = full_a[:max_clauses_per_doc]
+        eval_b = full_b[:max_clauses_per_doc]
+        comparison_mode = "bounded_document_wide"
+    elif has_full_a or has_full_b:
+        eval_a = list(norm_ret_a) if norm_ret_a else full_a[:max_clauses_per_doc]
+        eval_b = list(norm_ret_b) if norm_ret_b else full_b[:max_clauses_per_doc]
+        comparison_mode = "topic_with_counterpart_verification"
+    else:
+        eval_a = list(norm_ret_a)
+        eval_b = list(norm_ret_b)
+        comparison_mode = "retrieval_only"
+
+    # Candidate pools for counterpart verification
+    pool_a = full_a[:max_clauses_per_doc] if has_full_a else eval_a
+    pool_b = full_b[:max_clauses_per_doc] if has_full_b else eval_b
+
+    # Annotate applicability and domain for eval sets & verification pools
+    def _annotate(items: List[Dict[str, Any]], src_dom: str, tgt_dom: str, src_type: str, rmap: Dict[str, str]):
+        applicable: List[Dict[str, Any]] = []
+        not_applicable: List[Dict[str, Any]] = []
+        for item in items:
+            cinfo = classify_clause_domain(item, doc_domain=src_dom, range_map=rmap)
+            is_app, app_reason = is_clause_applicable(
+                cinfo,
+                str(item.get("text") or ""),
+                target_doc_domain=tgt_dom,
+                source_doc_domain=src_dom,
+                source_doc_type=src_type,
+                query=query,
+            )
+            enriched = dict(item)
+            enriched["_domain"] = cinfo["domain"]
+            enriched["_is_operative"] = cinfo["is_operative"]
+            enriched["_applicable"] = is_app
+            enriched["_applicability_reason"] = app_reason
+            if is_app:
+                applicable.append(enriched)
+            else:
+                enriched["_comparison_outcome"] = OUTCOME_NOT_APPLICABLE
+                not_applicable.append(enriched)
+        return applicable, not_applicable
+
+    app_eval_a, not_app_a = _annotate(eval_a, doc_a_domain, doc_b_domain, doc_a_type, range_map_a)
+    app_eval_b, not_app_b = _annotate(eval_b, doc_b_domain, doc_a_domain, doc_b_type, range_map_b)
+    app_pool_a, _ = _annotate(pool_a, doc_a_domain, doc_b_domain, doc_a_type, range_map_a)
+    app_pool_b, _ = _annotate(pool_b, doc_b_domain, doc_a_domain, doc_b_type, range_map_b)
+
+    # In topic mode with counterpart verification, ensure any applicable counterpart clause in pool_b/pool_a
+    # is checked before declaring an item absent.
+    search_b = app_pool_b if has_full_b else app_eval_b
+    search_a = app_pool_a if has_full_a else app_eval_a
+
+    # Score candidate pairs sorted by similarity descending so best correspondence wins cleanly
+    candidate_pairs: List[Tuple[float, int, int, Dict[str, Any], Dict[str, Any]]] = []
+    for idx_a, ca in enumerate(app_eval_a):
+        title_a = _extract_clause_title(ca)
+        for idx_b, cb in enumerate(search_b):
+            sim = _pair_similarity(
+                str(ca.get("text") or ""),
+                str(cb.get("text") or ""),
+                str(ca.get("section") or ""),
+                str(cb.get("section") or ""),
+                title_a=title_a,
+                title_b=_extract_clause_title(cb),
+                dom_a=ca.get("_domain", ""),
+                dom_b=cb.get("_domain", ""),
+            )
+            if sim >= 0.25:
+                candidate_pairs.append((sim, idx_a, idx_b, ca, cb))
+
+    candidate_pairs.sort(key=lambda row: -row[0])
+    used_a = set()
+    used_b_ids = set()
+    pairs: List[Dict[str, Any]] = []
+
+    for sim, idx_a, idx_b, ca, cb in candidate_pairs:
+        cb_key = str(cb.get("id") or cb.get("clause_id") or idx_b).casefold()
+        if idx_a in used_a or cb_key in used_b_ids:
+            continue
+        analysis = analyze_cross_document_pair(ca, cb, dom_a=ca.get("_domain", ""), dom_b=cb.get("_domain", ""))
+        if analysis["outcome"] in (OUTCOME_MATCHED, OUTCOME_PARTIAL_MATCH):
+            used_a.add(idx_a)
+            used_b_ids.add(cb_key)
+            pairs.append({
+                "clause_a": ca,
+                "clause_b": cb,
+                "analysis": analysis,
+                "outcome": analysis["outcome"],
+            })
+
+    # If retrieval-only missed a match in eval_b that exists in app_eval_b, we already searched search_b (full pool_b);
+    # now also check any remaining clauses in app_eval_b that weren't matched to A against full pool_a!
+    matched_a_ids = {str(p["clause_a"].get("id") or "").casefold() for p in pairs}
+    extra_pairs_from_b: List[Tuple[float, int, int, Dict[str, Any], Dict[str, Any]]] = []
+    for idx_b, cb in enumerate(app_eval_b):
+        cb_key = str(cb.get("id") or cb.get("clause_id") or idx_b).casefold()
+        if cb_key in used_b_ids:
+            continue
+        title_b = _extract_clause_title(cb)
+        for idx_a, ca in enumerate(search_a):
+            ca_key = str(ca.get("id") or ca.get("clause_id") or idx_a).casefold()
+            if ca_key in matched_a_ids:
                 continue
             sim = _pair_similarity(
-                str(_get(ca, "text") or ""),
-                str(_get(cb, "text") or ""),
-                str(_get(ca, "section") or ""),
-                str(_get(cb, "section") or ""),
+                str(ca.get("text") or ""),
+                str(cb.get("text") or ""),
+                str(ca.get("section") or ""),
+                str(cb.get("section") or ""),
+                title_a=_extract_clause_title(ca),
+                title_b=title_b,
+                dom_a=ca.get("_domain", ""),
+                dom_b=cb.get("_domain", ""),
             )
-            if sim > best_sim:
-                best_sim = sim
-                best_cb = (idx_b, cb)
+            if sim >= 0.25:
+                extra_pairs_from_b.append((sim, idx_a, idx_b, ca, cb))
 
-        if best_cb is not None and best_sim >= 0.25:
-            idx_b, cb = best_cb
-            matched_b.add(idx_b)
-            analysis = analyze_cross_document_pair(ca, cb)
-            pairs.append({"clause_a": ca, "clause_b": cb, "analysis": analysis})
+    extra_pairs_from_b.sort(key=lambda row: -row[0])
+    for sim, idx_a, idx_b, ca, cb in extra_pairs_from_b:
+        ca_key = str(ca.get("id") or ca.get("clause_id") or idx_a).casefold()
+        cb_key = str(cb.get("id") or cb.get("clause_id") or idx_b).casefold()
+        if ca_key in matched_a_ids or cb_key in used_b_ids:
+            continue
+        analysis = analyze_cross_document_pair(ca, cb, dom_a=ca.get("_domain", ""), dom_b=cb.get("_domain", ""))
+        if analysis["outcome"] in (OUTCOME_MATCHED, OUTCOME_PARTIAL_MATCH):
+            matched_a_ids.add(ca_key)
+            used_b_ids.add(cb_key)
+            pairs.append({
+                "clause_a": ca,
+                "clause_b": cb,
+                "analysis": analysis,
+                "outcome": analysis["outcome"],
+            })
+
+    scope_b_desc = (
+        f"Evaluated all {len(app_pool_b)}/{len(full_b)} applicable clauses in {name_b}"
+        if complete_b_examined
+        else f"Partial retrieval only ({len(app_eval_b)}/{len(full_b) or 'unknown'} clauses in {name_b} retrieved)"
+    )
+    scope_a_desc = (
+        f"Evaluated all {len(app_pool_a)}/{len(full_a)} applicable clauses in {name_a}"
+        if complete_a_examined
+        else f"Partial retrieval only ({len(app_eval_a)}/{len(full_a) or 'unknown'} clauses in {name_a} retrieved)"
+    )
+
+    only_a: List[Dict[str, Any]] = []
+    for idx_a, ca in enumerate(app_eval_a):
+        ca_key = str(ca.get("id") or ca.get("clause_id") or idx_a).casefold()
+        if idx_a in used_a or ca_key in matched_a_ids:
+            continue
+        best_sim = max(
+            (
+                _pair_similarity(
+                    str(ca.get("text") or ""),
+                    str(cb.get("text") or ""),
+                    str(ca.get("section") or ""),
+                    str(cb.get("section") or ""),
+                    title_a=_extract_clause_title(ca),
+                    title_b=_extract_clause_title(cb),
+                    dom_a=ca.get("_domain", ""),
+                    dom_b=cb.get("_domain", ""),
+                )
+                for cb in search_b
+            ),
+            default=0.0,
+        )
+        txt_len = len(str(ca.get("text") or "").strip())
+        if txt_len < 20:
+            outcome = OUTCOME_INSUFFICIENT_EVIDENCE
+            reason = (
+                f"Clause text is too short/incomplete ({txt_len} chars) for reliable determination "
+                f"against {name_b}; requires verification."
+            )
+        elif not complete_b_examined and best_sim >= 0.17:
+            outcome = OUTCOME_INSUFFICIENT_EVIDENCE
+            reason = (
+                f"Borderline similarity ({round(best_sim, 3)}) under incomplete retrieval prevents "
+                f"definitive determination against {name_b}; requires verification."
+            )
+        elif complete_b_examined:
+            outcome = OUTCOME_NOT_PRESENT_VERIFIED
+            reason = f"Verified absent in {name_b}: {scope_b_desc}; no equivalent or partial provision found."
         else:
-            only_a.append(ca)
+            outcome = OUTCOME_NO_MATCH_FOUND
+            reason = f"No counterpart retrieved in {name_b}: {scope_b_desc}; absence is not verified."
+        item = dict(ca)
+        item["_comparison_outcome"] = outcome
+        item["_verification_scope"] = scope_b_desc
+        item["_absence_reason"] = reason
+        item["_best_candidate_sim"] = round(best_sim, 3)
+        only_a.append(item)
 
-    only_b = [cb for idx_b, cb in enumerate(clauses_b) if idx_b not in matched_b]
-    return {"aligned_pairs": pairs, "only_in_a": only_a, "only_in_b": only_b}
+    only_b: List[Dict[str, Any]] = []
+    for idx_b, cb in enumerate(app_eval_b):
+        cb_key = str(cb.get("id") or cb.get("clause_id") or idx_b).casefold()
+        if cb_key in used_b_ids:
+            continue
+        best_sim = max(
+            (
+                _pair_similarity(
+                    str(ca.get("text") or ""),
+                    str(cb.get("text") or ""),
+                    str(ca.get("section") or ""),
+                    str(cb.get("section") or ""),
+                    title_a=_extract_clause_title(ca),
+                    title_b=_extract_clause_title(cb),
+                    dom_a=ca.get("_domain", ""),
+                    dom_b=cb.get("_domain", ""),
+                )
+                for ca in search_a
+            ),
+            default=0.0,
+        )
+        txt_len = len(str(cb.get("text") or "").strip())
+        if txt_len < 20:
+            outcome = OUTCOME_INSUFFICIENT_EVIDENCE
+            reason = (
+                f"Clause text is too short/incomplete ({txt_len} chars) for reliable determination "
+                f"against {name_a}; requires verification."
+            )
+        elif not complete_a_examined and best_sim >= 0.17:
+            outcome = OUTCOME_INSUFFICIENT_EVIDENCE
+            reason = (
+                f"Borderline similarity ({round(best_sim, 3)}) under incomplete retrieval prevents "
+                f"definitive determination against {name_a}; requires verification."
+            )
+        elif complete_a_examined:
+            outcome = OUTCOME_NOT_PRESENT_VERIFIED
+            reason = f"Verified absent in {name_a}: {scope_a_desc}; no equivalent or partial provision found."
+        else:
+            outcome = OUTCOME_NO_MATCH_FOUND
+            reason = f"No counterpart retrieved in {name_a}: {scope_a_desc}; absence is not verified."
+        item = dict(cb)
+        item["_comparison_outcome"] = outcome
+        item["_verification_scope"] = scope_a_desc
+        item["_absence_reason"] = reason
+        item["_best_candidate_sim"] = round(best_sim, 3)
+        only_b.append(item)
+
+    # Build unified, machine-readable comparison_results & coverage summary
+    comparison_results: List[Dict[str, Any]] = []
+    for p in pairs:
+        ca, cb, an = p["clause_a"], p["clause_b"], p["analysis"]
+        comparison_results.append({
+            "outcome": p["outcome"],
+            "relationship": an["label"],
+            "source_doc": name_a,
+            "source_doc_id": ca.get("doc_id"),
+            "source_clause_id": ca.get("id"),
+            "source_domain": ca.get("_domain"),
+            "counterpart_doc": name_b,
+            "counterpart_doc_id": cb.get("doc_id"),
+            "counterpart_clause_id": cb.get("id"),
+            "counterpart_domain": cb.get("_domain"),
+            "similarity": an["similarity"],
+            "summary": an["summary"],
+            "substantive_differences": an.get("substantive_differences", []),
+            "obligations_a": an.get("obligations_a", []),
+            "obligations_b": an.get("obligations_b", []),
+            "conditions_a": an.get("conditions_a", []),
+            "conditions_b": an.get("conditions_b", []),
+            "quantities_a": an.get("quantities_a", []),
+            "quantities_b": an.get("quantities_b", []),
+        })
+
+    for ca in only_a:
+        comparison_results.append({
+            "outcome": ca["_comparison_outcome"],
+            "relationship": ca["_comparison_outcome"],
+            "source_doc": name_a,
+            "source_doc_id": ca.get("doc_id"),
+            "source_clause_id": ca.get("id"),
+            "source_domain": ca.get("_domain"),
+            "counterpart_doc": name_b,
+            "counterpart_doc_id": (doc_b_meta or {}).get("doc_id"),
+            "counterpart_clause_id": None,
+            "verification_scope": ca.get("_verification_scope"),
+            "summary": ca.get("_absence_reason"),
+        })
+
+    for cb in only_b:
+        comparison_results.append({
+            "outcome": cb["_comparison_outcome"],
+            "relationship": cb["_comparison_outcome"],
+            "source_doc": name_b,
+            "source_doc_id": cb.get("doc_id"),
+            "source_clause_id": cb.get("id"),
+            "source_domain": cb.get("_domain"),
+            "counterpart_doc": name_a,
+            "counterpart_doc_id": (doc_a_meta or {}).get("doc_id"),
+            "counterpart_clause_id": None,
+            "verification_scope": cb.get("_verification_scope"),
+            "summary": cb.get("_absence_reason"),
+        })
+
+    for na in not_app_a:
+        comparison_results.append({
+            "outcome": OUTCOME_NOT_APPLICABLE,
+            "relationship": OUTCOME_NOT_APPLICABLE,
+            "source_doc": name_a,
+            "source_doc_id": na.get("doc_id"),
+            "source_clause_id": na.get("id"),
+            "source_domain": na.get("_domain"),
+            "is_operative": na.get("_is_operative"),
+            "summary": na.get("_applicability_reason"),
+        })
+    for nb in not_app_b:
+        comparison_results.append({
+            "outcome": OUTCOME_NOT_APPLICABLE,
+            "relationship": OUTCOME_NOT_APPLICABLE,
+            "source_doc": name_b,
+            "source_doc_id": nb.get("doc_id"),
+            "source_clause_id": nb.get("id"),
+            "source_domain": nb.get("_domain"),
+            "is_operative": nb.get("_is_operative"),
+            "summary": nb.get("_applicability_reason"),
+        })
+
+    matched_count = sum(1 for p in pairs if p["outcome"] == OUTCOME_MATCHED)
+    partial_match_count = sum(1 for p in pairs if p["outcome"] == OUTCOME_PARTIAL_MATCH)
+    not_present_verified_count = sum(
+        1 for item in (only_a + only_b) if item["_comparison_outcome"] == OUTCOME_NOT_PRESENT_VERIFIED
+    )
+    no_match_found_count = sum(
+        1 for item in (only_a + only_b) if item["_comparison_outcome"] == OUTCOME_NO_MATCH_FOUND
+    )
+    insufficient_count = sum(
+        1 for item in (only_a + only_b) if item["_comparison_outcome"] == OUTCOME_INSUFFICIENT_EVIDENCE
+    )
+    not_applicable_domain_count = sum(1 for item in (not_app_a + not_app_b) if item.get("_is_operative", True))
+    not_applicable_structural_count = sum(1 for item in (not_app_a + not_app_b) if not item.get("_is_operative", True))
+    not_applicable_count = len(not_app_a) + len(not_app_b)
+    unmatched_count = not_present_verified_count + no_match_found_count
+    needs_verification_count = no_match_found_count + insufficient_count
+
+    ret_a_n = retrieved_a_count if retrieved_a_count is not None else len(norm_ret_a)
+    ret_b_n = retrieved_b_count if retrieved_b_count is not None else len(norm_ret_b)
+    total_a_n = len(full_a) if has_full_a else len(norm_ret_a)
+    total_b_n = len(full_b) if has_full_b else len(norm_ret_b)
+
+    coverage = {
+        "doc_a_domain": doc_a_domain,
+        "doc_b_domain": doc_b_domain,
+        "total_clauses_a": total_a_n,
+        "total_clauses_b": total_b_n,
+        "retrieved_candidates_a": ret_a_n,
+        "retrieved_candidates_b": ret_b_n,
+        "retrieved_candidates": ret_a_n + ret_b_n,
+        "clauses_considered_a": len(eval_a),
+        "clauses_considered_b": len(eval_b),
+        "clauses_considered": len(eval_a) + len(eval_b),
+        "relevant_clauses_identified_a": len(app_eval_a),
+        "relevant_clauses_identified_b": len(app_eval_b),
+        "relevant_clauses_identified": len(app_eval_a) + len(app_eval_b),
+        "matched_count": matched_count,
+        "partial_match_count": partial_match_count,
+        "unmatched_count": unmatched_count,
+        "no_match_found_count": no_match_found_count,
+        "not_present_verified_count": not_present_verified_count,
+        "not_applicable_count": not_applicable_count,
+        "not_applicable_domain_count": not_applicable_domain_count,
+        "not_applicable_structural_count": not_applicable_structural_count,
+        "insufficient_evidence_count": insufficient_count,
+        "needs_verification_count": needs_verification_count,
+        "complete_document_a_examined": complete_a_examined,
+        "complete_document_b_examined": complete_b_examined,
+        "comparison_mode": comparison_mode,
+        "verification_scope": f"{scope_a_desc}; {scope_b_desc}.",
+    }
+
+    return {
+        "aligned_pairs": pairs,
+        "only_in_a": only_a,
+        "only_in_b": only_b,
+        "not_applicable_a": not_app_a,
+        "not_applicable_b": not_app_b,
+        "comparison_results": comparison_results,
+        "coverage": coverage,
+        "evaluated_clauses_a": app_eval_a,
+        "evaluated_clauses_b": app_eval_b,
+    }
 
 
 def explain_clause_modification(old_text: str, new_text: str, old_id: str, new_id: str) -> Dict[str, Any]:
@@ -697,6 +1559,17 @@ def assess_answerability(
                 "abstention_answer": ABSTENTION_MESSAGE,
             }
 
+    # 4b. Broad document-wide Mode B comparisons evaluate complete documents directly
+    align_cov = (alignment or {}).get("coverage") or {}
+    if mode == "mode_b_inter_doc" and align_cov.get("comparison_mode") == "bounded_document_wide":
+        if align_cov.get("relevant_clauses_identified", 0) > 0:
+            strength = "STRONG" if (align_cov.get("complete_document_a_examined") and align_cov.get("complete_document_b_examined")) else "PARTIAL"
+            return {
+                "answerable": True,
+                "evidence_strength": strength,
+                "reason": align_cov.get("verification_scope") or "Bounded document-wide comparison completed.",
+            }
+
     # Check if specific non-generic subject terms in the query (e.g. "dental", "implant", "crypto")
     # are missing or only loosely matched in retrieved clauses when semantic distance is not strongly matched.
     ref_tokens = set()
@@ -705,9 +1578,8 @@ def assess_answerability(
     doc_identity_toks = set()
     for sd in (scoped_docs or []):
         doc_identity_toks.update(_tokens(" ".join(str(sd.get(k) or "") for k in ("doc_id", "filename", "title")), include_numbers=False))
-        for w in ("motor", "health", "travel", "accident", "starcare", "irdai"):
-            if w in " ".join(str(sd.get(k) or "") for k in ("doc_id", "filename", "title")).casefold():
-                doc_identity_toks.add(w)
+        for w in ("motor", "health", "travel", "accident", "starcare", "irdai", "master", "regulation", "regulations", "pair", "version", "v1", "v2"):
+            doc_identity_toks.add(w)
     specific_q_toks = {
         t for t in q_toks
         if t not in _GENERIC_INSURANCE_TERMS and t not in ref_tokens and t not in doc_identity_toks and not t.isdigit()
@@ -734,7 +1606,7 @@ def assess_answerability(
                 "abstention_answer": ABSTENTION_MESSAGE,
             }
 
-    # 5. Mode B check: ensure evidence is not completely absent from both docs (or one side for specific questions)
+    # 5. Mode B check: ensure evidence is not completely absent from both docs (and distinguish verified absence from incomplete retrieval)
     if mode == "mode_b_inter_doc" and scoped_docs and len(scoped_docs) >= 2:
         doc_ids_in_ctx = {str(c.get("doc_id") or "") for c in primary_items}
         expected_doc_ids = [str(d["doc_id"]) for d in scoped_docs[:2]]
@@ -747,11 +1619,39 @@ def assess_answerability(
                 "abstention_answer": ABSTENTION_MESSAGE,
             }
         if missing_docs:
+            cov = (alignment or {}).get("coverage") or {}
+            a_id, b_id = expected_doc_ids[0], expected_doc_ids[1]
+            verified_absent_docs = []
+            unverified_missing_docs = []
+            for did in missing_docs:
+                is_verified = (
+                    (did == a_id and cov.get("complete_document_a_examined"))
+                    or (did == b_id and cov.get("complete_document_b_examined"))
+                )
+                if is_verified:
+                    verified_absent_docs.append(did)
+                else:
+                    unverified_missing_docs.append(did)
+            if verified_absent_docs and not unverified_missing_docs:
+                return {
+                    "answerable": True,
+                    "evidence_strength": "STRONG",
+                    "reason": (
+                        f"Relevant clauses were retrieved for one document; all applicable clauses in "
+                        f"{', '.join(verified_absent_docs)} were examined and no equivalent provision was found."
+                    ),
+                    "missing_doc_ids": missing_docs,
+                    "verified_absent_doc_ids": verified_absent_docs,
+                }
             return {
                 "answerable": True,
                 "evidence_strength": "PARTIAL",
-                "reason": f"Relevant clauses were retrieved for one document, while no matching clause was retrieved in {', '.join(missing_docs)}.",
+                "reason": (
+                    f"Relevant clauses were retrieved for one document, while no matching clause was retrieved in "
+                    f"{', '.join(missing_docs)} (absence not verified without complete document evaluation)."
+                ),
                 "missing_doc_ids": missing_docs,
+                "verified_absent_doc_ids": verified_absent_docs,
             }
 
     # 6. Numeric value check: if user asks specifically for a numerical limit/amount/deadline, verify numbers exist in context

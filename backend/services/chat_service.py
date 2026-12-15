@@ -1200,14 +1200,19 @@ class ChatService:
         doc_identity_toks = set(_tokens(doc_identity_text, include_numbers=False))
         # Also include common domain labels from document type / first clause header
         for d in (doc_a, doc_b):
-            for w in ("motor", "health", "travel", "accident", "starcare", "irdai"):
-                if w in doc_identity_text.casefold():
-                    doc_identity_toks.add(w)
-        topic_toks = {t for t in q_toks if t not in _GENERIC_INSURANCE_TERMS and t not in doc_identity_toks}
+            for w in (
+                "motor", "health", "travel", "accident", "starcare", "irdai",
+                "master", "regulation", "regulations", "pair", "version", "v1", "v2",
+            ):
+                doc_identity_toks.add(w)
+        topic_toks = {
+            t for t in q_toks
+            if t not in _GENERIC_INSURANCE_TERMS and t not in doc_identity_toks and not t.isdigit()
+        }
         is_broad_comparison = len(topic_toks) == 0
 
         retrieval_query = self._retrieval_query_with_history(query, chat_history)
-        per_doc_k = 12 if is_broad_comparison else 6
+        per_doc_k = 150 if is_broad_comparison else 8
 
         vector_context, all_clauses_by_key = self._get_scoped_vector_context(
             scoped_docs,
@@ -1220,11 +1225,52 @@ class ChatService:
 
         clauses_a = [c for c in vector_context if str(c.get("doc_id")) == str(doc_a["doc_id"])]
         clauses_b = [c for c in vector_context if str(c.get("doc_id")) == str(doc_b["doc_id"])]
-        alignment = build_cross_document_alignment(clauses_a, clauses_b)
 
-        # Targeted context expansion within each document's own clauses
+        def _full_clauses_for(doc_spec: Dict[str, Any]) -> List[Any]:
+            target_did = str(doc_spec.get("doc_id") or "")
+            target_ver = doc_spec.get("version")
+            if (target_did, target_ver) in all_clauses_by_key:
+                return all_clauses_by_key[(target_did, target_ver)]
+            for (did, _ver), clist in all_clauses_by_key.items():
+                if str(did) == target_did:
+                    return clist
+            return []
+
+        all_clauses_a = _full_clauses_for(doc_a)
+        all_clauses_b = _full_clauses_for(doc_b)
+
+        alignment = build_cross_document_alignment(
+            clauses_a,
+            clauses_b,
+            doc_a_meta=doc_a,
+            doc_b_meta=doc_b,
+            all_clauses_a=all_clauses_a if all_clauses_a else None,
+            all_clauses_b=all_clauses_b if all_clauses_b else None,
+            retrieved_a_count=len(clauses_a),
+            retrieved_b_count=len(clauses_b),
+            query=query,
+            max_clauses_per_doc=150,
+            is_broad_comparison=is_broad_comparison,
+        )
+
+        # Ensure any counterpart clauses discovered during verification are present in vector_context
+        existing_ctx_keys = {
+            (str(c.get("doc_id") or "").casefold(), str(c.get("id") or "").casefold())
+            for c in vector_context
+        }
+        for pair in alignment.get("aligned_pairs", []):
+            for side in (pair["clause_a"], pair["clause_b"]):
+                key = (str(side.get("doc_id") or "").casefold(), str(side.get("id") or "").casefold())
+                if key not in existing_ctx_keys:
+                    existing_ctx_keys.add(key)
+                    added = dict(side)
+                    added.setdefault("_retrieval_score", 0.5)
+                    added["_context_role"] = "counterpart_verified"
+                    vector_context.append(added)
+
+        # Targeted context expansion within each document's own clauses for narrow queries
         if vector_context and not is_broad_comparison:
-            vector_context = expand_clause_context(vector_context, all_clauses_by_key, max_total=16)
+            vector_context = expand_clause_context(vector_context, all_clauses_by_key, max_total=24)
 
         graph_context = self._get_graph_context(
             session_id,
@@ -1257,6 +1303,8 @@ class ChatService:
                     "evidence_strength": "INSUFFICIENT",
                     "abstained": True,
                     "abstention_reason": answerability.get("reason"),
+                    "comparison_coverage": alignment.get("coverage"),
+                    "comparison_results": alignment.get("comparison_results", []),
                     "selected_documents": [
                         {"doc_id": d["doc_id"], "version": d["version"], "filename": d["filename"]}
                         for d in scoped_docs
@@ -1274,6 +1322,18 @@ class ChatService:
             logger.error(f"LLM generation failed for inter-document comparison: {e}")
             return {"status": "error", "message": "Failed to generate response."}
 
+        # Validate citations/numbers against all evaluated clauses (not just top-k prompt snippets)
+        validation_context = list(vector_context)
+        val_seen = {
+            (str(c.get("doc_id") or "").casefold(), str(c.get("id") or "").casefold())
+            for c in validation_context
+        }
+        for eval_item in (alignment.get("evaluated_clauses_a", []) + alignment.get("evaluated_clauses_b", [])):
+            vkey = (str(eval_item.get("doc_id") or "").casefold(), str(eval_item.get("id") or "").casefold())
+            if vkey not in val_seen:
+                val_seen.add(vkey)
+                validation_context.append(eval_item)
+
         all_valid_ids = [
             getattr(c, "clause_id", None) or (c.get("clause_id") if isinstance(c, dict) else None)
             for clauses in all_clauses_by_key.values()
@@ -1281,7 +1341,7 @@ class ChatService:
         ]
         validation = validate_response_grounding(
             response_text,
-            vector_context,
+            validation_context,
             scoped_docs=scoped_docs,
             all_valid_clause_ids=all_valid_ids,
         )
@@ -1289,13 +1349,15 @@ class ChatService:
         final_strength = validation.get("evidence_strength") or answerability.get("evidence_strength", "STRONG")
 
         sources = []
-        for pair in alignment.get("aligned_pairs", [])[:8]:
+        for pair in alignment.get("aligned_pairs", [])[:12]:
             ca, cb, analysis = pair["clause_a"], pair["clause_b"], pair["analysis"]
             sources.append({
                 "policy_id": f"{ca.get('source_doc') or ca.get('doc_id')} :: Clause {ca.get('id')}",
                 "regulatory_id": f"{cb.get('source_doc') or cb.get('doc_id')} :: Clause {cb.get('id')}",
+                "outcome": pair.get("outcome", analysis.get("outcome")),
                 "relationship": analysis["label"],
                 "reasoning": analysis["summary"],
+                "substantive_differences": analysis.get("substantive_differences", []),
                 "source_doc": ca.get("doc_id"),
                 "target_doc": cb.get("doc_id"),
             })
@@ -1319,18 +1381,26 @@ class ChatService:
                     "version": c.get("version", 1),
                 })
 
+        cov = alignment.get("coverage") or {}
         alignment_summary = {
             "aligned_count": len(alignment.get("aligned_pairs", [])),
+            "matched_count": cov.get("matched_count", 0),
+            "partial_match_count": cov.get("partial_match_count", 0),
             "only_in_a_count": len(alignment.get("only_in_a", [])),
             "only_in_b_count": len(alignment.get("only_in_b", [])),
+            "not_present_verified_count": cov.get("not_present_verified_count", 0),
+            "no_match_found_count": cov.get("no_match_found_count", 0),
+            "not_applicable_count": cov.get("not_applicable_count", 0),
+            "needs_verification_count": cov.get("needs_verification_count", 0),
             "labels": [p["analysis"]["label"] for p in alignment.get("aligned_pairs", [])],
+            "outcomes": [p.get("outcome") for p in alignment.get("aligned_pairs", [])],
         }
 
         return {
             "status": "success",
             "session_id": session_id,
             "answer": response_text,
-            "sources": sources[:10],
+            "sources": sources[:14],
             "context_used": {
                 "mode": "mode_b_inter_doc",
                 "cross_document_comparison": True,
@@ -1339,6 +1409,8 @@ class ChatService:
                 "ungrounded_citations": validation.get("ungrounded_citations", []),
                 "ungrounded_numbers": validation.get("ungrounded_numbers", []),
                 "alignment_summary": alignment_summary,
+                "comparison_coverage": cov,
+                "comparison_results": alignment.get("comparison_results", []),
                 "vector_results": len(vector_context),
                 "graph_results": len(graph_context),
                 "explicit_selection": True,
@@ -1445,11 +1517,10 @@ class ChatService:
                 continue
 
             if include_all_operative:
-                from reasoning.relationship_guard import is_definition_clause
+                from services.rag_guardrails import is_structural_clause
                 operative = [
                     c for c in doc_clauses
-                    if str(c.get("clause_id") or "").casefold() != "preamble"
-                    and not is_definition_clause(c["text"], c["section"])
+                    if not is_structural_clause(c)
                 ]
                 chosen = (operative or doc_clauses)[:max(12, k)]
                 for item in chosen:
@@ -1972,36 +2043,106 @@ Instructions:
         chat_history: List[Dict[str, str]],
         answerability: Dict[str, Any],
     ) -> str:
-        """Mode B prompt: grounded inter-document comparison with explicit alignment signals."""
+        """Mode B prompt: grounded inter-document comparison with outcome taxonomy and coverage metrics."""
         name_a = doc_a.get("filename") or doc_a.get("title") or doc_a.get("doc_id")
         name_b = doc_b.get("filename") or doc_b.get("title") or doc_b.get("doc_id")
+        cov = alignment.get("coverage") or {}
+
+        coverage_lines = [
+            f"- Document A ({name_a}): domain={cov.get('doc_a_domain', 'unknown')}, total_clauses={cov.get('total_clauses_a', 0)}, "
+            f"retrieved_candidates={cov.get('retrieved_candidates_a', 0)}, clauses_considered={cov.get('clauses_considered_a', 0)}, "
+            f"relevant_applicable={cov.get('relevant_clauses_identified_a', 0)}, complete_examined={cov.get('complete_document_a_examined', False)}",
+            f"- Document B ({name_b}): domain={cov.get('doc_b_domain', 'unknown')}, total_clauses={cov.get('total_clauses_b', 0)}, "
+            f"retrieved_candidates={cov.get('retrieved_candidates_b', 0)}, clauses_considered={cov.get('clauses_considered_b', 0)}, "
+            f"relevant_applicable={cov.get('relevant_clauses_identified_b', 0)}, complete_examined={cov.get('complete_document_b_examined', False)}",
+            f"- Comparison outcomes: MATCHED={cov.get('matched_count', 0)}, PARTIAL_MATCH={cov.get('partial_match_count', 0)}, "
+            f"NOT_PRESENT_VERIFIED={cov.get('not_present_verified_count', 0)}, NO_MATCH_FOUND={cov.get('no_match_found_count', 0)}, "
+            f"NOT_APPLICABLE={cov.get('not_applicable_count', 0)} (domain={cov.get('not_applicable_domain_count', 0)}, structural={cov.get('not_applicable_structural_count', 0)}), "
+            f"NEEDS_VERIFICATION={cov.get('needs_verification_count', 0)}",
+            f"- Verification scope ({cov.get('comparison_mode', 'standard')}): {cov.get('verification_scope', 'N/A')}",
+        ]
 
         alignment_lines = []
         for p in alignment.get("aligned_pairs", []):
             ca, cb, analysis = p["clause_a"], p["clause_b"], p["analysis"]
+            outcome = p.get("outcome", analysis.get("outcome", "PARTIAL_MATCH"))
+            diffs = analysis.get("substantive_differences", [])
+            diff_note = f" | Substantive differences: {'; '.join(diffs)}" if diffs else ""
             alignment_lines.append(
-                f"- [{analysis['label']}] {name_a} Clause {ca.get('id')} vs {name_b} Clause {cb.get('id')} "
-                f"(similarity={analysis['similarity']}): {analysis['summary']}"
+                f"- [{outcome} / {analysis['label']}] {name_a} Clause {ca.get('id')} vs {name_b} Clause {cb.get('id')} "
+                f"(similarity={analysis['similarity']}): {analysis['summary']}{diff_note}"
             )
         for ca in alignment.get("only_in_a", []):
+            out = ca.get("_comparison_outcome", "NO_MATCH_FOUND")
+            reason = ca.get("_absence_reason") or f"has no close counterpart retrieved in {name_b}."
             alignment_lines.append(
-                f"- [ONLY_IN_{name_a}] {name_a} Clause {ca.get('id')} has no close counterpart retrieved in {name_b}."
+                f"- [{out}] {name_a} Clause {ca.get('id')} has no close counterpart in {name_b}. {reason}"
             )
         for cb in alignment.get("only_in_b", []):
+            out = cb.get("_comparison_outcome", "NO_MATCH_FOUND")
+            reason = cb.get("_absence_reason") or f"has no close counterpart retrieved in {name_a}."
             alignment_lines.append(
-                f"- [ONLY_IN_{name_b}] {name_b} Clause {cb.get('id')} has no close counterpart retrieved in {name_a}."
+                f"- [{out}] {name_b} Clause {cb.get('id')} has no close counterpart in {name_a}. {reason}"
             )
 
-        clauses_a_lines = []
-        clauses_b_lines = []
+        not_app_a = [item for item in alignment.get("not_applicable_a", []) if item.get("_is_operative", True)]
+        not_app_b = [item for item in alignment.get("not_applicable_b", []) if item.get("_is_operative", True)]
+        if not_app_a:
+            by_dom: Dict[str, List[str]] = {}
+            for item in not_app_a:
+                by_dom.setdefault(str(item.get("_domain") or "other"), []).append(str(item.get("id")))
+            for dom, cids in sorted(by_dom.items()):
+                alignment_lines.append(
+                    f"- [NOT_APPLICABLE] {name_a} {dom} clause(s) ({', '.join(cids)}) do not apply to {name_b} (domain={cov.get('doc_b_domain', 'unknown')})."
+                )
+        if not_app_b:
+            by_dom_b: Dict[str, List[str]] = {}
+            for item in not_app_b:
+                by_dom_b.setdefault(str(item.get("_domain") or "other"), []).append(str(item.get("id")))
+            for dom, cids in sorted(by_dom_b.items()):
+                alignment_lines.append(
+                    f"- [NOT_APPLICABLE] {name_b} {dom} clause(s) ({', '.join(cids)}) do not apply to {name_a} (domain={cov.get('doc_a_domain', 'unknown')})."
+                )
+
+        # Build bounded clause evidence lists prioritizing matched/partial-matched and verified-absent clauses
+        prioritized_a: List[Dict[str, Any]] = []
+        prioritized_b: List[Dict[str, Any]] = []
+        seen_a = set()
+        seen_b = set()
+        for p in alignment.get("aligned_pairs", []):
+            ca, cb = p["clause_a"], p["clause_b"]
+            if str(ca.get("id")) not in seen_a:
+                seen_a.add(str(ca.get("id")))
+                prioritized_a.append(ca)
+            if str(cb.get("id")) not in seen_b:
+                seen_b.add(str(cb.get("id")))
+                prioritized_b.append(cb)
+        for ca in alignment.get("only_in_a", []):
+            if str(ca.get("id")) not in seen_a:
+                seen_a.add(str(ca.get("id")))
+                prioritized_a.append(ca)
+        for cb in alignment.get("only_in_b", []):
+            if str(cb.get("id")) not in seen_b:
+                seen_b.add(str(cb.get("id")))
+                prioritized_b.append(cb)
         for c in vector_context:
-            sec = f" | Section: {c['section']}" if c.get("section") else ""
-            snippet = (c.get("text", "")[:1000] + "...") if len(c.get("text", "")) > 1000 else c.get("text", "")
-            line = f"- [Clause {c.get('id', '')}{sec}]: {snippet}"
-            if str(c.get("doc_id")) == str(doc_a["doc_id"]):
-                clauses_a_lines.append(line)
-            else:
-                clauses_b_lines.append(line)
+            if str(c.get("doc_id")) == str(doc_a["doc_id"]) and str(c.get("id")) not in seen_a:
+                seen_a.add(str(c.get("id")))
+                prioritized_a.append(c)
+            elif str(c.get("doc_id")) == str(doc_b["doc_id"]) and str(c.get("id")) not in seen_b:
+                seen_b.add(str(c.get("id")))
+                prioritized_b.append(c)
+
+        def _format_clause_lines(items: List[Dict[str, Any]]) -> List[str]:
+            lines = []
+            for c in items[:20]:
+                sec = f" | Section: {c['section']}" if c.get("section") else ""
+                snippet = (c.get("text", "")[:900] + "...") if len(c.get("text", "")) > 900 else c.get("text", "")
+                lines.append(f"- [Clause {c.get('id', '')}{sec}]: {snippet}")
+            return lines
+
+        clauses_a_lines = _format_clause_lines(prioritized_a)
+        clauses_b_lines = _format_clause_lines(prioritized_b)
 
         graph_lines = []
         for g in graph_context:
@@ -2012,16 +2153,24 @@ Instructions:
                 )
 
         partial_note = ""
-        if answerability.get("missing_doc_ids"):
+        if answerability.get("verified_absent_doc_ids"):
             partial_note = (
-                f"\nPartial Evidence Notice: No matching clauses were retrieved from "
-                f"{', '.join(answerability['missing_doc_ids'])} for this query. State only what the other document contains "
-                "and explicitly note that no supporting provision was found in the missing document."
+                f"\nVerified Absence Notice: Full applicable clause examination ran for "
+                f"{', '.join(answerability['verified_absent_doc_ids'])}; no equivalent provision was found."
+            )
+        elif answerability.get("missing_doc_ids"):
+            partial_note = (
+                f"\nPartial Retrieval Notice: No matching clauses were retrieved from "
+                f"{', '.join(answerability['missing_doc_ids'])} for this query. Report NO_MATCH_FOUND and do not claim "
+                "verified absence unless full document inspection is confirmed above."
             )
 
         prompt = f"""You are Sentra Engine performing an inter-document comparison between:
-- Document A: "{name_a}" (ID: {doc_a['doc_id']}, v{doc_a['version']}, type: {doc_a.get('doc_type', 'policy')})
-- Document B: "{name_b}" (ID: {doc_b['doc_id']}, v{doc_b['version']}, type: {doc_b.get('doc_type', 'policy')})
+- Document A: "{name_a}" (ID: {doc_a['doc_id']}, v{doc_a['version']}, type: {doc_a.get('doc_type', 'policy')}, domain: {cov.get('doc_a_domain', 'general')})
+- Document B: "{name_b}" (ID: {doc_b['doc_id']}, v{doc_b['version']}, type: {doc_b.get('doc_type', 'policy')}, domain: {cov.get('doc_b_domain', 'general')})
+
+COMPARISON COVERAGE & VERIFICATION SCOPE:
+{chr(10).join(coverage_lines)}
 
 AUTOMATED CLAUSE ALIGNMENT & INCONSISTENCY SIGNALS:
 {chr(10).join(alignment_lines) if alignment_lines else "None available."}
@@ -2039,17 +2188,16 @@ VERIFIED COMPLIANCE GRAPH EDGES (if applicable):
 User Query: {query}
 
 Instructions:
-1. Base your comparison STRICTLY on the retrieved clauses above. Keep Document A and Document B strictly separate and cite exact document names and clause numbers from BOTH sides.
-2. Similar wording does NOT automatically mean compliance or equivalence. Explicitly compare obligations, conditions, exceptions, limits, deadlines, exclusions, and eligibility requirements.
-3. Distinguish accurately among:
-   - Equivalent provisions
-   - Differences in wording with no material change
-   - Differences in numerical thresholds, amounts, percentages, waiting periods, or deadlines
-   - Direct contradictions / conflicting obligations
-   - Partial coverage (one covers part of what the other requires)
-   - Additional or missing provisions (note: a missing provision is NOT automatically a contradiction)
-4. Preserve all numbers, units, and clause numbers verbatim. Never invent clauses or assume what an unretrieved provision might say.
-5. If evidence from either or both documents is insufficient to answer a part of the question, state that explicitly.
+1. Base your comparison STRICTLY on the evaluated clauses above. Cite exact document names and clause numbers from BOTH sides where counterparts exist.
+2. Respect the explicit comparison outcome taxonomy:
+   - MATCHED: equivalent obligations/limits/conditions.
+   - PARTIAL_MATCH: overlapping topic with substantive differences in obligations, conditions, exceptions, limits, thresholds, deadlines, or contradictions.
+   - NOT_PRESENT_VERIFIED: absent ONLY when complete applicable clauses of the counterpart document were examined; cite the verification scope.
+   - NO_MATCH_FOUND: retrieval did not locate a counterpart and full-document inspection was not completed.
+   - NOT_APPLICABLE: domain-specific provisions that do not apply to the target document's domain (do not misclassify them as missing).
+   - INSUFFICIENT_EVIDENCE: ambiguous/incomplete evidence requiring further verification.
+3. For every MATCHED or PARTIAL_MATCH finding, compare obligations, conditions, exceptions, limits, thresholds, and deadlines, and identify substantive differences.
+4. Preserve all numbers, units, and clause numbers verbatim. Never invent clauses or claim complete-document coverage if complete_examined is False.
 """
         return prompt.strip()
 
