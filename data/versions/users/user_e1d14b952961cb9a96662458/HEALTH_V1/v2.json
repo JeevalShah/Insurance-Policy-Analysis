@@ -1,0 +1,155 @@
+{
+  "doc_id": "HEALTH_V1",
+  "version_num": 2,
+  "content_fingerprint": "d71f44b9ac1bdae73ff7467bf8748d5723f6a0c5264f4c2a88cccc3370025ef2",
+  "upload_timestamp": 1797151992.3870668,
+  "previous_version_num": 1,
+  "version_tag": "v2",
+  "doc_type": "policy",
+  "status": "active",
+  "clause_count": 6,
+  "clauses": [
+    {
+      "stable_clause_id": "HEALTH_V1::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "HEALTH_V1",
+      "version_num": 2,
+      "text": "Synthetic Health Insurance Policy — Structure Changes (Version 2)\nDocument ID: TEST-HEALTH-002 | Version: 2.0 | Status: Synthetic test fixture\nIMPORTANT: This is a fictional test document created solely for software testing. It is not an actual insurance contract and must not be relied upon.",
+      "text_fingerprint": "fdab8464beae87235b47747a714e38915c7f041e31106ab31a490901823fa251",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "pair_02_renumbering_v2.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH_V1::2::1::1.1#1",
+      "clause_id": "1.1",
+      "doc_id": "HEALTH_V1",
+      "version_num": 2,
+      "text": "1.1 Eligibility\nThe proposer must disclose all material information requested in the proposal form.",
+      "text_fingerprint": "bcb4a6cc9ec8092ba22e09eb089307ca54523785d1cecee19f1a21e3752630d6",
+      "section": "2",
+      "parent_id": "1",
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "pair_02_renumbering_v2.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH_V1::2::2::2.1#2",
+      "clause_id": "2.1",
+      "doc_id": "HEALTH_V1",
+      "version_num": 2,
+      "text": "2.1 Renewal\nThe policy may be renewed by paying the renewal premium before the expiry date, subject to applicable terms.",
+      "text_fingerprint": "ffb6939fa48de09b1fedeec5bac86d3f4eb353520079b4a9f5ea66f52221c93f",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "pair_02_renumbering_v2.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH_V1::2::2::2.2#3",
+      "clause_id": "2.2",
+      "doc_id": "HEALTH_V1",
+      "version_num": 2,
+      "text": "2.2 Hospitalisation Cover\nThe insurer covers eligible medical expenses for inpatient hospitalisation exceeding 24 continuous hours, subject to policy limits.",
+      "text_fingerprint": "f0b0bdaaecdb0b900c4b91afe85a2bcec6f93397d9d3bbe6f77912608a5f522c",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "pair_02_renumbering_v2.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH_V1::1::2::2.3#4",
+      "clause_id": "2.3",
+      "doc_id": "HEALTH_V1",
+      "version_num": 2,
+      "text": "2.3 Pre-authorisation\nFor planned cashless treatment, the policyholder should request pre-authorisation from the insurer before admission.",
+      "text_fingerprint": "4c82167ef286cee9a341fc640d06395727f35b1da1c6aa4b42b32fbd2996e78f",
+      "section": "1",
+      "parent_id": "2",
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "pair_02_renumbering_v2.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "HEALTH_V1::1::1::1.2#5",
+      "clause_id": "1.2",
+      "doc_id": "HEALTH_V1",
+      "version_num": 2,
+      "text": "1.2 Policy Commencement\nCoverage begins on the commencement date shown in the policy schedule, provided the premium has been received.",
+      "text_fingerprint": "6d4bc5de986c92207c046b4cf366fc0695aa5243fdc084be69304fda337324e6",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "pair_02_renumbering_v2.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "pair_02_renumbering_v2.docx",
+    "source": "incremental_update",
+    "user_id": "user_e1d14b952961cb9a96662458",
+    "document_metadata": {
+      "title": "Synthetic Health Insurance Policy — Structure Changes (Version 2)",
+      "document_type": "policy",
+      "declared_type": "policy",
+      "issuer": null,
+      "identifiers": [],
+      "primary_identifier": null,
+      "cited_identifiers": [],
+      "issue_dates": [],
+      "effective_dates": [],
+      "clause_references": [
+        "Clause 1.1",
+        "Clause 2.1",
+        "Clause 2.2",
+        "Clause 2.3",
+        "Clause 1.2"
+      ],
+      "warnings": [
+        "Document category could not be identified from extracted English text.",
+        "Issuing authority could not be identified from extracted English text."
+      ],
+      "relationship_evidence": [],
+      "filename": "pair_02_renumbering_v2.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\706e67aebdc6fa68c10d\\23fecf2fea345c96857aff46\\v2_pair_02_renumbering_v2.docx",
+      "extraction_sidecar": "data\\source_documents\\706e67aebdc6fa68c10d\\23fecf2fea345c96857aff46\\v2_pair_02_renumbering_v2.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\706e67aebdc6fa68c10d\\23fecf2fea345c96857aff46\\v2_pair_02_renumbering_v2.docx"
+  }
+}

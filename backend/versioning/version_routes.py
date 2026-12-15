@@ -74,7 +74,31 @@ def get_updater(user_id: str = None):
 def list_user_documents():
     """Lists all registered documents belonging to the authenticated user."""
     doc_type = request.args.get("doc_type")
+    include_versions = request.args.get("include_versions", "").lower() in ("1", "true", "yes")
     docs = document_registry.list_user_documents(g.user_id, doc_type=doc_type)
+    if include_versions:
+        vm = version_pipeline.get_user_version_manager(g.user_id)
+        enriched = []
+        for doc in docs:
+            item = dict(doc)
+            versions = vm.list_versions(doc["doc_id"])
+            item["versions"] = [
+                {
+                    "version_num": v.version_num,
+                    "version_tag": v.version_tag,
+                    "filename": (
+                        (v.metadata or {}).get("filename")
+                        or (v.clauses[0].metadata.get("source_doc") if v.clauses else None)
+                        or doc.get("filename")
+                    ),
+                    "upload_timestamp": v.upload_timestamp,
+                    "clause_count": v.clause_count,
+                    "is_active": v.status == VersionStatus.ACTIVE,
+                }
+                for v in versions
+            ]
+            enriched.append(item)
+        docs = enriched
     return jsonify({
         "status": "success",
         "user_id": g.user_id,

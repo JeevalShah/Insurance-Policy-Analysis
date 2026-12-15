@@ -1,0 +1,13 @@
+{
+  "filename": "pair_03_split_merge_v1.docx",
+  "pages": [
+    {
+      "page": 1,
+      "text": "Synthetic Travel Insurance Policy — Clause Granularity (Version 1)\nDocument ID: TEST-TRAVEL-003 | Version: 1.0 | Status: Synthetic test fixture\nIMPORTANT: This is a fictional test document created solely for software testing. It is not an actual insurance contract and must not be relied upon.\nClause 5.1: Medical Emergency Cover\nThe insurer will reimburse eligible emergency medical expenses incurred abroad up to the sum insured. The policyholder must contact the assistance provider as soon as reasonably possible and retain original bills and medical records.\nClause 5.2: Baggage Loss\nThe insurer will compensate checked-baggage loss after the airline confirms the loss in writing. Claims must include the airline's report and proof of ownership.\nClause 5.3: Trip Cancellation\nThe insurer will reimburse non-refundable prepaid travel costs when cancellation results from a covered event listed in the policy.",
+      "original_text": "Synthetic Travel Insurance Policy — Clause Granularity (Version 1)\nDocument ID: TEST-TRAVEL-003 | Version: 1.0 | Status: Synthetic test fixture\nIMPORTANT: This is a fictional test document created solely for software testing. It is not an actual insurance contract and must not be relied upon.\nClause 5.1: Medical Emergency Cover\nThe insurer will reimburse eligible emergency medical expenses incurred abroad up to the sum insured. The policyholder must contact the assistance provider as soon as reasonably possible and retain original bills and medical records.\nClause 5.2: Baggage Loss\nThe insurer will compensate checked-baggage loss after the airline confirms the loss in writing. Claims must include the airline's report and proof of ownership.\nClause 5.3: Trip Cancellation\nThe insurer will reimburse non-refundable prepaid travel costs when cancellation results from a covered event listed in the policy.",
+      "tables": [],
+      "warnings": [],
+      "extraction_method": "docx_english_filter"
+    }
+  ]
+}

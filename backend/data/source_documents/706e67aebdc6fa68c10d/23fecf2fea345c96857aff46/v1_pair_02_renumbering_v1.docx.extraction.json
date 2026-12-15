@@ -1,0 +1,13 @@
+{
+  "filename": "pair_02_renumbering_v1.docx",
+  "pages": [
+    {
+      "page": 1,
+      "text": "Synthetic Health Insurance Policy — Structure Changes (Version 1)\nDocument ID: TEST-HEALTH-002 | Version: 1.0 | Status: Synthetic test fixture\nIMPORTANT: This is a fictional test document created solely for software testing. It is not an actual insurance contract and must not be relied upon.\nClause 1.1: Eligibility\nThe proposer must disclose all material information requested in the proposal form.\nClause 1.2: Policy Commencement\nCoverage begins on the commencement date shown in the policy schedule, provided the premium has been received.\nClause 2.1: Hospitalisation Cover\nThe insurer covers eligible medical expenses for inpatient hospitalisation exceeding 24 continuous hours, subject to policy limits.\nClause 2.2: Pre-authorisation\nFor planned cashless treatment, the policyholder should request pre-authorisation from the insurer before admission.\nClause 3.1: Renewal\nThe policy may be renewed by paying the renewal premium before the expiry date, subject to applicable terms.",
+      "original_text": "Synthetic Health Insurance Policy — Structure Changes (Version 1)\nDocument ID: TEST-HEALTH-002 | Version: 1.0 | Status: Synthetic test fixture\nIMPORTANT: This is a fictional test document created solely for software testing. It is not an actual insurance contract and must not be relied upon.\nClause 1.1: Eligibility\nThe proposer must disclose all material information requested in the proposal form.\nClause 1.2: Policy Commencement\nCoverage begins on the commencement date shown in the policy schedule, provided the premium has been received.\nClause 2.1: Hospitalisation Cover\nThe insurer covers eligible medical expenses for inpatient hospitalisation exceeding 24 continuous hours, subject to policy limits.\nClause 2.2: Pre-authorisation\nFor planned cashless treatment, the policyholder should request pre-authorisation from the insurer before admission.\nClause 3.1: Renewal\nThe policy may be renewed by paying the renewal premium before the expiry date, subject to applicable terms.",
+      "tables": [],
+      "warnings": [],
+      "extraction_method": "docx_english_filter"
+    }
+  ]
+}

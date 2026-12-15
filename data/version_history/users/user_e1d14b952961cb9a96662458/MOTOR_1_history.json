@@ -1,0 +1,38 @@
+{
+  "document_id": "MOTOR_1",
+  "record_count": 1,
+  "records": [
+    {
+      "update_id": "8ee92931-f8be-488e-8742-4feb0fd98e33",
+      "document_id": "MOTOR_1",
+      "session_id": "version_user_e1d14b952961cb9a96662458_a93269706a8fd77cba9e",
+      "old_version": 1,
+      "new_version": 2,
+      "timestamp": 1797147834.761472,
+      "status": "success",
+      "added_count": 1,
+      "modified_count": 4,
+      "deleted_count": 1,
+      "unchanged_count": 3,
+      "nodes_created": 1,
+      "nodes_updated": 4,
+      "nodes_deactivated": 1,
+      "relationships_deactivated": 5,
+      "relationships_created": 0,
+      "duration_seconds": 0.0014,
+      "errors": [],
+      "manifest_id": null,
+      "manifest_summary": {
+        "added_count": 1,
+        "modified_count": 4,
+        "deleted_count": 1,
+        "unchanged_count": 3,
+        "split_count": 0,
+        "merged_count": 0,
+        "ambiguous_count": 0,
+        "total_changes": 6
+      },
+      "details": {}
+    }
+  ]
+}

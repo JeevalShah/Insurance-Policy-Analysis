@@ -30,6 +30,8 @@ from benchmark import run_benchmark
 from services.session_store import store  # Updated to import global instance
 from services.pipeline_service import UploadPipelineService
 from services.chat_service import ChatService
+from services.chat_service import CHAT_HISTORY_MAX_MESSAGES
+from services.chat_transcript_store import ChatTranscriptStore
 from services.graph_ingestion import GraphIngestionPipeline
 from reasoning.impact_analysis import ImpactAnalyzer
 from reasoning.graph_store import driver
@@ -102,6 +104,7 @@ chat_service = ChatService(
     version_pipeline=version_pipeline,
     registry=document_registry
 )
+chat_transcript_store = ChatTranscriptStore()
 impact_analyzer = ImpactAnalyzer()
 
 def error_response(message: str, status: int = 400):
@@ -302,6 +305,66 @@ def get_user_documents():
     return jsonify({"status": "success", "documents": docs})
 
 
+@app.route("/api/chat/conversations", methods=["GET"])
+@require_auth
+def list_chat_conversations():
+    conversations = chat_transcript_store.list_conversations(g.user_id)
+    return jsonify({"status": "success", "conversations": conversations})
+
+
+@app.route("/api/chat/conversations", methods=["POST"])
+@require_auth
+def create_chat_conversation():
+    payload = request.get_json(silent=True) or {}
+    requested_doc_id = payload.get("doc_id")
+    doc = document_registry.get_document(g.user_id, requested_doc_id) if requested_doc_id else None
+    if not doc:
+        return error_response("Select a document that belongs to your account.", 404)
+
+    try:
+        policy_version = int(payload.get("policy_version") or doc.get("current_version") or 1)
+    except (TypeError, ValueError):
+        return error_response("'policy_version' must be a valid version number.")
+    version_manager = version_pipeline.get_user_version_manager(g.user_id)
+    if not version_manager.get_version(doc["doc_id"], policy_version):
+        return error_response("The selected document version was not found.", 404)
+
+    requested_baseline_id = payload.get("baseline_id")
+    if requested_baseline_id:
+        baseline = document_registry.get_regulatory_baseline(g.user_id, requested_baseline_id)
+        if not baseline:
+            return error_response("The selected regulatory baseline was not found.", 404)
+        baseline_id = baseline["baseline_id"]
+    else:
+        baseline = document_registry.get_active_regulatory_baseline(g.user_id)
+        baseline_id = baseline["baseline_id"] if baseline else None
+
+    conversation = chat_transcript_store.create_conversation(
+        user_id=g.user_id,
+        doc_id=doc["doc_id"],
+        policy_version=policy_version,
+        baseline_id=baseline_id,
+    )
+    return jsonify({"status": "success", "conversation": conversation}), 201
+
+
+@app.route("/api/chat/conversations/<conversation_id>", methods=["GET"])
+@require_auth
+def get_chat_conversation(conversation_id):
+    conversation = chat_transcript_store.get_conversation(g.user_id, conversation_id)
+    if not conversation:
+        return error_response("Conversation not found.", 404)
+    return jsonify({"status": "success", "conversation": conversation})
+
+
+@app.route("/api/chat/conversations/<conversation_id>", methods=["DELETE"])
+@require_auth
+def delete_chat_conversation(conversation_id):
+    if not chat_transcript_store.delete_conversation(g.user_id, conversation_id):
+        return error_response("Conversation not found.", 404)
+    return jsonify({"status": "success", "conversation_id": conversation_id})
+
+
 @app.route("/api/chat", methods=["POST"])
 @require_auth
 def chat_endpoint():
@@ -309,9 +372,12 @@ def chat_endpoint():
     session_id = payload.get("session_id")
     message = (payload.get("message") or "").strip()
     chat_history = payload.get("chat_history", [])
+    conversation_id = payload.get("conversation_id")
     doc_id = payload.get("doc_id")
     policy_version = payload.get("policy_version")
     baseline_id = payload.get("baseline_id")
+    raw_selected_documents = payload.get("selected_documents")
+    raw_selected_doc_ids = payload.get("selected_doc_ids")
 
     if not session_id or not message:
         return error_response("Missing 'session_id' or 'message'.")
@@ -321,8 +387,91 @@ def chat_endpoint():
     except (KeyError, PermissionError):
         return error_response("Session not found or not owned by you.", 404)
 
-    # If doc_id provided, validate ownership before answering
     user_id = g.user_id
+
+    # Validate any explicitly selected documents (IDs + optional versions) up front
+    # so the backend never silently falls back to unselected documents.
+    selected_documents = []
+    explicit_selection_requested = (
+        (raw_selected_documents is not None and len(raw_selected_documents) > 0)
+        or (raw_selected_doc_ids is not None and len(raw_selected_doc_ids) > 0)
+    )
+    if raw_selected_documents is not None and not isinstance(raw_selected_documents, list):
+        return error_response("'selected_documents' must be a list.")
+    if raw_selected_doc_ids is not None and not isinstance(raw_selected_doc_ids, list):
+        return error_response("'selected_doc_ids' must be a list.")
+
+    if explicit_selection_requested:
+        items_to_validate = list(raw_selected_documents or [])
+        if raw_selected_doc_ids:
+            existing_ids = {
+                str(item.get("doc_id") if isinstance(item, dict) else item)
+                for item in items_to_validate
+            }
+            for did in raw_selected_doc_ids:
+                if str(did) not in existing_ids:
+                    items_to_validate.append({"doc_id": did})
+
+        vm = version_pipeline.get_user_version_manager(user_id)
+        seen_keys = set()
+        for entry in items_to_validate:
+            if isinstance(entry, dict):
+                req_doc_id = entry.get("doc_id") or entry.get("document_id") or entry.get("id")
+                req_version = entry.get("version") if entry.get("version") is not None else entry.get("version_num")
+            else:
+                req_doc_id = entry
+                req_version = None
+            if not req_doc_id or not isinstance(req_doc_id, str):
+                return error_response("Each selected document must include a valid 'doc_id'.")
+
+            owned_doc = document_registry.get_document(user_id, req_doc_id)
+            if not owned_doc:
+                return error_response(f"Selected document '{req_doc_id}' was not found or is not accessible.", 404)
+
+            resolved_version = None
+            if req_version is not None:
+                try:
+                    resolved_version = int(str(req_version).lower().lstrip("v"))
+                except (TypeError, ValueError):
+                    return error_response(f"Invalid version '{req_version}' for document '{owned_doc['doc_id']}'.")
+                if not vm.get_version(owned_doc["doc_id"], resolved_version):
+                    return error_response(
+                        f"Selected version v{resolved_version} for document '{owned_doc['doc_id']}' was not found.",
+                        404,
+                    )
+            else:
+                active_ver = vm.get_active_version(owned_doc["doc_id"])
+                resolved_version = active_ver.version_num if active_ver else int(owned_doc.get("current_version") or 1)
+
+            dedup_key = (owned_doc["doc_id"], resolved_version)
+            if dedup_key not in seen_keys:
+                seen_keys.add(dedup_key)
+                selected_documents.append({
+                    "doc_id": owned_doc["doc_id"],
+                    "version": resolved_version,
+                    "doc_type": owned_doc.get("doc_type", "policy"),
+                    "filename": owned_doc.get("filename") or owned_doc.get("title") or owned_doc["doc_id"],
+                    "title": owned_doc.get("title") or owned_doc.get("filename") or owned_doc["doc_id"],
+                })
+
+    # A saved conversation owns its document/version/baseline context and its
+    # history; never accept another user's context or client-invented history.
+    if conversation_id:
+        turn = chat_transcript_store.begin_turn(
+            user_id=g.user_id,
+            conversation_id=conversation_id,
+            user_message=message,
+            history_limit=CHAT_HISTORY_MAX_MESSAGES,
+        )
+        if not turn:
+            return error_response("Conversation not found.", 404)
+        saved_conversation, chat_history = turn
+        if not selected_documents:
+            doc_id = saved_conversation["doc_id"]
+            policy_version = saved_conversation["policy_version"]
+            baseline_id = saved_conversation["baseline_id"]
+
+    # If doc_id provided, validate ownership before answering
     if doc_id:
         owned_doc = document_registry.get_document(user_id, doc_id)
         if not owned_doc:
@@ -344,10 +493,21 @@ def chat_endpoint():
         result = chat_service.generate_response(
             session_id, message, chat_history,
             doc_id=doc_id, user_id=user_id,
-            policy_version=policy_version, baseline_id=baseline_id
+            policy_version=policy_version, baseline_id=baseline_id,
+            selected_documents=selected_documents or None,
         )
         if result.get("status") == "error":
+            if result.get("code") in (400, 403, 404):
+                return error_response(result.get("message") or "Invalid document selection.", result["code"])
             return internal_error_response()
+        if conversation_id:
+            chat_transcript_store.add_assistant_message(
+                user_id=g.user_id,
+                conversation_id=conversation_id,
+                content=result.get("answer", ""),
+                sources=result.get("sources", []),
+            )
+            result["conversation_id"] = conversation_id
         return jsonify(result)
     except Exception as e:
         logger.error(traceback.format_exc())

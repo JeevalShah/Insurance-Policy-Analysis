@@ -78,7 +78,7 @@ def compute_sequence_similarity(text1: str, text2: str) -> float:
     len1, len2 = len(norm1), len(norm2)
     if len1 / max(len2, 1) > 4.0 or len2 / max(len1, 1) > 4.0:
         return 0.0
-    return difflib.SequenceMatcher(None, norm1, norm2).ratio()
+    return difflib.SequenceMatcher(None, norm1, norm2, autojunk=False).ratio()
 
 
 def compute_text_similarity(text1: str, text2: str) -> float:

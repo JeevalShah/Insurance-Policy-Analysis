@@ -348,8 +348,16 @@ class PolicyEmbedder:
                     "faiss_id": idx,
                     "distance": distance,
                     "clause_id": clause_info.get("clause_id"),
+                    "stable_clause_id": clause_info.get("stable_clause_id"),
                     "parent_id": clause_info.get("parent_id"),
-                    "text": clause_info.get("text")
+                    "text": clause_info.get("text"),
+                    # Preserve source identity for downstream same-document
+                    # guards and per-document candidate attribution.
+                    "doc_id": clause_info.get("doc_id"),
+                    "source_doc": clause_info.get("source_doc"),
+                    "filename": clause_info.get("filename"),
+                    "document_id": clause_info.get("document_id"),
+                    "section": clause_info.get("section"),
                 })
 
             raw_distances = [float(d) for d in distances[0] if d != -1]

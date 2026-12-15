@@ -32,7 +32,10 @@ class MockLLMClient:
 
     def predict(self, prompt: str, format: str = None) -> str:
         prompt_lower = prompt.lower()
-        if "classify their substantive relationship" in prompt_lower:
+        if (
+            "classify their substantive relationship" in prompt_lower
+            or "compare the regulatory requirement" in prompt_lower
+        ):
             if "waiting period" in prompt_lower or "pre-existing" in prompt_lower:
                 return '{"relationship": "CONFLICTS_WITH", "reasoning": "Policy imposes 36-month waiting period whereas regulation mandates a maximum of 24 months."}'
             if "claim" in prompt_lower or "deductible" in prompt_lower:

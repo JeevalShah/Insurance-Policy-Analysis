@@ -1,0 +1,455 @@
+================================================================================
+SENTRA ENGINE (INSURANCE POLICY ANALYSIS)
+KEY ALGORITHMS & END-TO-END PIPELINE WALKTHROUGH
+================================================================================
+
+This document provides a thorough technical walkthrough of the Sentra Engine
+codebase, covering:
+  1. Key Algorithms (what they are, where they live, and their role)
+  2. Databases, Storage, and Data Encoding
+  3. End-to-End Pipeline (User Login -> Document Upload -> Processing, Storage,
+     Indexing, Graph Construction, and Querying)
+
+================================================================================
+PART 1: KEY ALGORITHMS
+================================================================================
+
+1.1 Bilingual PDF/DOCX Text Extraction & Boilerplate Stripping
+--------------------------------------------------------------------------------
+- Location:
+  * backend/parsing/pdf_parsing.py
+    - extract_text(), _extract_english(), _word_text(), _has_table_cue(),
+      _strip_headers_footers()
+  * backend/parsing/docx_parsing.py
+    - extract_text(), _english_only_text()
+- How it works:
+  * Script detection (_script_counts) counts ASCII Latin letters vs. Devanagari
+    characters (\u0900-\u097F).
+  * Fast path: If a PDF page has no Devanagari characters, raw text extraction
+    (page.extract_text) is used directly to avoid expensive coordinate-level
+    word extraction.
+  * Parallel-column bilingual Gazette handling: When Devanagari is present,
+    page.extract_words() is called. Masthead/footer regions (top 8% and bottom
+    6% of page height) are excluded, and body words are split at page width
+    midpoint. A half is classified as English if latin >= 35 and
+    latin >= 2 * devanagari (and vice versa for Hindi). If columns are not
+    cleanly separable, _extract_english falls back to line-by-line script
+    filtering (latin_word_fallback) and emits a warning.
+  * Selective table extraction: pdfplumber table extraction is gated by
+    _has_table_cue() (matching Annexure, Appendix, Schedule, Table, Sl. No.,
+    Particulars) so non-tabular pages do not pay geometric table-parsing cost.
+    Multi-cell tables (>=2 rows, >=2 populated columns) are appended as
+    pipe-delimited rows.
+  * Repeated header/footer stripping: Edge lines (top 3 and bottom 3 lines per
+    page) appearing on >= max(2, (english_page_count + 1) // 2) pages, along
+    with standalone page numbers and Gazette stamps, are stripped.
+  * Original text is preserved in `original_text` for auditability.
+
+1.2 Regulatory Metadata & Cross-Reference Evidence Extraction
+--------------------------------------------------------------------------------
+- Location:
+  * backend/parsing/regulatory_structure.py
+    - extract_document_metadata(), extract_relationship_evidence()
+- How it works:
+  * Scans the first 50 non-empty lines using regex patterns to infer document
+    type (master_circular, circular, gazette_regulation), title, issuer
+    (e.g., IRDAI), issue dates, effective dates, and normalized regulatory
+    identifiers (IRDAI/...).
+  * Scans full text for explicit relationship verbs (REPEALS, SUPERSEDES,
+    AMENDS, CONSOLIDATES, CLARIFIES, ISSUED_UNDER) and pairs each match with
+    the nearest regulatory identifier within a [-300, +500] character window,
+    producing structured relationship evidence for document-level Neo4j links.
+
+1.3 Hierarchical Clause Splitting
+--------------------------------------------------------------------------------
+- Location:
+  * backend/clause_extraction/clause_split.py
+    - HierarchicalClauseExtractor, split_pages_into_clauses()
+- How it works:
+  * A stateful line-by-line parser that preserves page provenance
+    (page_start, page_end), section numbers, parent_id, and annexure context.
+  * Recognizes annexures/schedules/appendices (ANNEXURE:...), named numbered
+    clauses (e.g., "Clause 1.2"), dotted hierarchical numbers (e.g., "1.2.3"),
+    uppercase section headings, single-digit clauses, and nested subclauses
+    like (1), (a), (i) — with logic to distinguish Roman numerals (i-x) from
+    alphabetic markers so parent nesting stays accurate.
+
+1.4 Deterministic Text Normalization & SHA-256 Fingerprinting
+--------------------------------------------------------------------------------
+- Location:
+  * backend/versioning/version_manager.py
+    - normalize_clause_text(), compute_clause_fingerprint(),
+      compute_document_fingerprint()
+  * backend/embeddings/embedding_cache.py
+    - compute_text_fingerprint()
+- How it works:
+  * normalize_clause_text() strips whitespace, normalizes smart quotes and
+    em/en-dashes to ASCII equivalents, collapses whitespace, and lowercases.
+  * compute_clause_fingerprint() computes SHA-256 of normalized clause text.
+  * compute_document_fingerprint() joins ordered clause fingerprints with ":"
+    and computes a document-level SHA-256 hash.
+  * Role: Enables O(1) zero-diff detection on re-uploads (Scenario B), exact
+    clause matching (Pass 1 & Pass 6), and persistent cache keys for both
+    embeddings and LLM classifications.
+
+1.5 L2-Normalized Dense Embeddings & Two-Stage FAISS Vector Retrieval
+--------------------------------------------------------------------------------
+- Location:
+  * backend/embeddings/embedder.py
+    - PolicyEmbedder, _normalize_rows(), _normalize_vector(),
+      generate_embeddings(), build_index(), secure_search()
+  * backend/retrieval/semanticsearch.py
+    - SemanticSearch
+  * backend/config.py
+    - SEARCH_TOP_K=4, SEARCH_DISTANCE_THRESHOLD=0.6, CHAT_TOP_K=4,
+      CHAT_DISTANCE_THRESHOLD=1.3
+- How it works:
+  * Generates 768-dimensional embeddings via local Ollama (`nomic-embed-text`,
+    input truncated to 6000 chars) concurrently using ThreadPoolExecutor
+    (EMBED_MAX_WORKERS=4).
+  * Every vector is L2-normalized to unit length before indexing and querying.
+    Because vectors lie on the unit hypersphere, FAISS `IndexFlatL2` squared
+    L2 distance satisfies: L2_distance^2 = 2 - 2 * cosine_similarity (bounded
+    in [0, 4]).
+  * Two-stage retrieval: Stage 1 pulls top-k nearest neighbors from FAISS;
+    Stage 2 (`secure_search`) drops any candidate whose distance exceeds
+    `distance_threshold` (0.6 for compliance ingestion, 1.3 for chat) before
+    passing survivors to the LLM.
+
+1.6 Batched Concurrent LLM Classification with Structured JSON Output
+--------------------------------------------------------------------------------
+- Location:
+  * backend/services/graph_ingestion.py
+    - _classify_and_write_compliance_edges(), _process_batch()
+  * backend/versioning/targeted_reprocessor.py
+    - _classify_pairs_batch()
+  * backend/app.py
+    - LocalOllamaClient (model: `llama3`)
+- How it works:
+  * For each regulatory clause with surviving FAISS candidates, uncached pairs
+    are batched into a single prompt to Ollama (`llama3`) using JSON Schema
+    structured output (with automatic fallback to `format="json"` and regex
+    JSON extraction if schema mode is rejected).
+  * Concurrency is bounded by `LLM_MAX_CONCURRENCY=2` via ThreadPoolExecutor.
+  * Outputs one of: CONFLICTS_WITH (or AMENDS), SUPPORTS (or OPERATIONALIZES),
+    COMPLIES_WITH, IS_REDUNDANT, or NONE (mapped to NOT_RELATED) plus
+    grounded textual reasoning.
+  * Results are cached in SQLite (`llm_classification_cache.db`) keyed by
+    SHA-256(reg_fingerprint : pol_fingerprint : model_name : prompt_version).
+
+1.7 High-Precision Relationship Guardrails & Deterministic Fallback
+--------------------------------------------------------------------------------
+- Location:
+  * backend/reasoning/relationship_guard.py
+    - is_definition_clause(), same_source_document(),
+      conflict_is_textually_supported(), validated_relationship(),
+      _contradictory_limits(), _shared_subject_terms()
+- How it works:
+  * Definition/header filter: Clauses matching definition patterns ("means",
+    "shall mean", "is defined as", "Preamble", "=== ... ===") are excluded
+    from embedding/classification and can never produce CONFLICTS_WITH.
+  * Self-comparison guard: `same_source_document()` prevents comparing clauses
+    from the same source document.
+  * Conflict verification: When the LLM outputs `CONFLICTS_WITH` (or `AMENDS`),
+    `conflict_is_textually_supported()` checks that both clauses share >=2
+    stemmed non-stopword domain terms (or "ayush") AND exhibit either:
+      1. Contradictory numerical/timeline bounds (_UPPER_BOUND / _LOWER_BOUND /
+         _QUANTITY mismatch, e.g., 15 days vs. 30 days),
+      2. Opposing positive vs. negative mandates (_POSITIVE_MANDATE vs.
+         _NEGATIVE_MANDATE), or
+      3. Explicit override phrasing ("supersedes", "notwithstanding", etc.).
+  * If unsupported and no shared subject terms exist, `validated_relationship()`
+    downgrades the label to `POTENTIAL_CONFLICT`, which is held from active
+    verified conflict edges (`conflict_evidence_verified = true` filter).
+  * If the LLM is unavailable or times out, `conflict_is_textually_supported()`
+    and `_shared_subject_terms()` serve as a deterministic rule-based fallback.
+
+1.8 Policy Dependency Graph & Zero-LLM Multi-Hop Graph Traversal
+--------------------------------------------------------------------------------
+- Location:
+  * backend/reasoning/dependency_graph.py
+    - build_dependency_graph(), get_indirect_impacts()
+  * backend/reasoning/impact_analysis.py
+    - ImpactAnalyzer (analyze_regulatory_impact, _get_direct_impacts,
+      _get_indirect_impacts)
+- How it works:
+  * At ingestion time, `build_dependency_graph()` scans each policy clause for
+    explicit cross-references (`clause(s) \d+(?:\.\d+)*`) to other known
+    clause IDs and writes `(src:PolicyClause)-[:DEPENDS_ON]->(tgt:PolicyClause)`
+    edges in Neo4j.
+  * At query time (`/api/analyze`), `ImpactAnalyzer` performs zero-LLM Neo4j
+    Cypher traversals:
+      - Direct impacts: 1-hop compliance edges from RegulatoryClause to
+        PolicyClause (filtering verified conflicts).
+      - Indirect impacts: Variable-length path traversal
+        `(direct)-[:DEPENDS_ON*1..max_hops]->(indirect)` (default `max_hops=3`)
+        returning hop count and full `impact_chain`.
+
+1.9 Zero-LLM Risk Scoring & Regulatory Cross-Impact Detection
+--------------------------------------------------------------------------------
+- Location:
+  * backend/reasoning/risk_scorer.py
+    - compute_document_risk(), compute_clause_risk()
+  * backend/reasoning/cross_impact.py
+    - detect_regulatory_crossfire(), detect_co_impact_clusters()
+- How it works:
+  * Document risk (`compute_document_risk`): Queries Neo4j counts and computes
+    `health_pct = round(100.0 * (pol_count - clauses_with_conflicts) / pol_count, 1)`,
+    mapping to risk levels: LOW (>=80), MEDIUM (>=50), HIGH (>=25),
+    CRITICAL (<25).
+  * Clause risk (`compute_clause_risk`): Combines direct verified conflicts,
+    redundancies, and reverse `DEPENDS_ON` dependents (`cascading_risk =
+    direct_conflicts > 0 and len(is_dependency_of) > 0`):
+    `risk_score = min(1.0, direct_conflicts * 0.4 + (0.3 if cascading_risk else 0.0) + redundant * 0.1)`.
+  * Crossfire detection (`detect_regulatory_crossfire`): Cypher query finding
+    policy clauses `p` where one regulatory clause `r1` has a verified
+    `CONFLICTS_WITH` edge to `p` while another `r2` has `COMPLIES_WITH` or
+    `SUPPORTS` to `p`.
+  * Co-impact clusters (`detect_co_impact_clusters`): Finds pairs `(r1, r2)`
+    impacting the same policy clauses, ranked by shared clause count.
+
+1.10 7-Pass Hybrid Clause Matching & Incremental Change Detection
+--------------------------------------------------------------------------------
+- Location:
+  * backend/versioning/clause_matcher.py
+    - ClauseMatcher, compute_text_similarity(), compute_token_jaccard(),
+      compute_sequence_similarity()
+  * backend/versioning/change_detector.py
+    - ChangeDetector
+- How it works:
+  * Hybrid text similarity score:
+    If token Jaccard < 0.15, returns `0.5 * jaccard`; otherwise returns
+    `0.4 * Jaccard + 0.6 * SequenceMatcher.ratio()` (Ratcliff-Obershelp).
+  * `ClauseMatcher.match()` executes 7 sequential passes between old and new
+    `VersionedClause` lists:
+      - Pass 1: Exact ID + exact SHA-256 fingerprint -> EXACT_UNCHANGED.
+      - Pass 2: Same ID, high similarity (>= 0.85) -> IN_PLACE_MODIFIED.
+      - Pass 3: 1-to-N Split detection across 2..4 adjacent unmatched new
+        clauses (combined similarity >= 0.75 and > max_single + 0.15 or >= 0.85).
+      - Pass 4: N-to-1 Merge detection across 2..4 adjacent unmatched old
+        clauses (same thresholds).
+      - Pass 5: Same ID, moderate similarity (>= 0.35), with +0.10 section
+        context bonus to disambiguate duplicate clause IDs -> IN_PLACE_MODIFIED.
+      - Pass 6: Different ID, exact SHA-256 fingerprint -> RENUMBERED_UNCHANGED.
+      - Pass 7: Different ID, similarity >= 0.70 -> RENUMBERED_MODIFIED, unless
+        top-2 candidates are within `ambiguity_delta_threshold` (0.08), in which
+        case it flags AMBIGUOUS for human review.
+  * Remaining unmatched clauses become ADDED or DELETED in the `ChangeManifest`.
+
+1.11 Hybrid GraphRAG Chat Retrieval
+--------------------------------------------------------------------------------
+- Location:
+  * backend/services/chat_service.py
+    - ChatService (generate_response, _get_vector_context, _get_graph_context,
+      _build_rag_prompt)
+- How it works:
+  * Combines vector similarity search (`SessionStore.vector_store` via LangChain
+    FAISS, filtered by `user_id`, `doc_id`, `version_num`, `baseline_id`, or
+    `session_id`) with a saved-snapshot keyword/explicit-clause-ID fallback if
+    fewer than 2 vector hits are returned.
+  * Enriches retrieved clauses with Neo4j graph context: compliance edges
+    (`CONFLICTS_WITH`, `COMPLIES_WITH`, `SUPPORTS`, `IS_REDUNDANT`),
+    `RegulatoryDocument` hierarchy edges, and missing clause texts hydrated from
+    version snapshots before prompting `llama3`.
+
+
+================================================================================
+PART 2: DATABASES, STORAGE & ENCODING
+================================================================================
+
+1. backend/data/auth.db (SQLite — backend/services/auth_service.py)
+   - Tables:
+     * `users (user_id, username, email, password_hash, salt, created_at)`
+     * `revoked_tokens (token, revoked_at)`
+   - Password Encoding:
+     * 16-byte random salt via `secrets.token_bytes(16)` (stored as hex).
+     * Derived key via `hashlib.pbkdf2_hmac("sha256", password, salt, 100_000, dklen=32)`
+       (stored as hex). Verified with `hmac.compare_digest()`.
+   - Token Encoding:
+     * Payload: `"{user_id}:{expires_at}:{nonce}"` (nonce = 8 random hex bytes,
+       default TTL = 7 days / 604800s).
+     * Signature: HMAC-SHA256 hex digest using `SENTRA_SECRET_KEY`.
+     * Encoded as `base64.urlsafe_b64encode("{payload}:{sig}")`.
+
+2. backend/data/document_registry.db (SQLite — backend/services/user_document_registry.py)
+   - Tables:
+     * `user_documents`: Per-user document identity, filename, doc_type,
+       current_version, content_fingerprint, family_id, parent_doc_id,
+       is_amendment, metadata_json, status.
+     * `regulatory_baselines`: Tracks composite regulatory state (parent doc +
+       version + active flag).
+     * `regulatory_baseline_amendments`: Junction table linking baselines to
+       amendment documents and versions.
+     * `graph_snapshots`: Tracks `(user_id, regulatory_baseline_id, policy_doc_id,
+       policy_version_id)` -> `graph_id`, node/edge counts, and metrics JSON.
+
+3. backend/data/embedding_cache.db (SQLite — backend/embeddings/embedding_cache.py)
+   - Table: `embeddings (content_hash, model_name, dim, vector_json, created_at)`
+   - Stores L2-normalized float vectors as JSON arrays keyed by
+     `(SHA-256(normalized_text), model_name)`.
+
+4. backend/data/llm_classification_cache.db (SQLite — backend/reasoning/llm_cache.py)
+   - Table: `classifications (pair_key, reg_hash, pol_hash, model_name,
+     prompt_version, relationship, reasoning, created_at)`
+   - Keyed by `SHA-256(reg_fp : pol_fp : model_name : "v2_structured_json")`.
+
+5. Neo4j Knowledge Graph (backend/reasoning/graph_store.py)
+   - Node Labels: `RegulatoryClause`, `PolicyClause`, `HistoricalClause`,
+     `RegulatoryDocument`.
+   - Compliance/Structural Edges: `CONFLICTS_WITH`, `COMPLIES_WITH`,
+     `SUPPORTS`, `IS_REDUNDANT`, `NOT_RELATED`, `DEPENDS_ON`,
+     `PREVIOUS_VERSION`.
+   - Document Hierarchy Edges: `ISSUED_UNDER`, `AMENDS`, `CLARIFIES`,
+     `CONSOLIDATES`, `REPEALS`, `SUPERSEDES`, `REFERENCES`.
+   - Indexed on `(id, session_id)`, `(source_doc)`, and `(user_id, doc_id)`.
+
+6. Filesystem & In-Memory Stores
+   - `backend/data/versions/` & `backend/data/version_history/`: JSON version
+     snapshots and update audit logs scoped per user.
+   - `backend/data/sessions/<sha256(user_id)[:20]>/<session_id>/`: Archived raw
+     uploaded files and `.extraction.json` page sidecars.
+   - In-memory `SessionStore` (`backend/services/session_store.py`): Holds active
+     sessions and LangChain FAISS `vector_store` for chat RAG.
+
+
+================================================================================
+PART 3: END-TO-END PIPELINE FLOW
+================================================================================
+
+STEP 1: USER SIGNUP / LOGIN & AUTHENTICATION
+--------------------------------------------------------------------------------
+1. Frontend (`frontend/src/api.js`) sends `POST /api/auth/signup` or
+   `POST /api/auth/login` with credentials (withCredentials: true).
+2. `backend/services/auth_routes.py` delegates to `AuthService`
+   (`backend/services/auth_service.py`):
+   - On signup: validates username/email/password, generates 16-byte salt and
+     `user_<24-hex>`, hashes password with PBKDF2-HMAC-SHA256 (100k rounds),
+     inserts into `auth.db:users`.
+   - On login: queries `auth.db:users` by lowercased username or email,
+     recomputes PBKDF2-HMAC-SHA256 with stored salt, verifies via
+     `hmac.compare_digest()`.
+3. `AuthService.generate_token(user_id)` creates the URL-safe Base64 HMAC-SHA256
+   token.
+4. Backend returns the token in JSON AND sets an `HttpOnly`, `SameSite=Lax`
+   cookie (`sentra_token`, 7-day max_age). Frontend stores the token in
+   `localStorage` (`sentra_auth_token`) and attaches `Authorization: Bearer`
+   via Axios interceptors.
+5. Every protected API route uses `@require_auth`, which extracts the Bearer
+   token (or `sentra_token` cookie), checks `auth.db:revoked_tokens`, verifies
+   expiration and HMAC signature, loads the user from `auth.db:users`, and
+   populates `g.current_user` and `g.user_id`.
+
+STEP 2: DOCUMENT UPLOAD — TWO SUPPORTED PATHS
+--------------------------------------------------------------------------------
+The backend exposes two upload workflows depending on whether the client uses
+the version-aware document lifecycle or the direct session-batch pipeline:
+
+--- PATH A: Version-Aware Upload (`POST /api/version/upload`) ---
+(Primary multi-user workflow in `backend/versioning/version_routes.py` ->
+`VersionPipelineService.process_version_upload` in
+`backend/services/version_pipeline_service.py`)
+
+1. File Reception & Parsing:
+   - Saves upload to temporary file under `backend/uploads/`.
+   - `parse_document_content()` runs `pdf_parsing.extract_text()` (PDF),
+     `docx_parsing.extract_text()` (DOCX), or UTF-8 read (TXT).
+   - `split_pages_into_clauses()` segments text into hierarchical clauses.
+   - `extract_document_metadata()` and `extract_relationship_evidence()`
+     extract title, issuer, IRDAI IDs, dates, and citation evidence.
+2. Document Identity Resolution & Namespacing:
+   - `registry.resolve_user_document_identity()` resolves `doc_id` via
+     (1) explicit `doc_id`, (2) header regex extraction, (3) `document_registry.db`
+     filename/alias lookup, or (4) slug fallback (if `allow_unconfirmed=True`).
+   - Computes stable Neo4j namespace:
+     `session_id = "version_{user_id}_{sha256(doc_id)[:20]}"`.
+3. Fingerprinting & Scenario Routing:
+   - Builds `VersionedClause` objects and computes document SHA-256
+     `content_fingerprint`.
+   - Checks `VersionManager.get_active_version(doc_id)` and routes to:
+     * SCENARIO B (Unchanged Re-upload):
+       `active_ver.content_fingerprint == new_fingerprint`. Immediately returns
+       `B_UNCHANGED_REUSE` with 0 embeddings generated, 0 LLM calls, and 100%
+       graph reuse.
+     * SCENARIO A (First-Time Upload):
+       - Archives source file + `.extraction.json` sidecar and persists v1
+         snapshot via `VersionManager`.
+       - Registers document in `document_registry.db:user_documents`.
+       - Batch-writes `PolicyClause` or `RegulatoryClause` nodes to Neo4j.
+       - If `doc_type == "regulatory"`: syncs `RegulatoryDocument` hierarchy
+         edges, creates/updates active baseline in `regulatory_baselines` (and
+         `regulatory_baseline_amendments` if `is_amendment=True`), and
+         re-evaluates active user policy documents against the new baseline.
+       - If `doc_type == "policy"`: fetches active regulatory baseline clauses,
+         runs `TargetedReprocessor.evaluate_policy_against_baseline()` (FAISS
+         indexing, candidate retrieval, LLM classification + guardrails, Neo4j
+         compliance & `DEPENDS_ON` edges), records `graph_snapshots`, and
+         syncs `SessionStore.vector_store`.
+     * SCENARIO C (Modified Update — v2+):
+       - Persists new `DocumentVersion` snapshot (`v{N}`).
+       - Runs `ChangeDetector.detect_changes(old_ver, new_ver)` (7-pass hybrid
+         matching) to produce a `ChangeManifest` (unchanged, modified, added,
+         deleted, splits, merges, ambiguous).
+       - Runs `IncrementalGraphUpdater.apply_update()`: creates nodes for added
+         clauses, archives modified clause states to `:HistoricalClause` linked
+         by `:PREVIOUS_VERSION`, soft-deactivates deleted nodes, and logs to
+         `VersionHistoryStore`.
+       - Runs `TargetedReprocessor`: uses `RelationshipInvalidator` to sever
+         stale Neo4j edges touching modified/deleted clauses, reuses unchanged
+         relationships/embeddings, embeds & LLM-classifies ONLY added/modified
+         clauses (backed by `embedding_cache.db` and `llm_classification_cache.db`),
+         writes new verified edges, updates `document_registry.db` +
+         `graph_snapshots`, and syncs `SessionStore.vector_store`.
+
+--- PATH B: Session Batch Upload (`POST /api/upload`) ---
+(Direct session-scoped workflow in `backend/app.py` ->
+`UploadPipelineService.process_upload` -> `GraphIngestionPipeline.ingest`)
+
+1. Session Creation: Client calls `POST /api/session` -> `store.create(g.user_id)`
+   creates an in-memory `Session` with a UUID `session_id`.
+2. Upload & Parsing: Client posts `session_id`, `regulation` file(s), and
+   `policy` file(s) to `POST /api/upload`. `parse_files()` extracts text,
+   splits clauses, extracts metadata/evidence, and archives raw files +
+   `.extraction.json` under `backend/data/sessions/<user_key>/<session_id>/`.
+3. Dependency Graph: `build_dependency_graph(policy_docs)` extracts intra-policy
+   `DEPENDS_ON` references.
+4. Vector Store Sync: `SessionStore.initialize_store()` indexes all clause texts
+   into LangChain FAISS (using `PolicyEmbedder`, which checks `embedding_cache.db`
+   before calling Ollama `nomic-embed-text` and L2-normalizing).
+5. Graph Ingestion (`GraphIngestionPipeline.ingest` in
+   `backend/services/graph_ingestion.py`):
+   - Stage 1 (`clear_stale`): Deletes prior session `RegulatoryClause` and
+     `PolicyClause` nodes for idempotency.
+   - Stage 2 (`regulatory_hierarchy`): `upsert_regulatory_documents()` writes
+     `RegulatoryDocument` nodes and resolves explicit citation edges.
+   - Stage 3-4 (`write_reg_nodes`, `write_pol_nodes`): Batched `UNWIND` `MERGE`
+     into Neo4j.
+   - Stage 5 (`write_dep_edges`): Batched `UNWIND` `MERGE` of `DEPENDS_ON` edges.
+   - Stage 6 (`classify_and_write`):
+     * Filters out definition clauses (`is_definition_clause()`).
+     * Embeds eligible policy clauses via `PolicyEmbedder.generate_embeddings()`
+       and builds a `faiss.IndexFlatL2` index (`build_index()`).
+     * Concurrently embeds regulatory clauses (`embed_documents()`), runs
+       `secure_search(k=4, distance_threshold=0.6)`, and filters same-document
+       pairs.
+     * Submits regulatory triggers to `ThreadPoolExecutor(max_llm_workers=2)`:
+       checks `llm_classification_cache.db`, calls `llama3` in structured JSON
+       mode for uncached pairs, validates conflicts via `validated_relationship()`,
+       and `MERGE`s compliance edges (`CONFLICTS_WITH`, `COMPLIES_WITH`,
+       `SUPPORTS`, `IS_REDUNDANT`, `NOT_RELATED`) into Neo4j.
+   - Returns `IngestionReport` and `benchmark_metrics`.
+
+STEP 3: DOWNSTREAM ANALYSIS, RISK, CROSSFIRE, GRAPH & CHAT
+--------------------------------------------------------------------------------
+Once ingested, all runtime analysis endpoints execute with zero redundant LLM
+calls (except `/api/chat` for final answer synthesis):
+- `POST /api/analyze`: `ImpactAnalyzer` queries Neo4j for direct impacts and
+  1..3-hop `DEPENDS_ON` indirect cascading impacts.
+- `GET /api/risk/<session_id>` & `/api/risk/<session_id>/<clause_id>`:
+  `compute_document_risk()` and `compute_clause_risk()` compute health % and
+  clause risk scores directly from Neo4j.
+- `GET /api/crossfire/<session_id>`: `detect_regulatory_crossfire()` and
+  `detect_co_impact_clusters()` query Neo4j for contradictory regulatory demands.
+- `GET /api/graph/<session_id>` & `/neighbourhood/<clause_id>`: Returns nodes
+  and color-coded edges (filtering `CONFLICTS_WITH` to verified evidence only).
+- `POST /api/chat`: `ChatService.generate_response()` retrieves vector +
+  snapshot + Neo4j graph context and generates a cited answer via `llama3`.

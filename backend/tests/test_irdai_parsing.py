@@ -42,8 +42,8 @@ class ClauseStructureTests(unittest.TestCase):
         )
         report = TargetedReprocessingReport(document_id="POLICY-A", session_id="session-test")
 
-        result, _reasoning = reprocessor._classify_pair_internal(
-            "14(b)", "Authority means the regulator.", clause,
+        result, _reasoning, _llm_failed = reprocessor._classify_pair_internal(
+            "14(b)", "The insurer shall maintain a policyholder register.", clause,
             "test-conflict-guard", False, report,
         )
         self.assertEqual(result, "POTENTIAL_CONFLICT")
@@ -53,7 +53,7 @@ class ClauseStructureTests(unittest.TestCase):
         unrelated = "The authority may issue a master policyholder register."
         self.assertTrue(is_definition_clause(definition))
         self.assertFalse(conflict_is_textually_supported(definition, unrelated))
-        self.assertEqual(validated_relationship("CONFLICTS_WITH", definition, unrelated), "POTENTIAL_CONFLICT")
+        self.assertEqual(validated_relationship("CONFLICTS_WITH", definition, unrelated), "NOT_RELATED")
 
     def test_conflict_guard_accepts_only_direct_textual_incompatibility(self):
         regulation = "The pre-existing disease waiting period shall not exceed 24 months from policy inception."
@@ -62,6 +62,15 @@ class ClauseStructureTests(unittest.TestCase):
         self.assertTrue(conflict_is_textually_supported(regulation, policy_conflict))
         self.assertFalse(conflict_is_textually_supported(regulation, policy_stricter))
         self.assertFalse(conflict_is_textually_supported("Authority means the regulator.", "The regulator may issue orders."))
+
+    def test_conflict_guard_does_not_compare_unrelated_quantities_by_unit_only(self):
+        regulation = (
+            "Claim acknowledgements must be issued within 24 hours. "
+            + ("General administration wording. " * 8)
+            + "Premium refunds shall be processed within 30 days."
+        )
+        policy = "Premium refunds shall be processed within 15 hours."
+        self.assertFalse(conflict_is_textually_supported(regulation, policy))
 
     def test_same_document_guard_compares_document_identity(self):
         self.assertTrue(same_source_document(
@@ -87,6 +96,7 @@ class ClauseStructureTests(unittest.TestCase):
 
             def secure_search(self, **kwargs):
                 self.search_vector = kwargs["query_vector"]
+                self.search_kwargs = kwargs
                 return [{"clause": {"id": "p1", "text": "Policy text"}, "distance": 0.2}]
 
         pipeline = GraphIngestionPipeline.__new__(GraphIngestionPipeline)
@@ -99,6 +109,33 @@ class ClauseStructureTests(unittest.TestCase):
         self.assertEqual(pipeline.embedder.query_calls, 0)
         self.assertEqual(pipeline.embedder.search_vector, [0.1, 0.2])
         self.assertEqual(result[0]["clause_id"], "p1")
+        self.assertEqual(pipeline.embedder.search_kwargs["distance_threshold"], 4.0)
+
+    def test_graph_retrieval_preserves_document_identity_for_same_source_guard(self):
+        class Embedder:
+            def secure_search(self, **kwargs):
+                return [{
+                    "clause_id": "P-1",
+                    "text": "Policy clause text",
+                    "doc_id": "DOC-A",
+                    "source_doc": "policy-a.pdf",
+                    "distance": 3.9,
+                }]
+
+        policy_clause = {
+            "clause_id": "P-1",
+            "text": "Policy clause text",
+            "doc_id": "DOC-A",
+            "source_doc": "policy-a.pdf",
+        }
+        pipeline = GraphIngestionPipeline.__new__(GraphIngestionPipeline)
+        pipeline.embedder = Embedder()
+        pipeline.index = object()
+        pipeline.top_k = 4
+        result = pipeline._retrieve_candidates("unrelated search wording", [policy_clause], query_vector=[0.0])
+
+        self.assertEqual(result[0]["doc_id"], "DOC-A")
+        self.assertTrue(same_source_document({"doc_id": "DOC-A"}, result[0]))
 
     def test_english_pdf_page_skips_coordinate_word_extraction(self):
         class EnglishPage:

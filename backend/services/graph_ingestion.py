@@ -40,13 +40,18 @@ from reasoning.relationship_guard import (
     same_source_document,
     validated_relationship,
     conflict_is_textually_supported,
-    _shared_subject_terms,
 )
 from reasoning.llm_cache import llm_cache
 from embeddings.embedding_cache import compute_text_fingerprint
 from reasoning.regulatory_graph import upsert_regulatory_documents
+try:
+    from services.hybrid_retrieval import HybridCandidateRanker
+except ImportError:
+    from backend.services.hybrid_retrieval import HybridCandidateRanker
 
 logger = logging.getLogger(__name__)
+
+_CLASSIFIER_CACHE_REVISION = "relationship-evidence-v2"
 
 
 @dataclass
@@ -416,7 +421,10 @@ class GraphIngestionPipeline:
             reg_id = reg_clause.get("clause_id") or reg_clause.get("id") or ""
             reg_text = reg_clause.get("text", "")
             candidates = self._retrieve_candidates(
-                reg_text, valid_clauses, query_vector=query_vector
+                reg_text,
+                valid_clauses,
+                query_vector=query_vector,
+                query_section=reg_clause.get("section", ""),
             )
             candidates = [
                 candidate for candidate in candidates
@@ -427,6 +435,7 @@ class GraphIngestionPipeline:
             if candidates:
                 reg_to_policies[reg_id] = {
                     "reg_text": reg_text,
+                    "reg_section": reg_clause.get("section", ""),
                     "candidates": candidates
                 }
 
@@ -465,11 +474,14 @@ class GraphIngestionPipeline:
 
     def _process_batch(self, reg_id: str, data: Dict, session_id: str, report: IngestionReport) -> tuple[int, int, int]:
         """Handles LLM interaction and Neo4j edge generation for a single regulatory trigger."""
-        reg_text_safe = data['reg_text'][:1500] + "..." if len(data['reg_text']) > 1500 else data['reg_text']
+        reg_text_safe = data['reg_text'][:2400] + "…" if len(data['reg_text']) > 2400 else data['reg_text']
         policy_candidates = [
             {
                 'policy_id': c.get('clause_id') or c.get('id'),
-                'text': (c.get('text', '')[:700] + "...") if len(c.get('text', '')) > 1000 else c.get('text', '')
+                'doc_id': c.get('doc_id'),
+                'source_doc': c.get('source_doc'),
+                'section': c.get('section', ''),
+                'text': (c.get('text', '')[:2400] + "…") if len(c.get('text', '')) > 2400 else c.get('text', '')
             }
             for c in data.get('candidates', [])
         ]
@@ -487,14 +499,15 @@ class GraphIngestionPipeline:
         }
         candidate_ids.discard("")
 
-        reg_fp = compute_text_fingerprint(data['reg_text'])
+        reg_fp = compute_text_fingerprint(f"{data['reg_text']}\n{data.get('reg_section', '')}")
+        cache_model = f"{self.model}:{_CLASSIFIER_CACHE_REVISION}"
         classifications = []
         uncached_candidates = []
 
         # Check LLM Classification Cache for each candidate
         for c in policy_candidates:
-            pol_fp = compute_text_fingerprint(c['text'])
-            cached = llm_cache.get(reg_fp, pol_fp, self.model)
+            pol_fp = compute_text_fingerprint(f"{c.get('section', '')}\n{c['text']}")
+            cached = llm_cache.get(reg_fp, pol_fp, cache_model)
             if cached:
                 classifications.append({
                     "policy_id": c["policy_id"],
@@ -513,7 +526,7 @@ class GraphIngestionPipeline:
                         "policy_id": {"type": "string", "enum": [str(c["policy_id"]) for c in uncached_candidates]},
                         "relationship": {
                             "type": "string",
-                            "enum": ["CONFLICTS_WITH", "COMPLIES_WITH", "SUPPORTS", "IS_REDUNDANT", "NONE"],
+                            "enum": ["CONFLICTS_WITH", "COMPLIES_WITH", "SUPPORTS", "IS_REDUNDANT", "NOT_RELATED"],
                         },
                         "reasoning": {"type": "string"},
                     },
@@ -525,17 +538,19 @@ class GraphIngestionPipeline:
             }
 
             prompt = f"""
-        Compare the regulatory baseline clause with each policy/circular clause. Check the actual scope, actor, action, and operative requirement in both texts. Definitions and title/authority wording are not obligations and must never produce a conflict.
+        Compare the regulatory baseline clause with each policy/circular clause. Check actor, covered subject, scope, trigger/eligibility condition, action, exception, threshold, and deadline. Use section labels as context only. Definitions and title/authority wording are not operative requirements.
 
         Classify each relationship as one of:
-        - CONFLICTS_WITH (or AMENDS): Direct numerical, timeline, or rule contradictions where both clauses govern the same operative subject and cannot both be satisfied (e.g. 15 days vs 30 days, 48 months vs 24 months, % interest vs fixed daily fee, exclusion vs mandatory coverage).
-        - SUPPORTS (or OPERATIONALIZES): Policy/child circular adds concrete numbers, operational SLAs, templates, or procedural steps to a broad baseline principle without contradicting it.
-        - COMPLIES_WITH: Aligned or identical rule adhering to the baseline requirement with no conflict.
-        - IS_REDUNDANT: Repeats the same obligation verbatim without adding a distinct control.
-        - NONE: Different, unrelated subjects. Lexical overlap alone is not a match.
+        - CONFLICTS_WITH: Use only when the quoted operative terms cannot both be satisfied. Compare units and bound directions; a stricter compatible limit is not a conflict.
+        - COMPLIES_WITH: The policy affirmatively covers the applicable obligation; wording similarity alone is insufficient.
+        - SUPPORTS: The policy adds a concrete control/procedure that helps implement the requirement. State any incomplete coverage; do not call partial coverage complete compliance.
+        - IS_REDUNDANT: The same obligation is repeated without a distinct control.
+        - NOT_RELATED: This clause pair does not establish another relationship. A NOT_RELATED pair does not prove that the full policy set lacks coverage.
+        Do not infer a missing requirement from a single pair. For every label, give concise rationale and quote exact evidence, including values, actors, conditions, or exceptions. If evidence is insufficient, say so.
 
         Regulation:
         {reg_text_safe}
+        Regulatory section: {data.get('reg_section') or 'not specified'}
 
         Policies:
         {json.dumps(uncached_candidates, ensure_ascii=False)}
@@ -543,8 +558,8 @@ class GraphIngestionPipeline:
         Evaluate each policy against the regulation. Return a structured JSON array. 
         For each policy, provide:
         - "policy_id": The ID of the policy
-        - "relationship": One of [CONFLICTS_WITH, COMPLIES_WITH, SUPPORTS, IS_REDUNDANT, NONE]
-        - "reasoning": A concise explanation grounded in the operative text of both clauses. For CONFLICTS_WITH, quote the incompatible requirements and identify the specific impossibility.
+        - "relationship": One of [CONFLICTS_WITH, COMPLIES_WITH, SUPPORTS, IS_REDUNDANT, NOT_RELATED]
+        - "reasoning": A concise rationale grounded in exact operative text from both clauses. For CONFLICTS_WITH, quote incompatible requirements and identify the specific impossibility.
         
         Output ONLY valid, raw JSON. Do not include markdown backticks (```), explanations, or conversational filler. Your entire response must be parsable by json.loads.
         """
@@ -583,8 +598,9 @@ class GraphIngestionPipeline:
                         rel = str(item.get("relationship", "")).upper().strip()
                         reason = item.get("reasoning", "")
                         if p_id in cand_text_by_id:
-                            pol_fp = compute_text_fingerprint(cand_text_by_id[p_id])
-                            llm_cache.put(reg_fp, pol_fp, self.model, rel, reason)
+                            candidate = next(c for c in uncached_candidates if str(c["policy_id"]) == p_id)
+                            pol_fp = compute_text_fingerprint(f"{candidate.get('section', '')}\n{cand_text_by_id[p_id]}")
+                            llm_cache.put(reg_fp, pol_fp, cache_model, rel, reason)
 
                 classifications.extend(new_classifications)
             except Exception as e:
@@ -594,15 +610,10 @@ class GraphIngestionPipeline:
                     p_text = source_text_by_id.get(str(c["policy_id"]), c.get("text", ""))
                     if conflict_is_textually_supported(data.get("reg_text", ""), p_text):
                         rel = "CONFLICTS_WITH"
-                        reason = "Direct textually supported contradiction between baseline and policy."
+                        reason = "Direct contradiction supported by the quoted subject and incompatible quantity, bound, or operative mandate."
                     else:
-                        shared = _shared_subject_terms(data.get("reg_text", ""), p_text)
-                        if len(shared) >= 2 or "ayush" in shared:
-                            rel = "COMPLIES_WITH"
-                            reason = f"Alignment on key terms: {', '.join(sorted(shared)[:3])}"
-                        else:
-                            rel = "NONE"
-                            reason = "Fallback classification applied because LLM classifier was unavailable."
+                        rel = "NOT_RELATED"
+                        reason = "No relationship could be verified without the classifier; lexical overlap alone is not evidence of compliance or support."
                     classifications.append({
                         "policy_id": c["policy_id"],
                         "relationship": rel,
@@ -629,8 +640,8 @@ class GraphIngestionPipeline:
             classifications.extend(
                 {
                     "policy_id": policy_id,
-                    "relationship": "NONE",
-                    "reasoning": "The classifier returned no result for this retrieved candidate; it is recorded as unrelated pending review.",
+                    "relationship": "NOT_RELATED",
+                    "reasoning": "The classifier returned no result for this retrieved pair. No relationship is verified; assess overall regulatory coverage separately.",
                 }
                 for policy_id in sorted(missing_ids)
             )
@@ -692,42 +703,75 @@ class GraphIngestionPipeline:
         return edges_written, unrelated_written, potential_conflicts
 
     def _retrieve_candidates(
-        self, query_text: str, policy_clauses: List[Dict[str, Any]], query_vector=None
+        self,
+        query_text: str,
+        policy_clauses: List[Dict[str, Any]],
+        query_vector=None,
+        query_section: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
+        semantic_hits = []
+        if self.embedder and self.index is not None:
+            try:
+                if query_vector is None:
+                    safe_query = query_text[:4000] if len(query_text) > 4000 else query_text
+                    query_vector = self.embedder.embed_query(safe_query)
+                semantic_hits = self.embedder.secure_search(
+                    index=self.index,
+                    query_vector=query_vector,
+                    clauses=policy_clauses,
+                    k=min(max(8, self.top_k * 2), len(policy_clauses)),
+                    # Keep the nearest results even when all distances are
+                    # weak; lexical and structured signals rerank them below.
+                    distance_threshold=4.0,
+                )
+            except Exception as e:
+                logger.warning("Semantic candidate retrieval failed; retaining lexical channels: %s", e)
+
         try:
-            if query_vector is None:
-                safe_query = query_text[:4000] if len(query_text) > 4000 else query_text
-                query_vector = self.embedder.embed_query(safe_query)
-
-            raw_results = self.embedder.secure_search(
-                index=self.index,
-                query_vector=query_vector,
-                clauses=policy_clauses,
-                k=self.top_k,
-                distance_threshold=self.distance_threshold,
+            normalized_hits = []
+            for hit in semantic_hits:
+                clause_data = hit.get("clause", hit)
+                normalized = dict(clause_data)
+                normalized["distance"] = hit.get("distance", hit.get("_distance", 4.0))
+                normalized_hits.append(normalized)
+            if not policy_clauses:
+                return [
+                    {
+                        **hit,
+                        "clause_id": hit.get("clause_id") or hit.get("id"),
+                        "_distance": hit.get("distance"),
+                        "_retrieval_score": max(0.0, 1.0 - min(4.0, float(hit.get("distance", 4.0))) / 4.0),
+                    }
+                    for hit in normalized_hits
+                    if (hit.get("clause_id") or hit.get("id")) and hit.get("text")
+                ]
+            ranker = HybridCandidateRanker(policy_clauses)
+            ranked = ranker.rank(
+                query_text,
+                semantic_hits=normalized_hits,
+                limit=min(12, max(8, self.top_k * 2)),
+                exhaustive=len(policy_clauses) <= 8,
+                query_section=query_section,
             )
-
             candidates = []
-            for r in raw_results:
-                clause_data = r.get("clause", r)
-                cid = clause_data.get("clause_id") or clause_data.get("id")
-                txt = clause_data.get("text")
-                dist = r.get("distance", r.get("_distance", 0.0))
-
-                # Aggressively filter low-confidence vector matches
-                if cid and txt and dist <= self.distance_threshold:
-                    candidates.append({
-                        "clause_id": cid,
-                        "text": txt,
-                        "doc_id": clause_data.get("doc_id"),
-                        "source_doc": clause_data.get("source_doc"),
-                        "_distance": dist
-                    })
-
+            seen_candidates = set()
+            for candidate in ranked:
+                cid = candidate.get("clause_id") or candidate.get("id")
+                text = candidate.get("text")
+                if not cid or not text:
+                    continue
+                dedup_key = (
+                    str(candidate.get("doc_id") or candidate.get("source_doc") or "").casefold(),
+                    str(candidate.get("stable_clause_id") or cid).casefold(),
+                )
+                if dedup_key in seen_candidates:
+                    continue
+                seen_candidates.add(dedup_key)
+                candidate["_distance"] = candidate.get("_retrieval_signals", {}).get("distance")
+                candidates.append(candidate)
             return candidates
-
         except Exception as e:
-            logger.error(f"Candidate retrieval failed for query '{query_text[:60]}...': {e}")
+            logger.error("Hybrid candidate ranking failed for query '%s...': %s", query_text[:60], e)
             return []
 
 

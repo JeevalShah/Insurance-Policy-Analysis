@@ -1,0 +1,136 @@
+{
+  "doc_id": "TRAVEL_V1",
+  "version_num": 2,
+  "content_fingerprint": "84aa31ab19158ab55e5bfa5318c3c9f272dc7dace5f1001c6280e27f8ddb5a08",
+  "upload_timestamp": 1797153580.688546,
+  "previous_version_num": 1,
+  "version_tag": "v2",
+  "doc_type": "policy",
+  "status": "archived",
+  "clause_count": 5,
+  "clauses": [
+    {
+      "stable_clause_id": "TRAVEL_V1::5::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "TRAVEL_V1",
+      "version_num": 2,
+      "text": "Synthetic Travel Insurance Policy — Clause Granularity (Version 2)\nDocument ID: TEST-TRAVEL-003 | Version: 2.0 | Status: Synthetic test fixture\nIMPORTANT: This is a fictional test document created solely for software testing. It is not an actual insurance contract and must not be relied upon.",
+      "text_fingerprint": "aee5be26e139d161d5070d3d6f022d17c0261bb9a5d04ccf5d1a0d61676d98d2",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "pair_03_split_merge_v2.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TRAVEL_V1::5::5::5.1#1",
+      "clause_id": "5.1",
+      "doc_id": "TRAVEL_V1",
+      "version_num": 2,
+      "text": "5.1 Emergency Medical Expenses\nThe insurer will reimburse eligible emergency medical expenses incurred abroad up to the sum insured.",
+      "text_fingerprint": "418c5d4e37d0f6e09667c5920b74261dddd950379f0658a3e79b1ec917b9ad54",
+      "section": "5",
+      "parent_id": "5",
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "pair_03_split_merge_v2.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TRAVEL_V1::5::5::5.2#2",
+      "clause_id": "5.2",
+      "doc_id": "TRAVEL_V1",
+      "version_num": 2,
+      "text": "5.2 Emergency Assistance and Records\nThe policyholder must contact the assistance provider as soon as reasonably possible and retain original bills and medical records.",
+      "text_fingerprint": "75ace3becc83a5ebfba4c4f4cd2b878b636e8475f53ce6aa6eba2f6bbc2ef724",
+      "section": "5",
+      "parent_id": "5",
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "pair_03_split_merge_v2.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TRAVEL_V1::5::5::5.3#3",
+      "clause_id": "5.3",
+      "doc_id": "TRAVEL_V1",
+      "version_num": 2,
+      "text": "5.3 Baggage Loss\nThe insurer will compensate checked-baggage loss after the airline confirms the loss in writing. Claims must include the airline's report and proof of ownership.",
+      "text_fingerprint": "7ff2d4e32c55093fd49f0351fd01f98e4d0eb621460fb0aa42bb57303747b5fd",
+      "section": "5",
+      "parent_id": "5",
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "pair_03_split_merge_v2.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TRAVEL_V1::5::5::5.4#4",
+      "clause_id": "5.4",
+      "doc_id": "TRAVEL_V1",
+      "version_num": 2,
+      "text": "5.4 Trip Cancellation\nThe insurer will reimburse non-refundable prepaid travel costs when cancellation results from a covered event listed in the policy.",
+      "text_fingerprint": "bae859b2246611b31946fb934de57a0856b0592421cedf634475ff48a5a6a8f7",
+      "section": "5",
+      "parent_id": "5",
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "pair_03_split_merge_v2.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "pair_03_split_merge_v2.docx",
+    "source": "incremental_update",
+    "user_id": "user_e1d14b952961cb9a96662458",
+    "document_metadata": {
+      "title": "Synthetic Travel Insurance Policy — Clause Granularity (Version 2)",
+      "document_type": "policy",
+      "declared_type": "policy",
+      "issuer": null,
+      "identifiers": [],
+      "primary_identifier": null,
+      "cited_identifiers": [],
+      "issue_dates": [],
+      "effective_dates": [],
+      "clause_references": [
+        "Clause 5.1",
+        "Clause 5.2",
+        "Clause 5.3",
+        "Clause 5.4"
+      ],
+      "warnings": [
+        "Document category could not be identified from extracted English text.",
+        "Issuing authority could not be identified from extracted English text."
+      ],
+      "relationship_evidence": [],
+      "filename": "pair_03_split_merge_v2.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\706e67aebdc6fa68c10d\\6b1fe1e02fa0a9a43e8fa787\\v2_pair_03_split_merge_v2.docx",
+      "extraction_sidecar": "data\\source_documents\\706e67aebdc6fa68c10d\\6b1fe1e02fa0a9a43e8fa787\\v2_pair_03_split_merge_v2.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\706e67aebdc6fa68c10d\\6b1fe1e02fa0a9a43e8fa787\\v2_pair_03_split_merge_v2.docx"
+  }
+}

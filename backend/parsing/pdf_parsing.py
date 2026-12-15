@@ -8,11 +8,91 @@ multilingual processing.
 import logging
 import re
 from collections import Counter
+from threading import Lock, local
 from typing import Any, Dict, List, Optional, Tuple
 
 import pdfplumber
 
 logger = logging.getLogger("PDFParsing")
+_pdfminer_fallback_state = local()
+_pdfminer_fallback_install_lock = Lock()
+
+
+def _install_pdfminer_icc_fallback() -> None:
+    """Retry malformed ICCBased color spaces without changing text extraction."""
+    import pdfminer.pdfinterp as pdfinterp
+
+    with _pdfminer_fallback_install_lock:
+        current = pdfinterp.PDFPageInterpreter.init_resources
+        if getattr(current, "_sentra_icc_fallback", False):
+            return
+
+        original_init_resources = current
+
+        def init_resources_with_icc_fallback(interpreter, resources):
+            if not getattr(_pdfminer_fallback_state, "ignore_missing_icc_n", False):
+                return original_init_resources(interpreter, resources)
+            try:
+                return original_init_resources(interpreter, resources)
+            except KeyError as exc:
+                if exc.args != ("N",):
+                    raise
+
+            resource_dict = pdfinterp.dict_value(resources)
+            colorspaces = resource_dict.get("ColorSpace")
+            if colorspaces is None:
+                raise KeyError("N")
+
+            color_dict = pdfinterp.dict_value(colorspaces)
+            safe_colors = {}
+            removed_malformed_icc = False
+            for color_name, spec in color_dict.items():
+                resolved = pdfinterp.resolve1(spec)
+                if isinstance(resolved, list) and len(resolved) >= 2:
+                    try:
+                        is_icc = pdfinterp.literal_name(resolved[0]) == "ICCBased"
+                    except Exception:
+                        is_icc = False
+                    if is_icc:
+                        profile = pdfinterp.stream_value(resolved[1])
+                        if "N" not in profile:
+                            removed_malformed_icc = True
+                            continue
+                safe_colors[color_name] = spec
+
+            if not removed_malformed_icc:
+                raise KeyError("N")
+
+            # The ICC profile only describes drawing colors. Removing the
+            # malformed color-space resource lets pdfminer continue reading
+            # text while preserving all other page resources.
+            safe_resources = dict(resource_dict)
+            safe_resources["ColorSpace"] = safe_colors
+            return original_init_resources(interpreter, safe_resources)
+
+        init_resources_with_icc_fallback._sentra_icc_fallback = True
+        pdfinterp.PDFPageInterpreter.init_resources = init_resources_with_icc_fallback
+
+
+def _exception_chain_has_missing_icc_n(error: BaseException) -> bool:
+    seen = set()
+    current: Optional[BaseException] = error
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        if isinstance(current, KeyError) and current.args == ("N",):
+            return True
+        current = current.__cause__ or current.__context__
+    return False
+
+
+def _extract_with_icc_fallback(pdf_path: str, english_only: bool) -> List[Dict[str, Any]]:
+    _install_pdfminer_icc_fallback()
+    previous = getattr(_pdfminer_fallback_state, "ignore_missing_icc_n", False)
+    _pdfminer_fallback_state.ignore_missing_icc_n = True
+    try:
+        return _extract_text_once(pdf_path, english_only)
+    finally:
+        _pdfminer_fallback_state.ignore_missing_icc_n = previous
 
 
 def _script_counts(words: List[Dict[str, Any]]) -> Tuple[int, int]:
@@ -151,7 +231,7 @@ def _strip_headers_footers(text: str, repeated_lines: Optional[set] = None) -> s
     return "\n".join(cleaned)
 
 
-def extract_text(pdf_path: str, english_only: bool = True) -> List[Dict[str, Any]]:
+def _extract_text_once(pdf_path: str, english_only: bool = True) -> List[Dict[str, Any]]:
     """Extract text page-by-page, preserving original text and page metadata.
 
     ``text`` remains the compatibility field consumed by existing upload
@@ -231,6 +311,30 @@ def extract_text(pdf_path: str, english_only: bool = True) -> List[Dict[str, Any
                 pages.append(item)
         logger.info("Extracted %d pages from %s", len(pages), pdf_path)
         return pages
-    except Exception:
-        logger.exception("Failed to parse PDF %s", pdf_path)
+    except Exception as exc:
+        if _exception_chain_has_missing_icc_n(exc):
+            logger.debug(
+                "Initial parse of %s hit an ICCBased profile missing /N; trying fallback",
+                pdf_path,
+            )
+        else:
+            logger.exception("Failed to parse PDF %s", pdf_path)
         raise
+
+
+def extract_text(pdf_path: str, english_only: bool = True) -> List[Dict[str, Any]]:
+    """Extract a PDF normally, retrying only malformed ICC profile failures."""
+    try:
+        return _extract_text_once(pdf_path, english_only)
+    except Exception as exc:
+        if not _exception_chain_has_missing_icc_n(exc):
+            raise
+        logger.warning(
+            "Retrying %s after pdfminer found an ICCBased color profile without /N",
+            pdf_path,
+        )
+        pages = _extract_with_icc_fallback(pdf_path, english_only)
+        warning = "Malformed ICC color profile missing /N was ignored during PDF text extraction."
+        for page in pages:
+            page.setdefault("warnings", []).append(warning)
+        return pages

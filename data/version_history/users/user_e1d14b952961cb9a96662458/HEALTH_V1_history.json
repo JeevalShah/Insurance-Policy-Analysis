@@ -1,0 +1,38 @@
+{
+  "document_id": "HEALTH_V1",
+  "record_count": 1,
+  "records": [
+    {
+      "update_id": "05f951cd-bd3e-4e6e-a1e1-30539aff1b19",
+      "document_id": "HEALTH_V1",
+      "session_id": "version_user_e1d14b952961cb9a96662458_23fecf2fea345c96857a",
+      "old_version": 1,
+      "new_version": 2,
+      "timestamp": 1797151992.4426994,
+      "status": "success",
+      "added_count": 0,
+      "modified_count": 4,
+      "deleted_count": 0,
+      "unchanged_count": 2,
+      "nodes_created": 0,
+      "nodes_updated": 4,
+      "nodes_deactivated": 0,
+      "relationships_deactivated": 4,
+      "relationships_created": 0,
+      "duration_seconds": 0.0016,
+      "errors": [],
+      "manifest_id": null,
+      "manifest_summary": {
+        "added_count": 0,
+        "modified_count": 4,
+        "deleted_count": 0,
+        "unchanged_count": 2,
+        "split_count": 0,
+        "merged_count": 0,
+        "ambiguous_count": 0,
+        "total_changes": 4
+      },
+      "details": {}
+    }
+  ]
+}

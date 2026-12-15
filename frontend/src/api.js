@@ -178,12 +178,37 @@ export async function getSessionStatus(sessionId) {
   return data
 }
 
-export async function sendChatMessage(sessionId, message, chatHistory = [], docId = null, policyVersion = null, baselineId = null) {
+export async function sendChatMessage(sessionId, message, chatHistory = [], docId = null, policyVersion = null, baselineId = null, conversationId = null) {
   const payload = { session_id: sessionId, message, chat_history: chatHistory }
   if (docId) payload.doc_id = docId
   if (policyVersion) payload.policy_version = policyVersion
   if (baselineId) payload.baseline_id = baselineId
+  if (conversationId) payload.conversation_id = conversationId
   const { data } = await client.post('/chat', payload)
+  return data
+}
+
+export async function getChatConversations() {
+  const { data } = await client.get('/chat/conversations')
+  return data.conversations || []
+}
+
+export async function createChatConversation(docId, policyVersion = null, baselineId = null) {
+  const { data } = await client.post('/chat/conversations', {
+    doc_id: docId,
+    policy_version: policyVersion,
+    baseline_id: baselineId,
+  })
+  return data.conversation
+}
+
+export async function getChatConversation(conversationId) {
+  const { data } = await client.get(`/chat/conversations/${encodeURIComponent(conversationId)}`)
+  return data.conversation
+}
+
+export async function deleteChatConversation(conversationId) {
+  const { data } = await client.delete(`/chat/conversations/${encodeURIComponent(conversationId)}`)
   return data
 }
 

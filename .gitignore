@@ -273,4 +273,5 @@ package-lock.json
 backend/.env
 # Keep the example file
 !backend/.env.example
+benchmarks/
 

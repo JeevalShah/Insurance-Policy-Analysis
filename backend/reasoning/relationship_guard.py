@@ -34,8 +34,15 @@ _QUANTITY = re.compile(
     r"(?P<value>\d+(?:\.\d+)?)\s*(?P<unit>hours?|days?|weeks?|months?|years?|%|percent)",
     re.I,
 )
-_UPPER_BOUND = re.compile(r"\b(?:not\s+exceed|maximum|max\.?|at\s+most|no\s+more\s+than|up\s+to)\b", re.I)
-_LOWER_BOUND = re.compile(r"\b(?:minimum|min\.?|at\s+least|not\s+less\s+than|no\s+fewer\s+than)\b", re.I)
+_UPPER_BOUND = re.compile(
+    r"\b(?:not\s+exceed|maximum|max\.?|at\s+most|no\s+more\s+than|up\s+to|"
+    r"within|no\s+later\s+than|not\s+later\s+than|at\s+the\s+latest)\b",
+    re.I,
+)
+_LOWER_BOUND = re.compile(
+    r"\b(?:minimum|min\.?|at\s+least|not\s+less\s+than|no\s+fewer\s+than)\b",
+    re.I,
+)
 _NEGATIVE_MANDATE = re.compile(
     r"\b(?:shall\s+not\s+(?!exceed|be\s+less)|must\s+not\s+(?!exceed|be\s+less)|may\s+not|cannot|prohibited|not\s+permitted|strictly\s+excluded|excluded\s+from\s+coverage)\b",
     re.I
@@ -75,24 +82,56 @@ def _shared_subject_terms(left: str, right: str) -> set:
 
 
 def _contradictory_limits(regulatory_text: str, policy_text: str) -> bool:
-    policy_quantities = {
-        match.group("unit").casefold().rstrip("s"): float(match.group("value"))
-        for match in _QUANTITY.finditer(policy_text or "")
-    }
-    shared_terms = _shared_subject_terms(regulatory_text, policy_text)
-    for match in _QUANTITY.finditer(regulatory_text or ""):
-        unit = match.group("unit").casefold().rstrip("s")
-        policy_value = policy_quantities.get(unit)
-        if policy_value is None:
-            continue
-        bound_value = float(match.group("value"))
-        prefix = regulatory_text[max(0, match.start() - 90):match.start()]
-        if _UPPER_BOUND.search(prefix) and policy_value > bound_value:
-            return True
-        if _LOWER_BOUND.search(prefix) and policy_value < bound_value:
-            return True
-        if policy_value != bound_value:
-            return True
+    regulatory_text = regulatory_text or ""
+    policy_text = policy_text or ""
+    if len(_shared_subject_terms(regulatory_text, policy_text)) < 2:
+        return False
+
+    def bound_type(text: str, match) -> Optional[str]:
+        prefix = text[max(0, match.start() - 110):match.start()]
+        if _LOWER_BOUND.search(prefix):
+            return "minimum"
+        if _UPPER_BOUND.search(prefix):
+            return "maximum"
+        return None
+
+    policy_quantities = list(_QUANTITY.finditer(policy_text))
+    for reg_match in _QUANTITY.finditer(regulatory_text):
+        unit = reg_match.group("unit").casefold().rstrip("s")
+        reg_value = float(reg_match.group("value"))
+        reg_bound = bound_type(regulatory_text, reg_match)
+        reg_context = regulatory_text[max(0, reg_match.start() - 100):min(len(regulatory_text), reg_match.end() + 70)]
+
+        for policy_match in policy_quantities:
+            if policy_match.group("unit").casefold().rstrip("s") != unit:
+                continue
+            pol_context = policy_text[max(0, policy_match.start() - 100):min(len(policy_text), policy_match.end() + 70)]
+            if not _shared_subject_terms(reg_context, pol_context):
+                continue
+
+            pol_value = float(policy_match.group("value"))
+            pol_bound = bound_type(policy_text, policy_match)
+            if reg_value == pol_value:
+                continue
+
+            # Compare the actual allowed intervals. A stricter limit is
+            # compatible; only an empty intersection is a direct conflict.
+            reg_min = reg_value if reg_bound == "minimum" else None
+            reg_max = reg_value if reg_bound == "maximum" else None
+            pol_min = pol_value if pol_bound == "minimum" else None
+            pol_max = pol_value if pol_bound == "maximum" else None
+
+            # An unqualified quantity in a clause that already has a bound is
+            # treated as the stated exact threshold for that same subject.
+            if reg_bound and not pol_bound:
+                pol_min = pol_max = pol_value
+            elif pol_bound and not reg_bound:
+                reg_min = reg_max = reg_value
+
+            if reg_min is not None and pol_max is not None and reg_min > pol_max:
+                return True
+            if pol_min is not None and reg_max is not None and pol_min > reg_max:
+                return True
     return False
 
 
@@ -162,10 +201,9 @@ def validated_relationship(relationship: str, regulatory_text: str, policy_text:
 
     if label in {"CONFLICT", "CONFLICTS_WITH"}:
         if not conflict_is_textually_supported(regulatory_text, policy_text):
-            # If no direct contradiction found in keywords/numbers, verify shared context
-            shared = _shared_subject_terms(regulatory_text, policy_text)
-            if not shared:
-                return "POTENTIAL_CONFLICT"
+            # Similar wording or shared vocabulary does not establish a
+            # contradiction. Keep unsupported model claims for review.
+            return "POTENTIAL_CONFLICT"
         return "CONFLICTS_WITH"
 
     return label

@@ -1,0 +1,66 @@
+{
+  "document_id": "TRAVEL_V1",
+  "record_count": 2,
+  "records": [
+    {
+      "update_id": "d8225fc4-cb56-4888-a9b9-fb2b020d0120",
+      "document_id": "TRAVEL_V1",
+      "session_id": "version_user_e1d14b952961cb9a96662458_6b1fe1e02fa0a9a43e8f",
+      "old_version": 1,
+      "new_version": 2,
+      "timestamp": 1797153580.7949886,
+      "status": "success",
+      "added_count": 1,
+      "modified_count": 4,
+      "deleted_count": 0,
+      "unchanged_count": 0,
+      "nodes_created": 1,
+      "nodes_updated": 4,
+      "nodes_deactivated": 0,
+      "relationships_deactivated": 4,
+      "relationships_created": 0,
+      "duration_seconds": 0.001,
+      "errors": [],
+      "manifest_id": null,
+      "manifest_summary": {
+        "added_count": 1,
+        "modified_count": 4,
+        "deleted_count": 0,
+        "unchanged_count": 0,
+        "split_count": 0,
+        "merged_count": 0,
+        "ambiguous_count": 0,
+        "total_changes": 5
+      },
+      "details": {}
+    },
+    {
+      "update_id": "729a1992-2da8-4dad-bdd8-532169fa7ce1",
+      "document_id": "TRAVEL_V1",
+      "session_id": "version_user_e1d14b952961cb9a96662458_6b1fe1e02fa0a9a43e8f",
+      "old_version": 2,
+      "new_version": 1,
+      "timestamp": 1797220002.784768,
+      "status": "rollback_success",
+      "added_count": 0,
+      "modified_count": 0,
+      "deleted_count": 0,
+      "unchanged_count": 0,
+      "nodes_created": 0,
+      "nodes_updated": 0,
+      "nodes_deactivated": 0,
+      "relationships_deactivated": 0,
+      "relationships_created": 0,
+      "duration_seconds": 0.1097,
+      "errors": [],
+      "manifest_id": null,
+      "manifest_summary": {},
+      "details": {
+        "rollback_id": "32b9b43a-68f2-4c3f-97d2-c82fcb598820",
+        "clauses_restored": 4,
+        "clauses_deactivated": 1,
+        "clauses_reactivated": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "doc_id": "TRAVEL_V1",
+  "version_num": 1,
+  "content_fingerprint": "f7558cabc8c43d5c002c71d6e35fdcc20ef05f8e47c0fe24dd9b8082d3404465",
+  "upload_timestamp": 1797153442.258747,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "policy",
+  "status": "active",
+  "clause_count": 4,
+  "clauses": [
+    {
+      "stable_clause_id": "TRAVEL_V1::5::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "TRAVEL_V1",
+      "version_num": 1,
+      "text": "Synthetic Travel Insurance Policy — Clause Granularity (Version 1)\nDocument ID: TEST-TRAVEL-003 | Version: 1.0 | Status: Synthetic test fixture\nIMPORTANT: This is a fictional test document created solely for software testing. It is not an actual insurance contract and must not be relied upon.",
+      "text_fingerprint": "199497a87e0ae1d8580f6a063402dd0c029594e464fa427501439e0b232f8348",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "pair_03_split_merge_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TRAVEL_V1::5::5::5.1#1",
+      "clause_id": "5.1",
+      "doc_id": "TRAVEL_V1",
+      "version_num": 1,
+      "text": "5.1 Medical Emergency Cover\nThe insurer will reimburse eligible emergency medical expenses incurred abroad up to the sum insured. The policyholder must contact the assistance provider as soon as reasonably possible and retain original bills and medical records.",
+      "text_fingerprint": "345441c68200ad23a77b01ce7f11f19ea464ee9b5cd5b42b7eac6e3183cdc541",
+      "section": "5",
+      "parent_id": "5",
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "pair_03_split_merge_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TRAVEL_V1::5::5::5.2#2",
+      "clause_id": "5.2",
+      "doc_id": "TRAVEL_V1",
+      "version_num": 1,
+      "text": "5.2 Baggage Loss\nThe insurer will compensate checked-baggage loss after the airline confirms the loss in writing. Claims must include the airline's report and proof of ownership.",
+      "text_fingerprint": "8cf35242aaa46a831edb9be7a9ba00ad92521404ffacd91d007a1a1c0c255a3e",
+      "section": "5",
+      "parent_id": "5",
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "pair_03_split_merge_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "TRAVEL_V1::5::5::5.3#3",
+      "clause_id": "5.3",
+      "doc_id": "TRAVEL_V1",
+      "version_num": 1,
+      "text": "5.3 Trip Cancellation\nThe insurer will reimburse non-refundable prepaid travel costs when cancellation results from a covered event listed in the policy.",
+      "text_fingerprint": "e9e95bb14a02021cedc445d250166cd45c52e0e36da0f2fd406108bb5ca50248",
+      "section": "5",
+      "parent_id": "5",
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "pair_03_split_merge_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "pair_03_split_merge_v1.docx",
+    "source": "upload",
+    "user_id": "user_e1d14b952961cb9a96662458",
+    "family_id": "TRAVEL_V1",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "Synthetic Travel Insurance Policy — Clause Granularity (Version 1)",
+      "document_type": "policy",
+      "declared_type": "policy",
+      "issuer": null,
+      "identifiers": [],
+      "primary_identifier": null,
+      "cited_identifiers": [],
+      "issue_dates": [],
+      "effective_dates": [],
+      "clause_references": [
+        "Clause 5.1",
+        "Clause 5.2",
+        "Clause 5.3"
+      ],
+      "warnings": [
+        "Document category could not be identified from extracted English text.",
+        "Issuing authority could not be identified from extracted English text."
+      ],
+      "relationship_evidence": [],
+      "filename": "pair_03_split_merge_v1.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\706e67aebdc6fa68c10d\\6b1fe1e02fa0a9a43e8fa787\\v1_pair_03_split_merge_v1.docx",
+      "extraction_sidecar": "data\\source_documents\\706e67aebdc6fa68c10d\\6b1fe1e02fa0a9a43e8fa787\\v1_pair_03_split_merge_v1.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\706e67aebdc6fa68c10d\\6b1fe1e02fa0a9a43e8fa787\\v1_pair_03_split_merge_v1.docx"
+  }
+}

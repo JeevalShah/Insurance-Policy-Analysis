@@ -1,0 +1,195 @@
+{
+  "doc_id": "MOTOR_1",
+  "version_num": 1,
+  "content_fingerprint": "e2fe85aae3ea9fe427b073fd081a32103904893052626459162798f4828342a3",
+  "upload_timestamp": 1797147506.8348439,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "policy",
+  "status": "archived",
+  "clause_count": 8,
+  "clauses": [
+    {
+      "stable_clause_id": "MOTOR_1::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "MOTOR_1",
+      "version_num": 1,
+      "text": "Synthetic Motor Insurance Policy — Core Changes (Version 1)\nDocument ID: TEST-MOTOR-001 | Version: 1.0 | Status: Synthetic test fixture\nIMPORTANT: This is a fictional test document created solely for software testing. It is not an actual insurance contract and must not be relied upon.",
+      "text_fingerprint": "c546098aa50e40b0e08d5145a68396e22acce0654bb52089a6505fdc441e78dc",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "pair_01_core_changes_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "MOTOR_1::1::1::1.1#1",
+      "clause_id": "1.1",
+      "doc_id": "MOTOR_1",
+      "version_num": 1,
+      "text": "1.1 Policy Period\nThis policy provides motor insurance cover for the period stated in the Schedule, subject to payment of the applicable premium.",
+      "text_fingerprint": "76307134dd612f2d351fa07de931c2d337c7dd9cdee6c63bb758c1d5e1981242",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "pair_01_core_changes_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "MOTOR_1::2::1::1.2#2",
+      "clause_id": "1.2",
+      "doc_id": "MOTOR_1",
+      "version_num": 1,
+      "text": "1.2 Premium Payment\nThe policyholder must pay the premium before cover begins. The insurer will issue a receipt after payment is confirmed.",
+      "text_fingerprint": "61c257d4820ee510b97c16738471a9c69e3633d4fbfe0107439c6b6965f6690f",
+      "section": "2",
+      "parent_id": "1",
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "pair_01_core_changes_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "MOTOR_1::2::2::2.1#3",
+      "clause_id": "2.1",
+      "doc_id": "MOTOR_1",
+      "version_num": 1,
+      "text": "2.1 Accidental Damage\nThe insurer will indemnify the policyholder for accidental physical loss of or damage to the insured vehicle, subject to the exclusions and limits in this policy.",
+      "text_fingerprint": "d7d2a43bb4728f9b3e3790ac3026eac4cc9053b83759a4f5664c6be100cb0227",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "pair_01_core_changes_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "MOTOR_1::3::2::2.2#4",
+      "clause_id": "2.2",
+      "doc_id": "MOTOR_1",
+      "version_num": 1,
+      "text": "2.2 Theft\nThe insurer will indemnify the policyholder for theft of the insured vehicle when the policyholder submits a police report and the required claim documents.",
+      "text_fingerprint": "5d18fde12f18d57c786696f976f69fee33f6c4d346680f4b360d9111878a8b98",
+      "section": "3",
+      "parent_id": "2",
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "pair_01_core_changes_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "MOTOR_1::3::3::3.1#5",
+      "clause_id": "3.1",
+      "doc_id": "MOTOR_1",
+      "version_num": 1,
+      "text": "3.1 Claim Notification\nThe policyholder must notify the insurer of an accident or loss as soon as reasonably practicable.",
+      "text_fingerprint": "d46482415cce24c6e0951073f5defc143556915d2c015f137c95ee85a9e09583",
+      "section": "3",
+      "parent_id": "3",
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "pair_01_core_changes_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "MOTOR_1::4::3::3.2#6",
+      "clause_id": "3.2",
+      "doc_id": "MOTOR_1",
+      "version_num": 1,
+      "text": "3.2 Survey and Assessment\nThe insurer may appoint a licensed surveyor to inspect damage and assess the admissible claim amount.",
+      "text_fingerprint": "45a4d7366c18a5634f5ba284708840d35eca6d0df872d06b8684f60a8c72e924",
+      "section": "4",
+      "parent_id": "3",
+      "ordinal": 6,
+      "metadata": {
+        "source_doc": "pair_01_core_changes_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "MOTOR_1::4::4::4.1#7",
+      "clause_id": "4.1",
+      "doc_id": "MOTOR_1",
+      "version_num": 1,
+      "text": "4.1 Grievance Redressal\nThe policyholder may submit a grievance through the insurer's designated grievance channel. The insurer will acknowledge the grievance within three working days.",
+      "text_fingerprint": "f7dafe6298b343de7b481404c41b3b29215483cecc93cfbcbfec100588bf49b4",
+      "section": "4",
+      "parent_id": "4",
+      "ordinal": 7,
+      "metadata": {
+        "source_doc": "pair_01_core_changes_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "pair_01_core_changes_v1.docx",
+    "source": "upload",
+    "user_id": "user_e1d14b952961cb9a96662458",
+    "family_id": "MOTOR_1",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "Synthetic Motor Insurance Policy — Core Changes (Version 1)",
+      "document_type": "gazette_regulation",
+      "declared_type": "policy",
+      "issuer": null,
+      "identifiers": [],
+      "primary_identifier": null,
+      "cited_identifiers": [],
+      "issue_dates": [],
+      "effective_dates": [],
+      "clause_references": [
+        "Clause 1.1",
+        "Clause 1.2",
+        "Clause 2.1",
+        "Clause 2.2",
+        "Clause 3.1",
+        "Clause 3.2",
+        "Clause 4.1"
+      ],
+      "warnings": [
+        "Issuing authority could not be identified from extracted English text."
+      ],
+      "relationship_evidence": [],
+      "filename": "pair_01_core_changes_v1.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\706e67aebdc6fa68c10d\\a93269706a8fd77cba9e0f6b\\v1_pair_01_core_changes_v1.docx",
+      "extraction_sidecar": "data\\source_documents\\706e67aebdc6fa68c10d\\a93269706a8fd77cba9e0f6b\\v1_pair_01_core_changes_v1.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\706e67aebdc6fa68c10d\\a93269706a8fd77cba9e0f6b\\v1_pair_01_core_changes_v1.docx"
+  }
+}
