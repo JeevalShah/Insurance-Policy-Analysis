@@ -75,8 +75,10 @@ export async function getCurrentUser() {
 // -------------------------------------------------------------
 // Versioning & Document Management APIs
 // -------------------------------------------------------------
-export async function getUserDocuments(docType = null) {
-  const params = docType ? { doc_type: docType } : {}
+export async function getUserDocuments(docType = null, includeVersions = false) {
+  const params = {}
+  if (docType) params.doc_type = docType
+  if (includeVersions) params.include_versions = 'true'
   const { data } = await client.get('/version/documents', { params })
   return data.documents || []
 }
@@ -178,12 +180,15 @@ export async function getSessionStatus(sessionId) {
   return data
 }
 
-export async function sendChatMessage(sessionId, message, chatHistory = [], docId = null, policyVersion = null, baselineId = null, conversationId = null) {
+export async function sendChatMessage(sessionId, message, chatHistory = [], docId = null, policyVersion = null, baselineId = null, conversationId = null, selectedDocuments = null) {
   const payload = { session_id: sessionId, message, chat_history: chatHistory }
   if (docId) payload.doc_id = docId
   if (policyVersion) payload.policy_version = policyVersion
   if (baselineId) payload.baseline_id = baselineId
   if (conversationId) payload.conversation_id = conversationId
+  if (Array.isArray(selectedDocuments) && selectedDocuments.length > 0) {
+    payload.selected_documents = selectedDocuments
+  }
   const { data } = await client.post('/chat', payload)
   return data
 }

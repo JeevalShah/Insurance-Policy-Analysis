@@ -446,12 +446,14 @@ def chat_endpoint():
             dedup_key = (owned_doc["doc_id"], resolved_version)
             if dedup_key not in seen_keys:
                 seen_keys.add(dedup_key)
+                req_role = entry.get("role") if isinstance(entry, dict) else None
                 selected_documents.append({
                     "doc_id": owned_doc["doc_id"],
                     "version": resolved_version,
                     "doc_type": owned_doc.get("doc_type", "policy"),
                     "filename": owned_doc.get("filename") or owned_doc.get("title") or owned_doc["doc_id"],
                     "title": owned_doc.get("title") or owned_doc.get("filename") or owned_doc["doc_id"],
+                    **({"role": str(req_role).strip().lower()} if req_role else {}),
                 })
 
     # A saved conversation owns its document/version/baseline context and its

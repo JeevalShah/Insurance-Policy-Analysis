@@ -36,13 +36,19 @@ export default function ChatPanel({ sessionId }) {
   const [selectedBaselineId, setSelectedBaselineId] = useState(null)
   const [loadingDocs, setLoadingDocs] = useState(true)
 
+  // Slash-command explicit document/version selector (Mode A / Mode B / Mode C)
+  const [slashSelectedDocs, setSlashSelectedDocs] = useState([])
+  const [slashOpen, setSlashOpen] = useState(false)
+  const [slashFilter, setSlashFilter] = useState('')
+  const inputRef = useRef(null)
+
   // Fetch documents and baselines on mount
   useEffect(() => {
     async function loadMetadata() {
       setLoadingDocs(true)
       try {
         const [docs, baseList, savedConversations] = await Promise.all([
-          getUserDocuments(),
+          getUserDocuments(null, true),
           getRegulatoryBaselines(),
           getChatConversations(),
         ])
@@ -156,23 +162,81 @@ export default function ChatPanel({ sessionId }) {
     }
   }
 
+  function handleInputChange(e) {
+    const val = e.target.value
+    setInput(val)
+    const slashMatch = val.match(/(?:^|\s)\/([^\s]*)$/)
+    if (slashMatch) {
+      setSlashOpen(true)
+      setSlashFilter((slashMatch[1] || '').toLowerCase())
+    } else {
+      setSlashOpen(false)
+      setSlashFilter('')
+    }
+  }
+
+  function addSlashDocument(doc, versionNum) {
+    const ver = versionNum ?? doc.current_version ?? 1
+    setSlashSelectedDocs((prev) => {
+      if (prev.some((d) => d.doc_id === doc.doc_id && d.version === ver)) {
+        return prev
+      }
+      return [
+        ...prev,
+        {
+          doc_id: doc.doc_id,
+          version: ver,
+          filename: doc.filename || doc.title || doc.doc_id,
+          doc_type: doc.doc_type || 'policy',
+        },
+      ]
+    })
+    setInput((prev) => prev.replace(/(?:^|\s)\/[^\s]*$/, '').trimStart())
+    setSlashOpen(false)
+    setSlashFilter('')
+    if (inputRef.current) inputRef.current.focus()
+  }
+
+  function removeSlashDocument(docId, versionNum) {
+    setSlashSelectedDocs((prev) => prev.filter((d) => !(d.doc_id === docId && d.version === versionNum)))
+  }
+
+  function swapSlashOrder() {
+    setSlashSelectedDocs((prev) => (prev.length === 2 ? [prev[1], prev[0]] : prev))
+  }
+
   async function handleSend() {
     const message = input.trim()
     if (!message || isSending) return
 
-    if (!selectedDocId) {
-      setError('Select a saved Policy / Master Circular document before asking a question.')
+    const hasExplicitSlashSelection = slashSelectedDocs.length > 0
+    if (!hasExplicitSlashSelection && !selectedDocId) {
+      setError('Select a saved Policy / Master Circular document or use / to select document(s) before asking a question.')
       return
     }
 
     setMessages((prev) => [...prev, { role: 'user', content: message }])
     setInput('')
+    setSlashOpen(false)
+    setSlashFilter('')
     setIsSending(true)
     setError(null)
 
-    let activeConversationId = currentConversationId
+    const isSameDocTwoVersions = (
+      slashSelectedDocs.length === 2
+      && slashSelectedDocs[0].doc_id === slashSelectedDocs[1].doc_id
+    )
+    const payloadSelectedDocs = hasExplicitSlashSelection
+      ? slashSelectedDocs.map((d, idx) => ({
+          doc_id: d.doc_id,
+          version: d.version,
+          ...(isSameDocTwoVersions ? { role: idx === 0 ? 'previous' : 'new' } : {}),
+        }))
+      : null
+
+    let activeConversationId = hasExplicitSlashSelection ? null : currentConversationId
     try {
-      if (!activeConversationId) {
+      if (!hasExplicitSlashSelection && !activeConversationId && selectedDocId) {
         const conversation = await createChatConversation(
           selectedDocId,
           selectedVersion,
@@ -185,21 +249,28 @@ export default function ChatPanel({ sessionId }) {
       const data = await sendChatMessage(
         sessionId,
         message,
-        [],
-        selectedDocId,
-        selectedVersion,
-        selectedBaselineId,
+        hasExplicitSlashSelection ? messages.slice(-6).map((m) => ({ role: m.role, content: m.content })) : [],
+        hasExplicitSlashSelection ? null : selectedDocId,
+        hasExplicitSlashSelection ? null : selectedVersion,
+        hasExplicitSlashSelection ? null : selectedBaselineId,
         activeConversationId,
+        payloadSelectedDocs,
       )
       setMessages((prev) => [...prev, {
         role: 'assistant',
         content: data.answer,
-        sources: data.sources || []
+        sources: data.sources || [],
+        evidenceStrength: data?.context_used?.evidence_strength || null,
+        mode: data?.context_used?.mode || null,
       }])
-      refreshConversations()
+      if (!hasExplicitSlashSelection) {
+        refreshConversations()
+      }
     } catch (err) {
       setError(extractErrorMessage(err))
-      refreshConversations()
+      if (!hasExplicitSlashSelection) {
+        refreshConversations()
+      }
     } finally {
       setIsSending(false)
     }
@@ -400,6 +471,11 @@ export default function ChatPanel({ sessionId }) {
         )}
         {messages.map((m, i) => (
           <div className={`chat-bubble ${m.role}`} key={i}>
+            {m.role === 'assistant' && m.evidenceStrength && (
+              <div style={{ marginBottom: '6px', fontSize: '11px', fontWeight: 600, color: m.evidenceStrength === 'INSUFFICIENT' ? '#b91c1c' : m.evidenceStrength === 'PARTIAL' ? '#b45309' : '#047857' }}>
+                Evidence: {m.evidenceStrength}{m.mode ? ` · ${m.mode.replace(/_/g, ' ').toUpperCase()}` : ''}
+              </div>
+            )}
             <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.5' }}>{m.content}</div>
             {m.role === 'assistant' && m.sources && m.sources.length > 0 && (
               <div style={{
@@ -418,14 +494,14 @@ export default function ChatPanel({ sessionId }) {
                     backgroundColor: 'rgba(0,0,0,0.03)',
                     borderRadius: '3px'
                   }}>
-                    <strong>Policy / Circular {s.policy_id}</strong> &rarr;{' '}
+                    <strong>{s.policy_id || s.source_doc}</strong> &rarr;{' '}
                     <span style={{
                       fontWeight: 600,
-                      color: s.relationship === 'CONFLICTS_WITH' ? '#c0392b' : s.relationship === 'COMPLIES_WITH' ? '#27ae60' : '#2980b9'
+                      color: s.relationship === 'CONFLICTS_WITH' || s.relationship === 'CONTRADICTION' ? '#c0392b' : s.relationship === 'COMPLIES_WITH' || s.relationship === 'EQUIVALENT' ? '#27ae60' : '#2980b9'
                     }}>
                       [{s.relationship}]
                     </span>{' '}
-                    &rarr; Main Regulatory {s.regulatory_id}
+                    &rarr; {s.regulatory_id || s.source_doc}
                     {s.reasoning && <div style={{ color: 'var(--muted)', marginTop: '2px' }}>{s.reasoning}</div>}
                   </div>
                 ))}
@@ -436,19 +512,147 @@ export default function ChatPanel({ sessionId }) {
         {isSending && <div className="chat-typing">Reasoning against knowledge graph & clauses…</div>}
       </div>
 
+      {/* Slash-command selected documents bar */}
+      <div style={{ marginTop: '10px', marginBottom: '6px', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          style={{ padding: '4px 8px', fontSize: '11px' }}
+          onClick={() => { setSlashOpen((o) => !o); setSlashFilter('') }}
+          disabled={savedDocs.length === 0}
+        >
+          / Select Doc(s)
+        </button>
+        {slashSelectedDocs.map((d, idx) => {
+          const isVersionPair = slashSelectedDocs.length === 2 && slashSelectedDocs[0].doc_id === slashSelectedDocs[1].doc_id
+          const roleLabel = isVersionPair ? (idx === 0 ? 'Prev' : 'New') : null
+          return (
+            <span
+              key={`${d.doc_id}:${d.version}`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '3px 8px',
+                fontSize: '11px',
+                borderRadius: '12px',
+                backgroundColor: '#e0f2fe',
+                border: '1px solid #7dd3fc',
+                color: '#0369a1',
+              }}
+            >
+              {roleLabel && <strong>[{roleLabel}]</strong>}
+              <span>{d.filename} (v{d.version})</span>
+              <button
+                type="button"
+                aria-label={`Remove ${d.filename}`}
+                onClick={() => removeSlashDocument(d.doc_id, d.version)}
+                style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontWeight: 700, color: '#0369a1', padding: 0 }}
+              >
+                ×
+              </button>
+            </span>
+          )
+        })}
+        {slashSelectedDocs.length === 2 && slashSelectedDocs[0].doc_id === slashSelectedDocs[1].doc_id && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ padding: '3px 8px', fontSize: '11px' }}
+            onClick={swapSlashOrder}
+            title="Swap Previous and New version order"
+          >
+            ⇄ Swap Prev/New
+          </button>
+        )}
+        {slashSelectedDocs.length > 0 && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ padding: '3px 8px', fontSize: '11px' }}
+            onClick={() => setSlashSelectedDocs([])}
+          >
+            Clear
+          </button>
+        )}
+      </div>
+
+      {/* Slash-command autocomplete menu */}
+      {slashOpen && savedDocs.length > 0 && (
+        <div style={{
+          marginBottom: '8px',
+          maxHeight: '200px',
+          overflowY: 'auto',
+          border: '1px solid var(--line, #e2e8f0)',
+          borderRadius: '4px',
+          backgroundColor: '#fff',
+          padding: '6px',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+        }}>
+          <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted)', marginBottom: '4px' }}>
+            Select document & version (isolated scope):
+          </div>
+          {savedDocs
+            .filter((doc) => {
+              if (!slashFilter) return true
+              const hay = `${doc.filename || ''} ${doc.title || ''} ${doc.doc_id || ''}`.toLowerCase()
+              return hay.includes(slashFilter)
+            })
+            .map((doc) => {
+              const versions = (doc.versions && doc.versions.length > 0)
+                ? doc.versions
+                : [{ version_num: doc.current_version || 1, is_active: true }]
+              return (
+                <div key={doc.doc_id} style={{ padding: '4px 6px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <div style={{ fontSize: '12px' }}>
+                    <strong>{doc.filename || doc.title}</strong>{' '}
+                    <span style={{ color: 'var(--muted)', fontSize: '11px' }}>({displayDocType(doc.doc_type)})</span>
+                  </div>
+                  <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                    {versions.map((v) => (
+                      <button
+                        key={v.version_num}
+                        type="button"
+                        className="btn btn-secondary"
+                        style={{ padding: '2px 7px', fontSize: '11px' }}
+                        onClick={() => addSlashDocument(doc, v.version_num)}
+                      >
+                        v{v.version_num}{v.is_active ? ' ★' : ''}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
+        </div>
+      )}
+
       <div className="chat-input-row">
         <input
+          ref={inputRef}
           type="text"
-          placeholder={selectedDocId ? 'e.g. Which Policy / Master Circular clauses are affected by the latest requirement?' : 'Select a document above first'}
+          placeholder={
+            slashSelectedDocs.length > 0
+              ? `Querying ${slashSelectedDocs.length} selected doc(s) — type / to add more`
+              : selectedDocId
+              ? 'Type / to select documents, or ask about the selected document...'
+              : 'Type / to select documents or select one above first'
+          }
           value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') handleSend() }}
-          disabled={!selectedDocId || savedDocs.length === 0}
+          onChange={handleInputChange}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && slashOpen) {
+              setSlashOpen(false)
+              return
+            }
+            if (e.key === 'Enter') handleSend()
+          }}
+          disabled={(!selectedDocId && slashSelectedDocs.length === 0 && savedDocs.length === 0)}
         />
         <button
           className="btn btn-primary"
           onClick={handleSend}
-          disabled={isSending || !input.trim() || !selectedDocId || savedDocs.length === 0}
+          disabled={isSending || !input.trim() || (!selectedDocId && slashSelectedDocs.length === 0)}
         >
           Ask
         </button>

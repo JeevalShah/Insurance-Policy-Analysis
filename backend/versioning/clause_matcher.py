@@ -54,6 +54,15 @@ def tokenize_text(text: str) -> List[str]:
     return re.findall(r'\b[a-z0-9]+\b', norm)
 
 
+def _strip_leading_clause_prefix(text: str, clause_id: str) -> str:
+    """Strip an optional leading clause-number prefix matching clause_id for renumber detection."""
+    norm = normalize_clause_text(text)
+    if not norm or not clause_id:
+        return norm
+    cid = re.escape(clause_id.strip().lower())
+    return re.sub(rf"^(?:clause\s+|section\s+|regulation\s+)?{cid}[\s:.)\-]+", "", norm).strip()
+
+
 def compute_token_jaccard(text1: str, text2: str) -> float:
     """Computes Jaccard similarity between token sets of two texts."""
     tokens1 = set(tokenize_text(text1))
@@ -198,6 +207,46 @@ class ClauseMatcher:
                         matched_new_ids.add(new_c.stable_clause_id)
 
         # -------------------------------------------------------------
+        # PASS 2b: Renumbered Clauses with Exact Content (before splits/merges/moderate in-place)
+        # Check both exact text_fingerprint AND body text after stripping leading clause_id prefix
+        # -------------------------------------------------------------
+        old_by_stripped: Dict[str, List[VersionedClause]] = {}
+        for c in old_clauses:
+            if c.stable_clause_id not in matched_old_ids:
+                s_body = _strip_leading_clause_prefix(c.text, c.clause_id)
+                if s_body:
+                    old_by_stripped.setdefault(s_body, []).append(c)
+
+        for new_c in new_clauses:
+            if new_c.stable_clause_id in matched_new_ids:
+                continue
+            candidates = []
+            if new_c.text_fingerprint in old_by_fingerprint:
+                candidates = [
+                    c for c in old_by_fingerprint[new_c.text_fingerprint]
+                    if c.stable_clause_id not in matched_old_ids
+                ]
+            if not candidates:
+                new_s_body = _strip_leading_clause_prefix(new_c.text, new_c.clause_id)
+                if new_s_body in old_by_stripped:
+                    candidates = [
+                        c for c in old_by_stripped[new_s_body]
+                        if c.stable_clause_id not in matched_old_ids
+                    ]
+            if len(candidates) == 1:
+                old_c = candidates[0]
+                matches.append(MatchResult(
+                    old_clause=old_c,
+                    new_clause=new_c,
+                    match_type=MatchType.RENUMBERED_UNCHANGED,
+                    confidence=MatchConfidence.HIGH,
+                    similarity_score=1.0,
+                    notes=f"Identical text relocated from clause '{old_c.clause_id}' to '{new_c.clause_id}'.",
+                ))
+                matched_old_ids.add(old_c.stable_clause_id)
+                matched_new_ids.add(new_c.stable_clause_id)
+
+        # -------------------------------------------------------------
         # PASS 3: Detect Clause Splitting (1 old -> N adjacent new)
         # -------------------------------------------------------------
         for old_c in old_clauses:
@@ -272,7 +321,21 @@ class ClauseMatcher:
                 if len(candidates) == 1:
                     old_c = candidates[0]
                     sim = compute_text_similarity(old_c.text, new_c.text)
-                    if sim >= self.in_place_similarity_threshold:
+                    # Guard against stealing a reordered/renumbered clause that has a much
+                    # stronger content match elsewhere in old_clauses.
+                    best_other_sim = max(
+                        (
+                            compute_text_similarity(other_old.text, new_c.text)
+                            for other_old in old_clauses
+                            if other_old.stable_clause_id not in matched_old_ids
+                            and other_old.stable_clause_id != old_c.stable_clause_id
+                        ),
+                        default=0.0,
+                    )
+                    if sim >= self.in_place_similarity_threshold and not (
+                        best_other_sim >= self.renumbered_similarity_threshold
+                        and best_other_sim >= sim + 0.15
+                    ):
                         matches.append(MatchResult(
                             old_clause=old_c,
                             new_clause=new_c,

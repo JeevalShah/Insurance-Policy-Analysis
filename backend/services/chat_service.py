@@ -17,6 +17,29 @@ try:
 except ImportError:
     from backend.services.hybrid_retrieval import HybridCandidateRanker
 
+try:
+    from services.rag_guardrails import (
+        ABSTENTION_MESSAGE,
+        _BROAD_OVERVIEW_RE,
+        assess_answerability,
+        build_cross_document_alignment,
+        classify_rag_query,
+        expand_clause_context,
+        explain_clause_modification,
+        validate_response_grounding,
+    )
+except ImportError:
+    from backend.services.rag_guardrails import (
+        ABSTENTION_MESSAGE,
+        _BROAD_OVERVIEW_RE,
+        assess_answerability,
+        build_cross_document_alignment,
+        classify_rag_query,
+        expand_clause_context,
+        explain_clause_modification,
+        validate_response_grounding,
+    )
+
 logger = logging.getLogger(__name__)
 
 CHAT_HISTORY_MAX_MESSAGES = 6
@@ -84,22 +107,8 @@ class ChatService:
 
     @staticmethod
     def _is_document_overview_query(query: str) -> bool:
-        """Recognize broad requests that need representative clauses, not keyword matches."""
-        normalized = " ".join(re.findall(r"[a-z0-9]+", (query or "").casefold()))
-        if re.search(
-            r"\b(?:compare|comparison|difference|conflict|impact|affected|relationship|"
-            r"compliance|requirement|regulation|clause\s+[a-z0-9])\b",
-            normalized,
-        ):
-            return False
-        return bool(re.search(
-            r"\b(?:summari[sz]e|summary|overview|key points|main points)\b|"
-            r"\bwhat (?:does|is) (?:the )?(?:(?:attached|selected|this|that|my|our) )?"
-            r"(?:(?:policy|regulatory|main regulatory) )?(?:doc|document|file|circular) "
-            r"(?:talk about|cover|contain|say|describe|about|discuss)\b|"
-            r"\bwhat (?:is|are) the (?:main )?(?:topic|subject|content)s? (?:of|in)\b",
-            normalized,
-        ))
+        """Recognize broad whole-document summary requests, excluding topic-specific summaries."""
+        return bool(_BROAD_OVERVIEW_RE.match((query or "").strip()))
 
     @staticmethod
     def _representative_policy_context(doc_id, policy_version, user_id, version_pipeline):
@@ -141,23 +150,31 @@ class ChatService:
 
     @staticmethod
     def _requested_version_pair(query: str, selected_version: int = None):
-        """Return a requested same-document version pair for explicit comparisons."""
+        """Return a requested same-document version pair (old, new) for explicit comparisons."""
         if not re.search(
-            r"\b(?:difference|differences|differ\w*|compare|comparison|changed|changes|between|versus|vs)\b",
+            r"\b(?:difference|differences|differ\w*|compare|comparison|changed|changes|between|versus|vs|split|merge|renumber\w*)\b",
             query or "",
             re.IGNORECASE,
         ):
             return None
+        from_to = re.search(
+            r"\bfrom\s+(?:v|version\s*)\s*(\d+)\s+to\s+(?:v|version\s*)\s*(\d+)\b",
+            query or "",
+            re.IGNORECASE,
+        )
+        if from_to:
+            return int(from_to.group(1)), int(from_to.group(2))
         versions = [
             int(match.group(1))
             for match in re.finditer(r"\b(?:v|version\s*)\s*(\d+)\b", query or "", re.IGNORECASE)
         ]
         if len(versions) >= 2:
-            return versions[0], versions[1]
-        if len(versions) == 1 and versions[0] > 1 and re.search(r"\b(?:changed|changes)\b", query, re.I):
+            v_a, v_b = versions[0], versions[1]
+            return (min(v_a, v_b), max(v_a, v_b)) if v_a != v_b else (v_a, v_b)
+        if len(versions) == 1 and versions[0] > 1 and re.search(r"\b(?:changed|changes|stricter|split|merge|added|deleted)\b", query, re.I):
             return versions[0] - 1, versions[0]
         if not versions and selected_version and selected_version > 1 and re.search(
-            r"\b(?:changed|changes)\b", query or "", re.IGNORECASE
+            r"\b(?:changed|changes|stricter|split|merge)\b", query or "", re.IGNORECASE
         ):
             return selected_version - 1, selected_version
         return None
@@ -205,6 +222,7 @@ class ChatService:
         other_doc_id: str = None,
         old_label: str = None,
         new_label: str = None,
+        query: str = None,
     ):
         """Build a grounded, clause-by-clause answer from saved version snapshots."""
         try:
@@ -223,7 +241,7 @@ class ChatService:
                         f"for {missing_label or 'the selected document'}. Choose a version that exists in its history."
                     ),
                     "sources": [],
-                    "context_used": {"version_comparison": True, "version_diff_records": 0},
+                    "context_used": {"version_comparison": True, "version_diff_records": 0, "evidence_strength": "INSUFFICIENT"},
                 }
 
             detection = ChangeDetector().detect_changes(old_version, new_version)
@@ -232,27 +250,41 @@ class ChatService:
             is_cross_document = bool(other_doc_id and other_doc_id != doc_id)
             old_label = old_label or f"v{old_num}"
             new_label = new_label or f"v{new_num}"
+
+            # Separate renumbered-only clauses from substantively modified clauses
+            renumbered_only = []
+            substantively_modified = []
+            for item in detection.modified_clauses:
+                old_c = item["old_clause"]
+                new_c = item["new_clause"]
+                mod_info = explain_clause_modification(old_c.text, new_c.text, old_c.clause_id, new_c.clause_id)
+                enriched = dict(item, **mod_info)
+                if not mod_info["substantive_change"]:
+                    renumbered_only.append(enriched)
+                else:
+                    substantively_modified.append(enriched)
+
             if is_cross_document:
                 header = f"Document comparison: {old_label} (v{old_num}) → {new_label} (v{new_num})"
                 summary_line = (
-                    f"The clause matcher found {summary['modified_count']} similar or modified clause pairs, "
+                    f"The clause matcher found {len(substantively_modified)} modified/differing pairs, "
+                    f"{len(renumbered_only)} renumbered-only matches, "
                     f"{summary['added_count']} clauses found only in the second document, "
                     f"{summary['deleted_count']} found only in the first, "
                     f"{summary['split_count']} possible splits, and {summary['merged_count']} possible merges. "
-                    f"{summary['unchanged_count']} clauses matched exactly."
+                    f"{summary['unchanged_count']} clauses matched with identical ID and text."
                 )
             else:
-                header = f"Version comparison: v{old_num} → v{new_num}"
+                header = f"Version comparison: {old_label} (v{old_num}) → {new_label} (v{new_num})"
                 summary_line = (
-                    f"The clause comparison found {summary['modified_count']} modified or renumbered, "
-                    f"{summary['added_count']} added, {summary['deleted_count']} removed, "
-                    f"{summary['split_count']} split, and {summary['merged_count']} merged clauses. "
-                    f"{summary['unchanged_count']} clauses were unchanged."
+                    f"Detected {len(substantively_modified)} MODIFIED, "
+                    f"{summary['added_count']} ADDED, {summary['deleted_count']} DELETED, "
+                    f"{summary['split_count']} SPLIT, {summary['merged_count']} MERGED, "
+                    f"and {summary['unchanged_count'] + len(renumbered_only)} UNCHANGED clauses "
+                    f"(including {len(renumbered_only)} renumbered without content change)."
                 )
-            answer = [
-                header,
-                summary_line,
-            ]
+
+            answer = [header, summary_line]
             if is_cross_document:
                 answer.append(
                     "Only-in counts mean the matcher did not find a sufficiently similar clause in the other document; "
@@ -267,102 +299,161 @@ class ChatService:
                 text = " ".join((text or "").split())
                 return text if len(text) <= limit else text[:limit].rstrip() + "…"
 
+            q_lower = (query or "").casefold()
+            focus_splits = bool(re.search(r"\bsplit\w*\b", q_lower))
+            focus_merges = bool(re.search(r"\bmerg\w*\b", q_lower))
+            focus_stricter = bool(re.search(r"\b(?:stricter|strict|tighter|restrict\w*|relaxed)\b", q_lower))
+            focus_added_deleted = bool(re.search(r"\b(?:added|deleted|removed|omitted|inserted)\b", q_lower))
+            focus_modified = bool(re.search(r"\b(?:modif\w*|changed|renumber\w*|numerical|value|deadline)\b", q_lower))
+
             detail_count = 0
-            detail_limit = 12
+            detail_limit = 25
             version_sources = []
 
-            if detection.modified_clauses:
-                answer.append("\nSimilar or modified clause pairs:" if is_cross_document else "\nModified or renumbered clauses:")
-                for item in detection.modified_clauses:
-                    old_clause = item["old_clause"]
-                    new_clause = item["new_clause"]
-                    similarity = item.get("similarity")
-                    is_renumbered = old_clause.clause_id != new_clause.clause_id
-                    version_sources.append({
-                        "policy_id": f"{old_clause.clause_id} -> {new_clause.clause_id}",
-                        "regulatory_id": f"{new_label} v{new_num}",
-                        "relationship": "MODIFIED",
-                        "renumbered": is_renumbered,
-                        "source_doc": old_clause.doc_id,
-                        "target_doc": new_clause.doc_id,
-                        "source_version": old_num,
-                        "target_version": new_num,
-                        "reasoning": (
-                            f"Renumbered and matched ({similarity:.2f} similarity)"
-                            if is_renumbered and similarity is not None
-                            else f"Modified clause ({similarity:.2f} similarity)" if similarity is not None
-                            else "Modified clause"
-                        ),
-                    })
-                    if detail_count >= detail_limit:
-                        continue
-                    pair_label = f"{old_clause.clause_id} → {new_clause.clause_id}"
-                    if is_cross_document and similarity is not None:
-                        pair_label += f" (text similarity {similarity:.2f})"
-                    answer.append(
-                        f"- [MODIFIED] {pair_label}\n"
-                        f"  - {old_label} (v{old_num}): {clip(old_clause.text)}\n"
-                        f"  - {new_label} (v{new_num}): {clip(new_clause.text)}"
+            if focus_stricter:
+                stricter_items = [m for m in substantively_modified if m.get("stricter_or_relaxed") == "stricter"]
+                if stricter_items:
+                    answer.append("\nChanges introducing stricter conditions:")
+                    for item in stricter_items:
+                        old_c = item["old_clause"]
+                        new_c = item["new_clause"]
+                        answer.append(
+                            f"- [MODIFIED — Stricter] Previous Clause {old_c.clause_id} → New Clause {new_c.clause_id}\n"
+                            f"  - Previous (v{old_num}): {clip(old_c.text)}\n"
+                            f"  - New (v{new_num}): {clip(new_c.text)}\n"
+                            f"  - Substantive difference: {item['explanation']}"
+                        )
+                        detail_count += 1
+                else:
+                    answer.append("\nNo modified clause clearly introduced stricter numerical thresholds or added restrictive conditions.")
+
+            # Order sections according to query focus so asked change types are never truncated
+            sections_order = ["modified", "renumbered", "added", "deleted", "splits", "merges"]
+            if focus_splits or focus_merges:
+                sections_order = ["splits", "merges", "modified", "renumbered", "added", "deleted"]
+            elif focus_added_deleted and not focus_modified:
+                sections_order = ["added", "deleted", "modified", "splits", "merges", "renumbered"]
+
+            for sec_name in sections_order:
+                if sec_name == "modified" and substantively_modified:
+                    answer.append("\nSubstantively modified clauses:")
+                    for item in substantively_modified:
+                        old_clause = item["old_clause"]
+                        new_clause = item["new_clause"]
+                        similarity = item.get("similarity")
+                        is_renumbered = old_clause.clause_id != new_clause.clause_id
+                        version_sources.append({
+                            "policy_id": f"{old_clause.clause_id} -> {new_clause.clause_id}",
+                            "regulatory_id": f"{new_label} v{new_num}",
+                            "relationship": "MODIFIED",
+                            "renumbered": is_renumbered,
+                            "source_doc": old_clause.doc_id,
+                            "target_doc": new_clause.doc_id,
+                            "source_version": old_num,
+                            "target_version": new_num,
+                            "reasoning": item["explanation"],
+                        })
+                        if detail_count >= detail_limit:
+                            continue
+                        pair_label = f"Previous {old_clause.clause_id} → New {new_clause.clause_id}"
+                        if similarity is not None:
+                            pair_label += f" (similarity {similarity:.2f})"
+                        answer.append(
+                            f"- [MODIFIED] {pair_label}\n"
+                            f"  - Previous ({old_label} v{old_num}): {clip(old_clause.text)}\n"
+                            f"  - New ({new_label} v{new_num}): {clip(new_clause.text)}\n"
+                            f"  - Substantive difference: {item['explanation']}"
+                        )
+                        detail_count += 1
+
+                elif sec_name == "renumbered" and renumbered_only:
+                    answer.append("\nRenumbered clauses (content unchanged):")
+                    for item in renumbered_only:
+                        old_clause = item["old_clause"]
+                        new_clause = item["new_clause"]
+                        version_sources.append({
+                            "policy_id": f"{old_clause.clause_id} -> {new_clause.clause_id}",
+                            "regulatory_id": f"{new_label} v{new_num}",
+                            "relationship": "UNCHANGED",
+                            "renumbered": True,
+                            "source_doc": old_clause.doc_id,
+                            "target_doc": new_clause.doc_id,
+                            "source_version": old_num,
+                            "target_version": new_num,
+                            "reasoning": item["explanation"],
+                        })
+                        if detail_count >= detail_limit:
+                            continue
+                        answer.append(
+                            f"- [UNCHANGED — Renumbered] Previous {old_clause.clause_id} → New {new_clause.clause_id}\n"
+                            f"  - Evidence: Identical wording preserved ({clip(new_clause.text, 300)})"
+                        )
+                        detail_count += 1
+
+                elif sec_name == "added" and detection.added_clauses:
+                    answer.append("\nClauses found only in the second document:" if is_cross_document else "\nAdded in the newer version:")
+                    for clause in detection.added_clauses:
+                        version_sources.append({
+                            "policy_id": clause.clause_id,
+                            "regulatory_id": f"{new_label} v{new_num}",
+                            "relationship": "ADDED",
+                            "source_doc": clause.doc_id,
+                            "source_version": new_num,
+                            "reasoning": f"Present in {new_label} (v{new_num}) only.",
+                        })
+                        if detail_count >= detail_limit:
+                            continue
+                        answer.append(f"- [ADDED] New Clause {clause.clause_id} ({new_label} v{new_num}): {clip(clause.text)}")
+                        detail_count += 1
+
+                elif sec_name == "deleted" and detection.deleted_clauses:
+                    answer.append("\nClauses found only in the first document:" if is_cross_document else "\nRemoved from the newer version:")
+                    for clause in detection.deleted_clauses:
+                        version_sources.append({
+                            "policy_id": clause.clause_id,
+                            "regulatory_id": f"{old_label} v{old_num}",
+                            "relationship": "DELETED",
+                            "source_doc": clause.doc_id,
+                            "source_version": old_num,
+                            "reasoning": f"Present in {old_label} (v{old_num}) only.",
+                        })
+                        if detail_count >= detail_limit:
+                            continue
+                        answer.append(f"- [DELETED] Previous Clause {clause.clause_id} ({old_label} v{old_num}): {clip(clause.text)}")
+                        detail_count += 1
+
+                elif sec_name in ("splits", "merges"):
+                    event_name, label_name, events = (
+                        ("Split clauses", "SPLIT", manifest.splits)
+                        if sec_name == "splits"
+                        else ("Merged clauses", "MERGED", manifest.merges)
                     )
-                    detail_count += 1
-
-            if detection.added_clauses:
-                answer.append("\nClauses found only in the second document:" if is_cross_document else "\nAdded in the newer version:")
-                for clause in detection.added_clauses:
-                    version_sources.append({
-                        "policy_id": clause.clause_id,
-                        "regulatory_id": f"{new_label} v{new_num}",
-                        "relationship": "ADDED",
-                        "source_doc": clause.doc_id,
-                        "source_version": new_num,
-                        "reasoning": f"Present in {new_label} (v{new_num}) only.",
-                    })
-                    if detail_count >= detail_limit:
-                        continue
-                    answer.append(f"- [ADDED] {clause.clause_id} ({new_label} v{new_num}): {clip(clause.text)}")
-                    detail_count += 1
-
-            if detection.deleted_clauses:
-                answer.append("\nClauses found only in the first document:" if is_cross_document else "\nRemoved from the newer version:")
-                for clause in detection.deleted_clauses:
-                    version_sources.append({
-                        "policy_id": clause.clause_id,
-                        "regulatory_id": f"{old_label} v{old_num}",
-                        "relationship": "DELETED",
-                        "source_doc": clause.doc_id,
-                        "source_version": old_num,
-                        "reasoning": f"Present in {old_label} (v{old_num}) only.",
-                    })
-                    if detail_count >= detail_limit:
-                        continue
-                    answer.append(f"- [DELETED] {clause.clause_id} ({old_label} v{old_num}): {clip(clause.text)}")
-                    detail_count += 1
-
-            for event_name, label_name, events in (
-                ("Split clauses", "SPLIT", manifest.splits),
-                ("Merged clauses", "MERGED", manifest.merges),
-            ):
-                if not events:
-                    continue
-                answer.append(f"\n{event_name}:")
-                for event in events:
-                    version_sources.append({
-                        "policy_id": f"{', '.join(event.source_clause_ids)} -> {', '.join(event.target_clause_ids)}",
-                        "regulatory_id": f"{new_label} v{new_num}",
-                        "relationship": label_name,
-                        "source_doc": doc_id,
-                        "target_doc": other_doc_id or doc_id,
-                        "source_version": old_num,
-                        "target_version": new_num,
-                        "reasoning": event.notes or label_name,
-                    })
-                    if detail_count >= detail_limit:
-                        continue
-                    answer.append(
-                        f"- [{label_name}] {', '.join(event.source_clause_ids)} → {', '.join(event.target_clause_ids)}"
-                        + (f": {event.notes}" if event.notes else "")
-                    )
-                    detail_count += 1
+                    if events:
+                        old_map = {c.clause_id: c.text for c in old_version.clauses}
+                        new_map = {c.clause_id: c.text for c in new_version.clauses}
+                        answer.append(f"\n{event_name}:")
+                        for event in events:
+                            version_sources.append({
+                                "policy_id": f"{', '.join(event.source_clause_ids)} -> {', '.join(event.target_clause_ids)}",
+                                "regulatory_id": f"{new_label} v{new_num}",
+                                "relationship": label_name,
+                                "source_doc": doc_id,
+                                "target_doc": other_doc_id or doc_id,
+                                "source_version": old_num,
+                                "target_version": new_num,
+                                "reasoning": event.notes or label_name,
+                            })
+                            if detail_count >= detail_limit:
+                                continue
+                            src_snippets = " | ".join(f"{cid}: {clip(old_map.get(cid, ''), 250)}" for cid in event.source_clause_ids)
+                            tgt_snippets = " | ".join(f"{cid}: {clip(new_map.get(cid, ''), 250)}" for cid in event.target_clause_ids)
+                            answer.append(
+                                f"- [{label_name}] Previous {', '.join(event.source_clause_ids)} → New {', '.join(event.target_clause_ids)}\n"
+                                f"  - Previous (v{old_num}): {src_snippets}\n"
+                                f"  - New (v{new_num}): {tgt_snippets}"
+                                + (f"\n  - Evidence: {event.notes}" if event.notes else "")
+                            )
+                            detail_count += 1
 
             for clause in detection.unchanged_clauses:
                 version_sources.append({
@@ -388,7 +479,7 @@ class ChatService:
             ):
                 answer.append("\nNo clause-level changes were detected between these versions.")
             elif detail_count >= detail_limit:
-                answer.append("\nShowing the first 12 change details; the counts above cover the full comparison.")
+                answer.append(f"\nShowing the first {detail_limit} change details; the counts above cover the full comparison.")
 
             retrieved_clauses = [
                 {
@@ -412,19 +503,28 @@ class ChatService:
                 for c in new_version.clauses
             ]
 
+            unchanged_ids = list(manifest.unchanged) + [item["new_clause"].clause_id for item in renumbered_only]
+            substantive_modified_ids = [item["new_clause"].clause_id for item in substantively_modified]
+
             return {
                 "status": "success",
                 "answer": "\n".join(answer),
-                "sources": version_sources[:12],
+                "sources": version_sources[:20],
                 "context_used": {
+                    "mode": "mode_c_inter_version",
+                    "evidence_strength": "AMBIGUOUS" if manifest.ambiguous else "STRONG",
                     "version_comparison": True,
                     "cross_document_comparison": is_cross_document,
                     "old_version_clauses": old_version.clause_count,
                     "new_version_clauses": new_version.clause_count,
                     "version_diff_records": len(manifest.records),
                     "version_labels": {
-                        "UNCHANGED": list(manifest.unchanged),
-                        "MODIFIED": list(manifest.modified),
+                        "UNCHANGED": unchanged_ids,
+                        "MODIFIED": substantive_modified_ids,
+                        "RENUMBERED_UNCHANGED": [
+                            {"old": item["old_clause"].clause_id, "new": item["new_clause"].clause_id}
+                            for item in renumbered_only
+                        ],
                         "ADDED": list(manifest.added),
                         "DELETED": list(manifest.deleted),
                         "SPLIT": [
@@ -449,7 +549,7 @@ class ChatService:
                 "status": "success",
                 "answer": "I couldn’t compare these versions because the saved version history could not be loaded. Please check that both versions are available for the selected document.",
                 "sources": [],
-                "context_used": {"version_comparison": True, "version_diff_records": 0},
+                "context_used": {"version_comparison": True, "version_diff_records": 0, "evidence_strength": "INSUFFICIENT"},
             }
 
     def _resolve_selected_documents(
@@ -537,14 +637,40 @@ class ChatService:
             key = (canonical_id, resolved_version)
             if key not in seen:
                 seen.add(key)
+                role = entry.get("role") if isinstance(entry, dict) else None
                 resolved.append({
                     "doc_id": canonical_id,
                     "version": resolved_version,
                     "doc_type": doc_type,
                     "filename": version_filename,
                     "title": title,
+                    **({"role": str(role).strip().lower()} if role else {}),
                 })
         return resolved, None
+
+    @staticmethod
+    def _order_version_pair_specs(specs: List[Dict[str, Any]], query: str) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+        """Determine (old_spec, new_spec) using explicit roles, explicit 'from vX to vY', or version order."""
+        a, b = specs[0], specs[1]
+        old_roles = {"old", "previous", "prev", "base", "baseline"}
+        new_roles = {"new", "current", "target", "updated", "latest"}
+        if a.get("role") in old_roles or b.get("role") in new_roles:
+            return a, b
+        if b.get("role") in old_roles or a.get("role") in new_roles:
+            return b, a
+        from_to = re.search(
+            r"\bfrom\s+(?:v|version\s*)\s*(\d+)\s+to\s+(?:v|version\s*)\s*(\d+)\b",
+            query or "",
+            re.IGNORECASE,
+        )
+        if from_to:
+            v_old, v_new = int(from_to.group(1)), int(from_to.group(2))
+            if a["version"] == v_old and b["version"] == v_new:
+                return a, b
+            if b["version"] == v_old and a["version"] == v_new:
+                return b, a
+        ordered = sorted([a, b], key=lambda d: d["version"])
+        return ordered[0], ordered[1]
 
     def generate_response(
         self,
@@ -582,16 +708,29 @@ class ChatService:
 
         if resolved_selected_docs:
             unique_doc_ids = {item["doc_id"] for item in resolved_selected_docs}
-            is_comparison_request = bool(re.search(
-                r"\b(?:difference|differences|diff|differ\w*|compare|comparison|changed|changes|between|versus|vs|split|merge|renumber\w*)\b",
-                query or "",
-                re.IGNORECASE,
-            ))
+            query_info = classify_rag_query(query, resolved_selected_docs=resolved_selected_docs)
 
-            # Explicit two-version selection for the same document -> version comparison workflow
+            if query_info["clarification_needed"]:
+                return {
+                    "status": "success",
+                    "session_id": session_id,
+                    "answer": query_info["clarification_message"],
+                    "sources": [],
+                    "context_used": {
+                        "mode": query_info["mode"],
+                        "clarification_requested": True,
+                        "evidence_strength": "AMBIGUOUS",
+                        "explicit_selection": True,
+                        "selected_documents": [
+                            {"doc_id": d["doc_id"], "version": d["version"], "filename": d["filename"]}
+                            for d in resolved_selected_docs
+                        ],
+                    },
+                }
+
+            # Mode C: Explicit two-version selection for the same document -> version comparison workflow
             if len(unique_doc_ids) == 1 and len(resolved_selected_docs) == 2:
-                ordered = sorted(resolved_selected_docs, key=lambda d: d["version"])
-                first_spec, second_spec = ordered
+                first_spec, second_spec = self._order_version_pair_specs(resolved_selected_docs, query)
                 return self._compare_document_versions(
                     first_spec["doc_id"],
                     user_id,
@@ -599,91 +738,29 @@ class ChatService:
                     second_spec["version"],
                     old_label=first_spec["filename"],
                     new_label=second_spec["filename"],
+                    query=query,
                 )
 
-            # Explicit two-document comparison (e.g., two different policy documents)
-            if (
-                len(resolved_selected_docs) == 2
-                and len(unique_doc_ids) == 2
-                and is_comparison_request
-                and resolved_selected_docs[0]["doc_type"] == resolved_selected_docs[1]["doc_type"]
-            ):
-                first_spec, second_spec = resolved_selected_docs
-                return self._compare_document_versions(
-                    first_spec["doc_id"],
-                    user_id,
-                    first_spec["version"],
-                    second_spec["version"],
-                    other_doc_id=second_spec["doc_id"],
-                    old_label=first_spec["filename"],
-                    new_label=second_spec["filename"],
+            # Mode B: Explicit two-document comparison
+            if len(resolved_selected_docs) == 2 and len(unique_doc_ids) == 2:
+                return self._compare_inter_documents(
+                    resolved_selected_docs,
+                    session_id=session_id,
+                    query=query,
+                    chat_history=chat_history,
+                    user_id=user_id,
+                    query_info=query_info,
                 )
 
-            # Scoped RAG strictly over the explicitly selected documents
-            retrieval_query = self._retrieval_query_with_history(query, chat_history)
-            vector_context = self._get_scoped_vector_context(
-                resolved_selected_docs, retrieval_query, user_id=user_id
-            )
-            graph_context = self._get_graph_context(
-                session_id,
-                vector_context,
-                user_id=user_id,
+            # Mode A (or multi-doc non-comparison): Scoped RAG strictly over explicitly selected documents
+            return self._answer_scoped_rag(
+                resolved_selected_docs,
+                session_id=session_id,
                 query=query,
-                scoped_docs=resolved_selected_docs,
+                chat_history=chat_history,
+                user_id=user_id,
+                query_info=query_info,
             )
-            prompt = self._build_rag_prompt(query, vector_context, graph_context, chat_history)
-            try:
-                response_text = self.llm.predict(prompt)
-            except Exception as e:
-                logger.error(f"LLM generation failed for explicit document selection: {e}")
-                return {"status": "error", "message": "Failed to generate response."}
-
-            sources = []
-            for g in graph_context:
-                for imp in g.get("impacts", []):
-                    sources.append({
-                        "policy_id": imp.get("policy_id"),
-                        "regulatory_id": imp.get("regulatory_id") or g.get("regulatory_id"),
-                        "relationship": imp.get("relationship"),
-                        "reasoning": imp.get("reasoning"),
-                        "source_doc": imp.get("policy_doc") or imp.get("regulatory_doc"),
-                    })
-            if not sources:
-                for c in vector_context[:6]:
-                    sources.append({
-                        "policy_id": f"{c.get('source_doc') or c.get('doc_id')} v{c.get('version', 1)} :: Clause {c.get('id')}",
-                        "regulatory_id": c.get("doc_id"),
-                        "relationship": (c.get("type") or "document").upper(),
-                        "reasoning": (c.get("text") or "")[:180],
-                        "source_doc": c.get("doc_id"),
-                        "version": c.get("version", 1),
-                    })
-
-            return {
-                "status": "success",
-                "session_id": session_id,
-                "answer": response_text,
-                "sources": sources[:6],
-                "context_used": {
-                    "vector_results": len(vector_context),
-                    "graph_results": len(graph_context),
-                    "explicit_selection": True,
-                    "selected_documents": [
-                        {"doc_id": d["doc_id"], "version": d["version"], "filename": d["filename"]}
-                        for d in resolved_selected_docs
-                    ],
-                    "retrieved_clauses": [
-                        {
-                            "id": c.get("id"),
-                            "doc_id": c.get("doc_id"),
-                            "version": c.get("version"),
-                            "type": c.get("type"),
-                            "source_doc": c.get("source_doc"),
-                        }
-                        for c in vector_context
-                    ],
-                },
-            }
 
         if doc_id and user_id:
             doc_rec = reg.get_document(user_id, doc_id)
@@ -707,7 +784,9 @@ class ChatService:
         version_pair = self._requested_version_pair(query, policy_version)
 
         is_comparison_request = bool(re.search(
-            r"\b(?:difference|differences|diff|differ\w*|compare|comparison|changed|changes|between|versus|vs)\b",
+            r"\b(?:difference|differences|diff|differ\w*|compare|comparison|changed|changes|"
+            r"between|versus|vs\.?|same\s+coverage|broader|narrower|contradict\w*|missing|"
+            r"inconsisten\w*|equivalent)\b",
             query or "",
             re.IGNORECASE,
         ))
@@ -747,14 +826,30 @@ class ChatService:
                 second_version = selected_or_active_version(second_doc)
                 first_label = first_doc.get("filename") or first_doc.get("title") or first_doc["doc_id"]
                 second_label = second_doc.get("filename") or second_doc.get("title") or second_doc["doc_id"]
-                return self._compare_document_versions(
-                    first_doc["doc_id"],
-                    user_id,
-                    first_version,
-                    second_version,
-                    other_doc_id=second_doc["doc_id"],
-                    old_label=first_label,
-                    new_label=second_label,
+                specs = [
+                    {
+                        "doc_id": first_doc["doc_id"],
+                        "version": first_version,
+                        "doc_type": first_doc.get("doc_type", "policy"),
+                        "filename": first_label,
+                        "title": first_doc.get("title") or first_label,
+                    },
+                    {
+                        "doc_id": second_doc["doc_id"],
+                        "version": second_version,
+                        "doc_type": second_doc.get("doc_type", "policy"),
+                        "filename": second_label,
+                        "title": second_doc.get("title") or second_label,
+                    },
+                ]
+                q_info = classify_rag_query(query, resolved_selected_docs=specs)
+                return self._compare_inter_documents(
+                    specs,
+                    session_id=session_id,
+                    query=query,
+                    chat_history=chat_history,
+                    user_id=user_id,
+                    query_info=q_info,
                 )
 
             if len(comparison_docs) > 2:
@@ -770,7 +865,7 @@ class ChatService:
                 }
 
         if version_pair and doc_id and user_id:
-            return self._compare_document_versions(doc_id, user_id, *version_pair)
+            return self._compare_document_versions(doc_id, user_id, *version_pair, query=query)
 
         if doc_id and not session_id:
             session_id = f"session_{user_id or 'default'}_{doc_id}"
@@ -790,6 +885,7 @@ class ChatService:
                     logger.warning(f"On-demand graph generation in chat failed: {exc}")
 
         retrieval_query = self._retrieval_query_with_history(query, chat_history)
+        legacy_q_info = classify_rag_query(query, doc_id=doc_id, has_version_pair=bool(version_pair))
         vector_context = self._get_vector_context(
             session_id, retrieval_query, doc_id=doc_id, user_id=user_id,
             policy_version=policy_version, baseline_id=baseline_id
@@ -814,12 +910,14 @@ class ChatService:
                 if imp.get("regulatory_id") and imp["regulatory_id"] not in existing_reg_ids:
                     needed_reg_ids.add(imp["regulatory_id"])
 
-        if (needed_pol_ids or needed_reg_ids) and doc_id and user_id:
+        all_clauses_by_key: Dict[Tuple[str, int], List[Any]] = {}
+        if doc_id and user_id and self.version_pipeline:
             try:
-                vm = self.version_pipeline.get_user_version_manager(user_id) if self.version_pipeline else None
-                if vm and needed_pol_ids:
-                    p_ver = vm.get_version(doc_id, policy_version) if policy_version else vm.get_active_version(doc_id)
-                    if p_ver:
+                vm = self.version_pipeline.get_user_version_manager(user_id)
+                p_ver = vm.get_version(doc_id, policy_version) if policy_version else vm.get_active_version(doc_id)
+                if p_ver:
+                    all_clauses_by_key[(doc_id, p_ver.version_num)] = list(p_ver.clauses)
+                    if needed_pol_ids:
                         for c in p_ver.clauses:
                             if c.clause_id in needed_pol_ids:
                                 vector_context.append({
@@ -829,7 +927,7 @@ class ChatService:
                                     "doc_id": doc_id,
                                     "version": p_ver.version_num
                                 })
-                if self.version_pipeline and needed_reg_ids:
+                if needed_reg_ids:
                     _, reg_clauses = self.version_pipeline.get_effective_baseline_clauses(user_id, baseline_id)
                     for r in reg_clauses:
                         rid = r.get("clause_id") or r.get("id")
@@ -844,10 +942,56 @@ class ChatService:
             except Exception as exc:
                 logger.warning(f"Could not supplement clause context from graph: {exc}")
 
+        if legacy_q_info.get("clarification_needed"):
+            return {
+                "status": "success",
+                "session_id": session_id,
+                "answer": legacy_q_info["clarification_message"],
+                "sources": [],
+                "context_used": {
+                    "vector_results": len(vector_context),
+                    "graph_results": len(graph_context),
+                    "clarification_requested": True,
+                    "evidence_strength": "AMBIGUOUS",
+                },
+            }
+
+        answerability = assess_answerability(
+            query,
+            legacy_q_info,
+            vector_context,
+            all_doc_clauses_by_key=all_clauses_by_key or None,
+        )
+        if not answerability["answerable"] and not graph_context:
+            return {
+                "status": "success",
+                "session_id": session_id,
+                "answer": answerability.get("abstention_answer", ABSTENTION_MESSAGE),
+                "sources": [],
+                "context_used": {
+                    "vector_results": len(vector_context),
+                    "graph_results": len(graph_context),
+                    "evidence_strength": "INSUFFICIENT",
+                    "abstained": True,
+                    "abstention_reason": answerability.get("reason"),
+                },
+            }
+
         prompt = self._build_rag_prompt(query, vector_context, graph_context, chat_history)
         
         try:
             response_text = self.llm.predict(prompt)
+            validation = validate_response_grounding(
+                response_text,
+                vector_context,
+                all_valid_clause_ids=[
+                    cid
+                    for clauses in all_clauses_by_key.values()
+                    for cid in [getattr(c, "clause_id", None) for c in clauses]
+                    if cid
+                ],
+            )
+            response_text = validation["answer"]
             # Build structured sources for frontend transparency
             sources = []
             for g in graph_context:
@@ -876,12 +1020,345 @@ class ChatService:
                 "sources": sources[:6],
                 "context_used": {
                     "vector_results": len(vector_context),
-                    "graph_results": len(graph_context)
+                    "graph_results": len(graph_context),
+                    "evidence_strength": validation.get("evidence_strength") or answerability.get("evidence_strength"),
                 }
             }
         except Exception as e:
             logger.error(f"LLM generation failed: {e}")
             return {"status": "error", "message": "Failed to generate response."}
+
+    def _answer_scoped_rag(
+        self,
+        scoped_docs: List[Dict[str, Any]],
+        session_id: str,
+        query: str,
+        chat_history: List[Dict[str, str]],
+        user_id: Optional[str],
+        query_info: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        """Mode A (single selected document) or general scoped multi-doc QA with guardrails."""
+        retrieval_query = self._retrieval_query_with_history(query, chat_history)
+        per_doc_k = 8 if query_info.get("is_topic_summary") else 6
+        vector_context, all_clauses_by_key = self._get_scoped_vector_context(
+            scoped_docs,
+            retrieval_query,
+            user_id=user_id,
+            k=per_doc_k,
+            return_clause_map=True,
+        )
+
+        # Expand retrieved clauses with parent headings, neighbours, cross-references, and definitions
+        if not query_info.get("is_broad_overview") and vector_context:
+            vector_context = expand_clause_context(
+                vector_context,
+                all_clauses_by_key,
+                max_total=max(10, per_doc_k + 4),
+            )
+
+        graph_context = self._get_graph_context(
+            session_id,
+            vector_context,
+            user_id=user_id,
+            query=query,
+            scoped_docs=scoped_docs,
+        )
+
+        answerability = assess_answerability(
+            query,
+            query_info,
+            vector_context,
+            scoped_docs=scoped_docs,
+            all_doc_clauses_by_key=all_clauses_by_key,
+        )
+        if not answerability["answerable"]:
+            return {
+                "status": "success",
+                "session_id": session_id,
+                "answer": answerability.get("abstention_answer", ABSTENTION_MESSAGE),
+                "sources": [],
+                "context_used": {
+                    "mode": query_info.get("mode", "mode_a_single_doc"),
+                    "vector_results": len(vector_context),
+                    "graph_results": len(graph_context),
+                    "explicit_selection": True,
+                    "evidence_strength": "INSUFFICIENT",
+                    "abstained": True,
+                    "abstention_reason": answerability.get("reason"),
+                    "selected_documents": [
+                        {"doc_id": d["doc_id"], "version": d["version"], "filename": d["filename"]}
+                        for d in scoped_docs
+                    ],
+                    "retrieved_clauses": [],
+                },
+            }
+
+        is_single_doc = len({d["doc_id"] for d in scoped_docs}) == 1
+        if is_single_doc:
+            prompt = self._build_single_doc_prompt(
+                query, scoped_docs[0], vector_context, chat_history, is_overview=query_info.get("is_broad_overview", False)
+            )
+        else:
+            prompt = self._build_rag_prompt(query, vector_context, graph_context, chat_history)
+
+        try:
+            response_text = self.llm.predict(prompt)
+        except Exception as e:
+            logger.error(f"LLM generation failed for explicit document selection: {e}")
+            return {"status": "error", "message": "Failed to generate response."}
+
+        all_valid_ids = [
+            getattr(c, "clause_id", None) or (c.get("clause_id") if isinstance(c, dict) else None)
+            for clauses in all_clauses_by_key.values()
+            for c in clauses
+        ]
+        validation = validate_response_grounding(
+            response_text,
+            vector_context,
+            scoped_docs=scoped_docs,
+            all_valid_clause_ids=all_valid_ids,
+        )
+        response_text = validation["answer"]
+        final_strength = validation.get("evidence_strength") or answerability.get("evidence_strength", "STRONG")
+
+        sources = []
+        for g in graph_context:
+            for imp in g.get("impacts", []):
+                sources.append({
+                    "policy_id": imp.get("policy_id"),
+                    "regulatory_id": imp.get("regulatory_id") or g.get("regulatory_id"),
+                    "relationship": imp.get("relationship"),
+                    "reasoning": imp.get("reasoning"),
+                    "source_doc": imp.get("policy_doc") or imp.get("regulatory_doc"),
+                })
+        if not sources:
+            for c in vector_context[:8]:
+                sources.append({
+                    "policy_id": f"{c.get('source_doc') or c.get('doc_id')} v{c.get('version', 1)} :: Clause {c.get('id')}",
+                    "regulatory_id": c.get("doc_id"),
+                    "relationship": (c.get("type") or "document").upper(),
+                    "reasoning": (c.get("text") or "")[:220],
+                    "source_doc": c.get("source_doc") or c.get("doc_id"),
+                    "doc_id": c.get("doc_id"),
+                    "version": c.get("version", 1),
+                    "clause_id": c.get("id"),
+                    "section": c.get("section", ""),
+                })
+
+        return {
+            "status": "success",
+            "session_id": session_id,
+            "answer": response_text,
+            "sources": sources[:8],
+            "context_used": {
+                "mode": query_info.get("mode", "mode_a_single_doc"),
+                "evidence_strength": final_strength,
+                "grounding_valid": validation.get("valid", True),
+                "ungrounded_citations": validation.get("ungrounded_citations", []),
+                "ungrounded_numbers": validation.get("ungrounded_numbers", []),
+                "vector_results": len(vector_context),
+                "graph_results": len(graph_context),
+                "explicit_selection": True,
+                "selected_documents": [
+                    {"doc_id": d["doc_id"], "version": d["version"], "filename": d["filename"]}
+                    for d in scoped_docs
+                ],
+                "retrieved_clauses": [
+                    {
+                        "id": c.get("id"),
+                        "doc_id": c.get("doc_id"),
+                        "version": c.get("version"),
+                        "type": c.get("type"),
+                        "source_doc": c.get("source_doc"),
+                        "section": c.get("section", ""),
+                    }
+                    for c in vector_context
+                ],
+            },
+        }
+
+    def _compare_inter_documents(
+        self,
+        scoped_docs: List[Dict[str, Any]],
+        session_id: str,
+        query: str,
+        chat_history: List[Dict[str, str]],
+        user_id: Optional[str],
+        query_info: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        """Mode B: Grounded inter-document comparison maintaining strict document isolation."""
+        from services.hybrid_retrieval import _tokens
+        from services.rag_guardrails import _GENERIC_INSURANCE_TERMS
+
+        doc_a, doc_b = scoped_docs[0], scoped_docs[1]
+        q_toks = set(_tokens(query, include_numbers=True))
+        doc_identity_text = " ".join(
+            str(d.get(k) or "")
+            for d in (doc_a, doc_b)
+            for k in ("doc_id", "filename", "title")
+        )
+        doc_identity_toks = set(_tokens(doc_identity_text, include_numbers=False))
+        # Also include common domain labels from document type / first clause header
+        for d in (doc_a, doc_b):
+            for w in ("motor", "health", "travel", "accident", "starcare", "irdai"):
+                if w in doc_identity_text.casefold():
+                    doc_identity_toks.add(w)
+        topic_toks = {t for t in q_toks if t not in _GENERIC_INSURANCE_TERMS and t not in doc_identity_toks}
+        is_broad_comparison = len(topic_toks) == 0
+
+        retrieval_query = self._retrieval_query_with_history(query, chat_history)
+        per_doc_k = 12 if is_broad_comparison else 6
+
+        vector_context, all_clauses_by_key = self._get_scoped_vector_context(
+            scoped_docs,
+            retrieval_query,
+            user_id=user_id,
+            k=per_doc_k,
+            return_clause_map=True,
+            include_all_operative=is_broad_comparison,
+        )
+
+        clauses_a = [c for c in vector_context if str(c.get("doc_id")) == str(doc_a["doc_id"])]
+        clauses_b = [c for c in vector_context if str(c.get("doc_id")) == str(doc_b["doc_id"])]
+        alignment = build_cross_document_alignment(clauses_a, clauses_b)
+
+        # Targeted context expansion within each document's own clauses
+        if vector_context and not is_broad_comparison:
+            vector_context = expand_clause_context(vector_context, all_clauses_by_key, max_total=16)
+
+        graph_context = self._get_graph_context(
+            session_id,
+            vector_context,
+            user_id=user_id,
+            query=query,
+            scoped_docs=scoped_docs,
+        )
+
+        answerability = assess_answerability(
+            query,
+            query_info,
+            vector_context,
+            scoped_docs=scoped_docs,
+            all_doc_clauses_by_key=all_clauses_by_key,
+            alignment=alignment,
+        )
+        if not answerability["answerable"]:
+            return {
+                "status": "success",
+                "session_id": session_id,
+                "answer": answerability.get("abstention_answer", ABSTENTION_MESSAGE),
+                "sources": [],
+                "context_used": {
+                    "mode": "mode_b_inter_doc",
+                    "cross_document_comparison": True,
+                    "vector_results": len(vector_context),
+                    "graph_results": len(graph_context),
+                    "explicit_selection": True,
+                    "evidence_strength": "INSUFFICIENT",
+                    "abstained": True,
+                    "abstention_reason": answerability.get("reason"),
+                    "selected_documents": [
+                        {"doc_id": d["doc_id"], "version": d["version"], "filename": d["filename"]}
+                        for d in scoped_docs
+                    ],
+                    "retrieved_clauses": [],
+                },
+            }
+
+        prompt = self._build_inter_doc_prompt(
+            query, doc_a, doc_b, alignment, vector_context, graph_context, chat_history, answerability
+        )
+        try:
+            response_text = self.llm.predict(prompt)
+        except Exception as e:
+            logger.error(f"LLM generation failed for inter-document comparison: {e}")
+            return {"status": "error", "message": "Failed to generate response."}
+
+        all_valid_ids = [
+            getattr(c, "clause_id", None) or (c.get("clause_id") if isinstance(c, dict) else None)
+            for clauses in all_clauses_by_key.values()
+            for c in clauses
+        ]
+        validation = validate_response_grounding(
+            response_text,
+            vector_context,
+            scoped_docs=scoped_docs,
+            all_valid_clause_ids=all_valid_ids,
+        )
+        response_text = validation["answer"]
+        final_strength = validation.get("evidence_strength") or answerability.get("evidence_strength", "STRONG")
+
+        sources = []
+        for pair in alignment.get("aligned_pairs", [])[:8]:
+            ca, cb, analysis = pair["clause_a"], pair["clause_b"], pair["analysis"]
+            sources.append({
+                "policy_id": f"{ca.get('source_doc') or ca.get('doc_id')} :: Clause {ca.get('id')}",
+                "regulatory_id": f"{cb.get('source_doc') or cb.get('doc_id')} :: Clause {cb.get('id')}",
+                "relationship": analysis["label"],
+                "reasoning": analysis["summary"],
+                "source_doc": ca.get("doc_id"),
+                "target_doc": cb.get("doc_id"),
+            })
+        for g in graph_context:
+            for imp in g.get("impacts", []):
+                sources.append({
+                    "policy_id": imp.get("policy_id"),
+                    "regulatory_id": imp.get("regulatory_id") or g.get("regulatory_id"),
+                    "relationship": imp.get("relationship"),
+                    "reasoning": imp.get("reasoning"),
+                    "source_doc": imp.get("policy_doc") or imp.get("regulatory_doc"),
+                })
+        if not sources:
+            for c in vector_context[:8]:
+                sources.append({
+                    "policy_id": f"{c.get('source_doc') or c.get('doc_id')} v{c.get('version', 1)} :: Clause {c.get('id')}",
+                    "regulatory_id": c.get("doc_id"),
+                    "relationship": (c.get("type") or "document").upper(),
+                    "reasoning": (c.get("text") or "")[:200],
+                    "source_doc": c.get("doc_id"),
+                    "version": c.get("version", 1),
+                })
+
+        alignment_summary = {
+            "aligned_count": len(alignment.get("aligned_pairs", [])),
+            "only_in_a_count": len(alignment.get("only_in_a", [])),
+            "only_in_b_count": len(alignment.get("only_in_b", [])),
+            "labels": [p["analysis"]["label"] for p in alignment.get("aligned_pairs", [])],
+        }
+
+        return {
+            "status": "success",
+            "session_id": session_id,
+            "answer": response_text,
+            "sources": sources[:10],
+            "context_used": {
+                "mode": "mode_b_inter_doc",
+                "cross_document_comparison": True,
+                "evidence_strength": final_strength,
+                "grounding_valid": validation.get("valid", True),
+                "ungrounded_citations": validation.get("ungrounded_citations", []),
+                "ungrounded_numbers": validation.get("ungrounded_numbers", []),
+                "alignment_summary": alignment_summary,
+                "vector_results": len(vector_context),
+                "graph_results": len(graph_context),
+                "explicit_selection": True,
+                "selected_documents": [
+                    {"doc_id": d["doc_id"], "version": d["version"], "filename": d["filename"]}
+                    for d in scoped_docs
+                ],
+                "retrieved_clauses": [
+                    {
+                        "id": c.get("id"),
+                        "doc_id": c.get("doc_id"),
+                        "version": c.get("version"),
+                        "type": c.get("type"),
+                        "source_doc": c.get("source_doc"),
+                        "section": c.get("section", ""),
+                    }
+                    for c in vector_context
+                ],
+            },
+        }
 
     def _get_scoped_vector_context(
         self,
@@ -889,23 +1366,27 @@ class ChatService:
         query: str,
         user_id: Optional[str] = None,
         k: int = 4,
-    ) -> List[Dict[str, Any]]:
+        return_clause_map: bool = False,
+        include_all_operative: bool = False,
+    ):
         """Retrieve and hybrid-rank clauses strictly from explicitly selected documents."""
         if not scoped_docs or not self.version_pipeline or not user_id:
-            return []
+            return ([], {}) if return_clause_map else []
 
         vm = self.version_pipeline.get_user_version_manager(user_id)
         is_overview = self._is_document_overview_query(query)
 
         query_vec = None
         vector_store = self.session_store.vector_store if self.session_store else None
-        if vector_store and self.embedder and not is_overview:
+        if vector_store and self.embedder and not is_overview and not include_all_operative:
             try:
                 query_vec = self.embedder.embed_query(query)
             except Exception as exc:
                 logger.warning("Scoped query embedding failed; using lexical/structured channels: %s", exc)
 
-        combined: List[Dict[str, Any]] = []
+        per_doc_buckets: List[List[Dict[str, Any]]] = []
+        all_clauses_by_key: Dict[Tuple[str, int], List[Any]] = {}
+
         for spec in scoped_docs:
             doc_id = spec["doc_id"]
             version_num = spec["version"]
@@ -915,6 +1396,9 @@ class ChatService:
             ver = vm.get_version(doc_id, version_num) if version_num is not None else vm.get_active_version(doc_id)
             if not ver or not ver.clauses:
                 continue
+
+            all_clauses_by_key[(doc_id, ver.version_num)] = list(ver.clauses)
+            bucket: List[Dict[str, Any]] = []
 
             if is_overview:
                 per_doc_limit = max(2, 8 // max(1, len(scoped_docs)))
@@ -929,7 +1413,7 @@ class ChatService:
                     chosen = [step_clauses[idx] for idx in indices]
                 for c in chosen:
                     if getattr(c, "text", ""):
-                        combined.append({
+                        bucket.append({
                             "id": c.clause_id,
                             "text": c.text,
                             "type": doc_type,
@@ -939,6 +1423,7 @@ class ChatService:
                             "source_doc": filename,
                             "_retrieval_score": 1.0,
                         })
+                per_doc_buckets.append(bucket)
                 continue
 
             doc_clauses = [
@@ -959,6 +1444,29 @@ class ChatService:
             if not doc_clauses:
                 continue
 
+            if include_all_operative:
+                from reasoning.relationship_guard import is_definition_clause
+                operative = [
+                    c for c in doc_clauses
+                    if str(c.get("clause_id") or "").casefold() != "preamble"
+                    and not is_definition_clause(c["text"], c["section"])
+                ]
+                chosen = (operative or doc_clauses)[:max(12, k)]
+                for item in chosen:
+                    bucket.append({
+                        "id": item["clause_id"],
+                        "text": item["text"],
+                        "type": doc_type,
+                        "doc_id": doc_id,
+                        "version": ver.version_num,
+                        "section": item.get("section", ""),
+                        "source_doc": filename,
+                        "_retrieval_score": 0.75,
+                        "_retrieval_signals": {"query_coverage": 0.5, "matched_terms": 1},
+                    })
+                per_doc_buckets.append(bucket)
+                continue
+
             semantic_hits = []
             if vector_store and query_vec is not None:
                 try:
@@ -969,10 +1477,12 @@ class ChatService:
                     }
                     if hasattr(vector_store, "similarity_search_with_score_by_vector"):
                         scored = vector_store.similarity_search_with_score_by_vector(
-                            query_vec, k=max(6, k), filter=vs_filter
+                            query_vec, k=max(8, k), filter=vs_filter, fetch_k=max(40, k * 8)
                         )
                         for doc_obj, score in scored:
                             meta = getattr(doc_obj, "metadata", {}) or {}
+                            if meta.get("user_id") and meta.get("user_id") != user_id:
+                                continue
                             if meta.get("doc_id") != doc_id:
                                 continue
                             if meta.get("version_num") is not None and int(meta.get("version_num")) != int(ver.version_num):
@@ -985,10 +1495,12 @@ class ChatService:
                             })
                     else:
                         raw_docs = vector_store.similarity_search_by_vector(
-                            query_vec, k=max(6, k), filter=vs_filter
+                            query_vec, k=max(8, k), filter=vs_filter
                         )
                         for idx, doc_obj in enumerate(raw_docs):
                             meta = getattr(doc_obj, "metadata", {}) or {}
+                            if meta.get("user_id") and meta.get("user_id") != user_id:
+                                continue
                             if meta.get("doc_id") != doc_id:
                                 continue
                             if meta.get("version_num") is not None and int(meta.get("version_num")) != int(ver.version_num):
@@ -1007,10 +1519,18 @@ class ChatService:
                 query,
                 semantic_hits=semantic_hits,
                 limit=max(4, k),
-                exhaustive=len(doc_clauses) <= 12,
+                exhaustive=False,
             )
             for item in ranked:
-                combined.append({
+                sig = item.get("_retrieval_signals") or {}
+                dist = sig.get("distance")
+                if (
+                    float(item.get("_retrieval_score", 0.0)) < 0.08
+                    and not sig.get("explicit_reference")
+                    and (dist is None or float(dist) > 1.3)
+                ):
+                    continue
+                bucket.append({
                     "id": item.get("clause_id") or item.get("id"),
                     "text": item.get("text", ""),
                     "type": doc_type,
@@ -1019,12 +1539,21 @@ class ChatService:
                     "section": item.get("section", ""),
                     "source_doc": filename,
                     "_retrieval_score": item.get("_retrieval_score", 0.0),
-                    "_retrieval_signals": item.get("_retrieval_signals", {}),
+                    "_retrieval_signals": sig,
                 })
+            per_doc_buckets.append(bucket)
+
+        # Merge per-document buckets in balanced round-robin order so no document starves another
+        combined: List[Dict[str, Any]] = []
+        max_len = max((len(b) for b in per_doc_buckets), default=0)
+        for idx in range(max_len):
+            for bucket in per_doc_buckets:
+                if idx < len(bucket):
+                    combined.append(bucket[idx])
 
         seen = set()
         deduped = []
-        for item in sorted(combined, key=lambda r: -float(r.get("_retrieval_score", 0.0))):
+        for item in combined:
             identity = (
                 item.get("type"),
                 str(item.get("doc_id") or "").casefold(),
@@ -1034,7 +1563,8 @@ class ChatService:
             if identity not in seen:
                 seen.add(identity)
                 deduped.append(item)
-        return deduped[:max(8, k * len(scoped_docs))]
+        final = deduped[:max(8, k * len(scoped_docs))]
+        return (final, all_clauses_by_key) if return_clause_map else final
 
     def _get_vector_context(
         self,
@@ -1073,91 +1603,138 @@ class ChatService:
                     policy_filter = {"doc_id": doc_id, "user_id": user_id, "type": "policy"}
                     if policy_version is not None:
                         policy_filter["version_num"] = int(policy_version)
-                    vs_results = vector_store.similarity_search_by_vector(query_vec, k=k, filter=policy_filter)
+                    vs_pol = vector_store.similarity_search_by_vector(query_vec, k=k, filter=policy_filter)
+                    for doc in vs_pol:
+                        meta = getattr(doc, "metadata", {}) or {}
+                        if meta.get("user_id") != user_id or meta.get("doc_id") != doc_id:
+                            continue
+                        if policy_version is not None and meta.get("version_num") is not None and int(meta.get("version_num")) != int(policy_version):
+                            continue
+                        results.append({
+                            "id": meta.get("id", "unknown"),
+                            "text": doc.page_content,
+                            "type": meta.get("type", "policy"),
+                            "doc_id": meta.get("doc_id", doc_id),
+                            "version": meta.get("version_num", policy_version or 1),
+                        })
                     if baseline_id:
                         regulatory_filter = {
                             "user_id": user_id,
                             "type": "regulatory",
                             "baseline_id": baseline_id,
                         }
-                        vs_results += vector_store.similarity_search_by_vector(query_vec, k=k, filter=regulatory_filter)
+                        vs_reg = vector_store.similarity_search_by_vector(query_vec, k=k, filter=regulatory_filter)
+                        for doc in vs_reg:
+                            meta = getattr(doc, "metadata", {}) or {}
+                            if meta.get("user_id") != user_id or meta.get("baseline_id") != baseline_id:
+                                continue
+                            results.append({
+                                "id": meta.get("id", "unknown"),
+                                "text": doc.page_content,
+                                "type": meta.get("type", "regulatory"),
+                                "doc_id": meta.get("doc_id", "REGULATION"),
+                                "version": meta.get("version_num", 1),
+                            })
                 else:
                     vs_results = vector_store.similarity_search_by_vector(
                         query_vec, k=k, filter={"session_id": session_id}
                     )
-                for doc in vs_results:
-                    results.append({
-                        "id": doc.metadata.get("id", "unknown"),
-                        "text": doc.page_content,
-                        "type": doc.metadata.get("type", "document"),
-                        "doc_id": doc.metadata.get("doc_id", doc_id),
-                        "version": doc.metadata.get("version_num", policy_version or 1)
-                    })
+                    for doc in vs_results:
+                        meta = getattr(doc, "metadata", {}) or {}
+                        if meta.get("session_id") and meta.get("session_id") != session_id:
+                            continue
+                        results.append({
+                            "id": meta.get("id", "unknown"),
+                            "text": doc.page_content,
+                            "type": meta.get("type", "document"),
+                            "doc_id": meta.get("doc_id", doc_id),
+                            "version": meta.get("version_num", policy_version or 1),
+                        })
         except Exception as e:
             logger.warning(f"Vector search failed: {e}")
 
-        # 2. Document snapshot fallback / augmentation from saved version files
+        # 2. Hybrid snapshot fallback / augmentation from saved version files
         if len(results) < 2 and doc_id and user_id:
             try:
                 from services.version_pipeline_service import version_pipeline as global_vp
-                from services.user_document_registry import document_registry as global_reg
                 vp = self.version_pipeline or global_vp
-                reg = self.registry or global_reg
                 vm = vp.get_user_version_manager(user_id)
-                # Snapshot fallback is used only to fill missing vector results.
-                # The old any-token substring check appended every loosely
-                # related clause and could make unrelated clauses look aligned.
-                query_lower = query.casefold()
-                query_tokens = {
-                    token for token in re.findall(r"[a-z0-9][a-z0-9.-]{2,}", query_lower)
-                    if token not in _RAG_STOP_WORDS
-                }
-                explicit_ids = {
-                    match.group(1).strip(".,;:()[]{}").casefold()
-                    for match in re.finditer(
-                        r"\b(?:clause|regulation|section|policy\s+clause)\s+([A-Za-z0-9_.()/-]+)",
-                        query, re.I,
-                    )
-                }
 
-                def relevance(clause_id, text):
-                    cid = str(clause_id or "").casefold()
-                    if cid and (cid in explicit_ids or re.search(rf"(?<![A-Za-z0-9]){re.escape(cid)}(?![A-Za-z0-9])", query_lower)):
-                        return len(query_tokens) + 100
-                    content = {token.casefold() for token in re.findall(r"[a-z0-9][a-z0-9.-]{2,}", text or "")}
-                    return len(query_tokens & content)
-
-                fallback_by_type = {"policy": [], "regulatory": []}
-                # Load policy clauses
                 pol_ver = vm.get_version(doc_id, policy_version) if policy_version else vm.get_active_version(doc_id)
-                if pol_ver:
-                    for c in pol_ver.clauses:
-                        score = relevance(c.clause_id, c.text)
-                        if score >= 2:
-                            fallback_by_type["policy"].append((score, {
-                                "id": c.clause_id,
-                                "text": c.text,
+                if pol_ver and pol_ver.clauses:
+                    pol_dicts = [
+                        {
+                            "clause_id": c.clause_id,
+                            "stable_clause_id": c.stable_clause_id,
+                            "text": c.text,
+                            "section": c.section or "",
+                            "parent_id": c.parent_id,
+                            "doc_id": doc_id,
+                            "version": pol_ver.version_num,
+                        }
+                        for c in pol_ver.clauses
+                        if (c.text or "").strip()
+                    ]
+                    pol_ranked = HybridCandidateRanker(pol_dicts).rank(query, limit=max(3, k), exhaustive=False)
+                    for item in pol_ranked:
+                        if float(item.get("_retrieval_score", 0.0)) >= 0.12 or (item.get("_retrieval_signals") or {}).get("explicit_reference"):
+                            results.append({
+                                "id": item["clause_id"],
+                                "text": item["text"],
                                 "type": "policy",
                                 "doc_id": doc_id,
-                                "version": pol_ver.version_num
-                            }))
+                                "version": pol_ver.version_num,
+                                "section": item.get("section", ""),
+                                "_retrieval_score": item.get("_retrieval_score", 0.0),
+                                "_retrieval_signals": item.get("_retrieval_signals", {}),
+                            })
 
-                # Load baseline regulatory clauses
-                base_info, reg_clauses = vp.get_effective_baseline_clauses(user_id, baseline_id)
-                for r in reg_clauses:
-                    score = relevance(r.get("clause_id"), r.get("text", ""))
-                    if score >= 2:
-                        fallback_by_type["regulatory"].append((score, {
-                            "id": r["clause_id"],
-                            "text": r["text"],
-                            "type": "regulatory",
+                _, reg_clauses = vp.get_effective_baseline_clauses(user_id, baseline_id)
+                if reg_clauses:
+                    reg_dicts = [
+                        {
+                            "clause_id": r.get("clause_id") or r.get("id"),
+                            "text": r.get("text", ""),
+                            "section": r.get("section", ""),
                             "doc_id": r.get("doc_id", "REGULATION"),
-                            "version": r.get("version_num", 1)
-                        }))
-                for clause_type in ("policy", "regulatory"):
-                    fallback_by_type[clause_type].sort(key=lambda item: item[0], reverse=True)
-                    for _, item in fallback_by_type[clause_type][:2]:
-                        results.append(item)
+                            "version": r.get("version_num", 1),
+                        }
+                        for r in reg_clauses
+                        if (r.get("text") or "").strip()
+                    ]
+                    reg_ranked = HybridCandidateRanker(reg_dicts).rank(query, limit=max(3, k), exhaustive=False)
+                    reg_added = 0
+                    for item in reg_ranked:
+                        if float(item.get("_retrieval_score", 0.0)) >= 0.12 or (item.get("_retrieval_signals") or {}).get("explicit_reference"):
+                            results.append({
+                                "id": item["clause_id"],
+                                "text": item["text"],
+                                "type": "regulatory",
+                                "doc_id": item.get("doc_id", "REGULATION"),
+                                "version": item.get("version", 1),
+                                "section": item.get("section", ""),
+                                "_retrieval_score": item.get("_retrieval_score", 0.0),
+                                "_retrieval_signals": item.get("_retrieval_signals", {}),
+                            })
+                            reg_added += 1
+                    # If user asked by policy clause ID (e.g. "Which regulatory clause does POL_2.1 violate?"),
+                    # also search baseline regulatory clauses using the matched policy clause text.
+                    if reg_added == 0:
+                        pol_texts = [r["text"] for r in results if r.get("type") == "policy" and r.get("text")]
+                        if pol_texts:
+                            reg_from_pol = HybridCandidateRanker(reg_dicts).rank(pol_texts[0], limit=2, exhaustive=False)
+                            for item in reg_from_pol:
+                                if float(item.get("_retrieval_score", 0.0)) >= 0.15:
+                                    results.append({
+                                        "id": item["clause_id"],
+                                        "text": item["text"],
+                                        "type": "regulatory",
+                                        "doc_id": item.get("doc_id", "REGULATION"),
+                                        "version": item.get("version", 1),
+                                        "section": item.get("section", ""),
+                                        "_retrieval_score": item.get("_retrieval_score", 0.0),
+                                        "_retrieval_signals": item.get("_retrieval_signals", {}),
+                                    })
             except Exception as e:
                 logger.warning(f"Snapshot fallback retrieval warning: {e}")
 
@@ -1335,6 +1912,146 @@ class ChatService:
                     logger.warning("Regulatory hierarchy lookup failed: %s", exc)
 
         return graph_data
+
+    def _build_single_doc_prompt(
+        self,
+        query: str,
+        doc_spec: Dict[str, Any],
+        vector_context: List[Dict[str, Any]],
+        chat_history: List[Dict[str, str]],
+        is_overview: bool = False,
+    ) -> str:
+        """Mode A prompt: strictly grounded QA over a single selected document."""
+        doc_name = doc_spec.get("filename") or doc_spec.get("title") or doc_spec.get("doc_id")
+        doc_id = doc_spec.get("doc_id")
+        version = doc_spec.get("version", 1)
+
+        clause_lines = []
+        for c in vector_context:
+            sec = f" | Section: {c['section']}" if c.get("section") else ""
+            role = f" | Context: {c['_context_role']}" if c.get("_context_role") else ""
+            snippet = (c.get("text", "")[:1200] + "...") if len(c.get("text", "")) > 1200 else c.get("text", "")
+            clause_lines.append(f"- [Document: {doc_name} (ID: {doc_id}, v{version}) | Clause {c.get('id', '')}{sec}{role}]: {snippet}")
+
+        history_str = ""
+        if chat_history:
+            history_str = "\nRecent Conversation (context only):\n" + "\n".join(
+                f"{msg['role']}: {msg['content']}" for msg in chat_history[-CHAT_HISTORY_MAX_MESSAGES:]
+            )
+
+        overview_note = (
+            "\nNote: The clauses below are representative samples for an overview; state clearly what they cover."
+            if is_overview else ""
+        )
+
+        prompt = f"""You are Sentra Engine answering a question strictly about ONE selected document: "{doc_name}" (ID: {doc_id}, v{version}).
+
+RETRIEVED CLAUSES FROM {doc_name}:
+{chr(10).join(clause_lines) if clause_lines else "None available."}
+{history_str}
+
+User Query: {query}
+
+Instructions:
+1. Answer using EXCLUSIVELY the retrieved clauses above from "{doc_name}". Do NOT use outside knowledge or assume provisions from any other document.
+2. Cite the exact document name ("{doc_name}") and exact clause numbers (e.g., Clause X.Y) for every substantive statement.
+3. Preserve all numerical limits, percentages, waiting periods, deadlines, conditions, and exceptions verbatim without silently altering units or values.
+4. Combine evidence across multiple retrieved clauses when the answer depends on distributed provisions, exceptions, or referenced clauses.
+5. If the retrieved clauses do not contain sufficient information to answer the question (or a requested value is absent), respond clearly that the selected document does not provide sufficient supporting information.{overview_note}
+"""
+        return prompt.strip()
+
+    def _build_inter_doc_prompt(
+        self,
+        query: str,
+        doc_a: Dict[str, Any],
+        doc_b: Dict[str, Any],
+        alignment: Dict[str, Any],
+        vector_context: List[Dict[str, Any]],
+        graph_context: List[Dict[str, Any]],
+        chat_history: List[Dict[str, str]],
+        answerability: Dict[str, Any],
+    ) -> str:
+        """Mode B prompt: grounded inter-document comparison with explicit alignment signals."""
+        name_a = doc_a.get("filename") or doc_a.get("title") or doc_a.get("doc_id")
+        name_b = doc_b.get("filename") or doc_b.get("title") or doc_b.get("doc_id")
+
+        alignment_lines = []
+        for p in alignment.get("aligned_pairs", []):
+            ca, cb, analysis = p["clause_a"], p["clause_b"], p["analysis"]
+            alignment_lines.append(
+                f"- [{analysis['label']}] {name_a} Clause {ca.get('id')} vs {name_b} Clause {cb.get('id')} "
+                f"(similarity={analysis['similarity']}): {analysis['summary']}"
+            )
+        for ca in alignment.get("only_in_a", []):
+            alignment_lines.append(
+                f"- [ONLY_IN_{name_a}] {name_a} Clause {ca.get('id')} has no close counterpart retrieved in {name_b}."
+            )
+        for cb in alignment.get("only_in_b", []):
+            alignment_lines.append(
+                f"- [ONLY_IN_{name_b}] {name_b} Clause {cb.get('id')} has no close counterpart retrieved in {name_a}."
+            )
+
+        clauses_a_lines = []
+        clauses_b_lines = []
+        for c in vector_context:
+            sec = f" | Section: {c['section']}" if c.get("section") else ""
+            snippet = (c.get("text", "")[:1000] + "...") if len(c.get("text", "")) > 1000 else c.get("text", "")
+            line = f"- [Clause {c.get('id', '')}{sec}]: {snippet}"
+            if str(c.get("doc_id")) == str(doc_a["doc_id"]):
+                clauses_a_lines.append(line)
+            else:
+                clauses_b_lines.append(line)
+
+        graph_lines = []
+        for g in graph_context:
+            for imp in g.get("impacts", []):
+                graph_lines.append(
+                    f"- Verified Graph Edge: {imp.get('regulatory_id')} {imp.get('relationship')} {imp.get('policy_id')}. "
+                    f"Rationale: {imp.get('reasoning', '')}"
+                )
+
+        partial_note = ""
+        if answerability.get("missing_doc_ids"):
+            partial_note = (
+                f"\nPartial Evidence Notice: No matching clauses were retrieved from "
+                f"{', '.join(answerability['missing_doc_ids'])} for this query. State only what the other document contains "
+                "and explicitly note that no supporting provision was found in the missing document."
+            )
+
+        prompt = f"""You are Sentra Engine performing an inter-document comparison between:
+- Document A: "{name_a}" (ID: {doc_a['doc_id']}, v{doc_a['version']}, type: {doc_a.get('doc_type', 'policy')})
+- Document B: "{name_b}" (ID: {doc_b['doc_id']}, v{doc_b['version']}, type: {doc_b.get('doc_type', 'policy')})
+
+AUTOMATED CLAUSE ALIGNMENT & INCONSISTENCY SIGNALS:
+{chr(10).join(alignment_lines) if alignment_lines else "None available."}
+
+DOCUMENT A CLAUSES ({name_a}):
+{chr(10).join(clauses_a_lines) if clauses_a_lines else "No matching clauses retrieved."}
+
+DOCUMENT B CLAUSES ({name_b}):
+{chr(10).join(clauses_b_lines) if clauses_b_lines else "No matching clauses retrieved."}
+
+VERIFIED COMPLIANCE GRAPH EDGES (if applicable):
+{chr(10).join(graph_lines) if graph_lines else "None."}
+{partial_note}
+
+User Query: {query}
+
+Instructions:
+1. Base your comparison STRICTLY on the retrieved clauses above. Keep Document A and Document B strictly separate and cite exact document names and clause numbers from BOTH sides.
+2. Similar wording does NOT automatically mean compliance or equivalence. Explicitly compare obligations, conditions, exceptions, limits, deadlines, exclusions, and eligibility requirements.
+3. Distinguish accurately among:
+   - Equivalent provisions
+   - Differences in wording with no material change
+   - Differences in numerical thresholds, amounts, percentages, waiting periods, or deadlines
+   - Direct contradictions / conflicting obligations
+   - Partial coverage (one covers part of what the other requires)
+   - Additional or missing provisions (note: a missing provision is NOT automatically a contradiction)
+4. Preserve all numbers, units, and clause numbers verbatim. Never invent clauses or assume what an unretrieved provision might say.
+5. If evidence from either or both documents is insufficient to answer a part of the question, state that explicitly.
+"""
+        return prompt.strip()
 
     def _build_rag_prompt(
         self, 

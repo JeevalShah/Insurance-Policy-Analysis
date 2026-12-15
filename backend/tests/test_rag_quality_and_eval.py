@@ -1,0 +1,639 @@
+"""
+test_rag_quality_and_eval.py
+
+Reproducible evaluation suite and regression tests for Sentra Engine RAG quality:
+- Group A: Mode A Single-Document QA (factual, numerical, multi-clause, exceptions, paraphrased, unanswerable)
+- Group B: Mode B Inter-Document Comparison (equivalent, numeric diff, contradiction, missing, partial, wording-diff, unrelated)
+- Group C: Mode C Inter-Version Comparison (unchanged, renumbered, modified, added, deleted, split, merged, numeric, stricter conditions, explicit direction)
+- Group D: Hallucination Guardrails & Isolation (out-of-scope, nonexistent clauses, missing numbers, ambiguous queries, post-generation numeric/citation validation, cross-doc/cross-user isolation)
+"""
+
+import json
+import os
+import re
+import sys
+import tempfile
+import unittest
+from typing import Any, Dict, List
+
+sys.path.insert(0, os.path.abspath("backend"))
+
+from clause_extraction.clause_split import split_pages_into_clauses
+from services.auth_service import AuthService
+from services.chat_service import ChatService
+from services.rag_evaluation import aggregate_metrics, evaluate_case_result
+from services.rag_guardrails import validate_response_grounding
+from services.session_store import SessionStore
+from services.user_document_registry import UserDocumentRegistry
+from services.version_pipeline_service import VersionPipelineService
+
+
+class GroundedEvalLLM:
+    """Prompt-faithful mock LLM: answers strictly using clauses present in the prompt."""
+
+    model_name = "grounded-eval-mock"
+
+    def predict(self, prompt: str, format: str = None) -> str:
+        # Mode B inter-doc prompt: reflect alignment signals + quoted doc clauses
+        if "AUTOMATED CLAUSE ALIGNMENT" in prompt:
+            align_lines = []
+            in_align = False
+            doc_a_lines = []
+            doc_b_lines = []
+            section = None
+            for line in prompt.splitlines():
+                if line.startswith("AUTOMATED CLAUSE ALIGNMENT"):
+                    section = "align"
+                    continue
+                if line.startswith("DOCUMENT A CLAUSES"):
+                    section = "a"
+                    continue
+                if line.startswith("DOCUMENT B CLAUSES"):
+                    section = "b"
+                    continue
+                if line.startswith("VERIFIED COMPLIANCE") or line.startswith("User Query:") or line.startswith("Partial Evidence"):
+                    section = None
+                    continue
+                if section == "align":
+                    if line.startswith("- "):
+                        align_lines.append(line)
+                    elif align_lines and line.strip():
+                        align_lines[-1] += " " + line.strip()
+                elif section == "a":
+                    if line.startswith("- "):
+                        doc_a_lines.append(line)
+                    elif doc_a_lines and line.strip():
+                        doc_a_lines[-1] += " " + line.strip()
+                elif section == "b":
+                    if line.startswith("- "):
+                        doc_b_lines.append(line)
+                    elif doc_b_lines and line.strip():
+                        doc_b_lines[-1] += " " + line.strip()
+
+            parts = []
+            if align_lines:
+                parts.append("Comparison findings:\n" + "\n".join(align_lines))
+            if doc_a_lines:
+                parts.append("Evidence from Document A:\n" + "\n".join(doc_a_lines[:8]))
+            if doc_b_lines:
+                parts.append("Evidence from Document B:\n" + "\n".join(doc_b_lines[:8]))
+            if not doc_a_lines or not doc_b_lines:
+                parts.append("Note: Supporting clauses were not retrieved from one of the selected documents.")
+            return "\n\n".join(parts) if parts else "I couldn't find sufficient supporting information."
+
+        # Mode A / General RAG prompt: echo strictly from retrieved clauses in prompt
+        clauses = []
+        in_clauses = False
+        for line in prompt.splitlines():
+            if line.startswith("RETRIEVED CLAUSES FROM") or line.startswith("DOCUMENT CLAUSE CONTEXT"):
+                in_clauses = True
+                continue
+            if line.startswith("COMPLIANCE KNOWLEDGE GRAPH CONTEXT") or line.startswith("Recent Conversation") or line.startswith("User Query:"):
+                in_clauses = False
+                continue
+            if in_clauses:
+                if line.startswith("- ["):
+                    clauses.append(line)
+                elif clauses and line.strip():
+                    clauses[-1] += " " + line.strip()
+
+        if not clauses:
+            return "I couldn't find sufficient supporting information in the selected document(s) to answer this question."
+
+        return "Based strictly on the selected document:\n" + "\n".join(clauses)
+
+
+class EvalEmbedder:
+    """Deterministic lightweight embedder for offline tests."""
+
+    def __init__(self, dim: int = 16):
+        self.dim = dim
+
+    def embed_query(self, text: str) -> List[float]:
+        val = sum(ord(c) for c in (text or "")[:32]) % 100 / 100.0
+        return [val] * self.dim
+
+    def embed_documents(self, texts: List[str]) -> List[List[float]]:
+        return [self.embed_query(t) for t in texts]
+
+
+def _load_extraction_clauses(rel_path: str) -> tuple[list[dict], str]:
+    with open(os.path.abspath(rel_path), "r", encoding="utf-8") as f:
+        data = json.load(f)
+    pages = data.get("pages", [])
+    full_text = "\n".join(p.get("text", "") for p in pages)
+    clauses = split_pages_into_clauses(pages)
+    return clauses, full_text
+
+
+class TestRAGQualityAndEvaluation(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temp_dir = tempfile.TemporaryDirectory()
+        cls.auth = AuthService(db_path=os.path.join(cls.temp_dir.name, "auth.db"))
+        cls.registry = UserDocumentRegistry(db_path=os.path.join(cls.temp_dir.name, "docs.db"))
+        cls.embedder = EvalEmbedder()
+        cls.llm = GroundedEvalLLM()
+        cls.session_store = SessionStore(embedder=cls.embedder)
+        cls.pipeline = VersionPipelineService(
+            embedder=cls.embedder,
+            classifier=None,
+            versions_dir=os.path.join(cls.temp_dir.name, "versions"),
+            history_dir=os.path.join(cls.temp_dir.name, "history"),
+            registry=cls.registry,
+            session_store=cls.session_store,
+        )
+        cls.chat = ChatService(
+            llm_client=cls.llm,
+            session_store=cls.session_store,
+            embedder=cls.embedder,
+            version_pipeline=cls.pipeline,
+            registry=cls.registry,
+        )
+
+        user_a, _, _ = cls.auth.signup("eval_user_a", "eval_a@sentra.ai", "StrongPass123!")
+        user_b, _, _ = cls.auth.signup("eval_user_b", "eval_b@sentra.ai", "StrongPass456!")
+        cls.uid_a = user_a["user_id"]
+        cls.uid_b = user_b["user_id"]
+
+        # 1. Master synthetic regulatory doc (56 clauses)
+        base_synth = "backend/data/source_documents/706e67aebdc6fa68c10d"
+        c_reg, t_reg = _load_extraction_clauses(
+            f"{base_synth}/b0fe7df9edf6b705ff9a8f58/v1_synthetic_master_insurance_regulations.docx.extraction.json"
+        )
+        cls.pipeline.process_version_upload(
+            user_id=cls.uid_a,
+            raw_clauses=c_reg,
+            filename="synthetic_master_insurance_regulations.docx",
+            full_text=t_reg,
+            doc_type="regulatory",
+            explicit_doc_id="SYNTH_MASTER_REG",
+        )
+
+        # 2. Pair 01: Motor v1 & v2 (core changes, numeric 3->5 working days, deletion, addition)
+        c_m1, t_m1 = _load_extraction_clauses(
+            f"{base_synth}/a93269706a8fd77cba9e0f6b/v1_pair_01_core_changes_v1.docx.extraction.json"
+        )
+        c_m2, t_m2 = _load_extraction_clauses(
+            f"{base_synth}/a93269706a8fd77cba9e0f6b/v2_pair_01_core_changes_v2.docx.extraction.json"
+        )
+        cls.pipeline.process_version_upload(
+            user_id=cls.uid_a, raw_clauses=c_m1, filename="pair_01_core_changes_v1.docx",
+            full_text=t_m1, doc_type="policy", explicit_doc_id="TEST_MOTOR_001",
+        )
+        cls.pipeline.process_version_upload(
+            user_id=cls.uid_a, raw_clauses=c_m2, filename="pair_01_core_changes_v2.docx",
+            full_text=t_m2, doc_type="policy", explicit_doc_id="TEST_MOTOR_001",
+        )
+
+        # 3. Pair 02: Health v1 & v2 (renumbering + reordering without content change)
+        c_h1, t_h1 = _load_extraction_clauses(
+            f"{base_synth}/23fecf2fea345c96857aff46/v1_pair_02_renumbering_v1.docx.extraction.json"
+        )
+        c_h2, t_h2 = _load_extraction_clauses(
+            f"{base_synth}/23fecf2fea345c96857aff46/v2_pair_02_renumbering_v2.docx.extraction.json"
+        )
+        cls.pipeline.process_version_upload(
+            user_id=cls.uid_a, raw_clauses=c_h1, filename="pair_02_renumbering_v1.docx",
+            full_text=t_h1, doc_type="policy", explicit_doc_id="TEST_HEALTH_002",
+        )
+        cls.pipeline.process_version_upload(
+            user_id=cls.uid_a, raw_clauses=c_h2, filename="pair_02_renumbering_v2.docx",
+            full_text=t_h2, doc_type="policy", explicit_doc_id="TEST_HEALTH_002",
+        )
+
+        # 4. Pair 03: Travel v1 & v2 (clause split 5.1 -> 5.1 + 5.2)
+        c_t1, t_t1 = _load_extraction_clauses(
+            f"{base_synth}/6b1fe1e02fa0a9a43e8fa787/v1_pair_03_split_merge_v1.docx.extraction.json"
+        )
+        c_t2, t_t2 = _load_extraction_clauses(
+            f"{base_synth}/6b1fe1e02fa0a9a43e8fa787/v2_pair_03_split_merge_v2.docx.extraction.json"
+        )
+        cls.pipeline.process_version_upload(
+            user_id=cls.uid_a, raw_clauses=c_t1, filename="pair_03_split_merge_v1.docx",
+            full_text=t_t1, doc_type="policy", explicit_doc_id="TEST_TRAVEL_003",
+        )
+        cls.pipeline.process_version_upload(
+            user_id=cls.uid_a, raw_clauses=c_t2, filename="pair_03_split_merge_v2.docx",
+            full_text=t_t2, doc_type="policy", explicit_doc_id="TEST_TRAVEL_003",
+        )
+
+        # 5. IRDAI Health Master Regulation & StarCare v1/v2 (contradictions, exclusions, numerical thresholds)
+        c_irdai, t_irdai = cls.pipeline.parse_document_content(
+            "test_documents/DOC_01_IRDAI_Health_Master_Regulation_2026.txt",
+            "DOC_01_IRDAI_Health_Master_Regulation_2026.txt",
+            doc_type="regulatory",
+        )
+        cls.pipeline.process_version_upload(
+            user_id=cls.uid_a, raw_clauses=c_irdai, filename="DOC_01_IRDAI_Health_Master_Regulation_2026.txt",
+            full_text=t_irdai, doc_type="regulatory", explicit_doc_id="REG_IRDAI_2026",
+        )
+
+        c_sc1, t_sc1 = cls.pipeline.parse_document_content(
+            "test_documents/DOC_02_StarCare_Health_Policy_v1_Baseline.txt",
+            "DOC_02_StarCare_Health_Policy_v1_Baseline.txt",
+            doc_type="policy",
+        )
+        c_sc2, t_sc2 = cls.pipeline.parse_document_content(
+            "test_documents/DOC_03_StarCare_Health_Policy_v2_Amended.txt",
+            "DOC_03_StarCare_Health_Policy_v2_Amended.txt",
+            doc_type="policy",
+        )
+        cls.pipeline.process_version_upload(
+            user_id=cls.uid_a, raw_clauses=c_sc1, filename="StarCare_v1.txt",
+            full_text=t_sc1, doc_type="policy", explicit_doc_id="POL_STARCARE",
+        )
+        cls.pipeline.process_version_upload(
+            user_id=cls.uid_a, raw_clauses=c_sc2, filename="StarCare_v2.txt",
+            full_text=t_sc2, doc_type="policy", explicit_doc_id="POL_STARCARE",
+        )
+
+        # 6. Synthetic merge fixture (N old -> 1 new)
+        cls.pipeline.process_version_upload(
+            user_id=cls.uid_a,
+            raw_clauses=[
+                {"clause_id": "6.1", "text": "Vehicles exceeding 10 years of age are subject to 20 percent higher deductible."},
+                {"clause_id": "6.2", "text": "Commercial carriage vehicles are subject to an additional compulsory deductible of 5000 INR."},
+            ],
+            filename="merge_test_v1.docx",
+            doc_type="policy",
+            explicit_doc_id="TEST_MERGE_004",
+        )
+        cls.pipeline.process_version_upload(
+            user_id=cls.uid_a,
+            raw_clauses=[
+                {"clause_id": "6.1", "text": "Vehicles exceeding 10 years of age are subject to 20 percent higher deductible. Commercial carriage vehicles are subject to an additional compulsory deductible of 5000 INR."},
+            ],
+            filename="merge_test_v2.docx",
+            doc_type="policy",
+            explicit_doc_id="TEST_MERGE_004",
+        )
+
+        # 7. User B isolated policy
+        c_rival, t_rival = cls.pipeline.parse_document_content(
+            "test_documents/DOC_06_Rival_Shield_Health_Policy_UserB.txt",
+            "DOC_06_Rival_Shield_Health_Policy_UserB.txt",
+            doc_type="policy",
+        )
+        cls.pipeline.process_version_upload(
+            user_id=cls.uid_b, raw_clauses=c_rival, filename="Rival_Shield_UserB.txt",
+            full_text=t_rival, doc_type="policy", explicit_doc_id="POL_RIVAL_SHIELD",
+        )
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temp_dir.cleanup()
+
+    def _ask(self, query: str, selected_documents: List[Dict[str, Any]], user_id: str = None) -> Dict[str, Any]:
+        return self.chat.generate_response(
+            session_id="eval_session",
+            query=query,
+            user_id=user_id or self.uid_a,
+            selected_documents=selected_documents,
+        )
+
+    def test_evaluation_suite_all_modes_and_guardrails(self):
+        cases = [
+            # --- GROUP A: Single-Document QA ---
+            {
+                "id": "A1_exact_factual",
+                "mode": "mode_a_single_doc",
+                "group": "A",
+                "selected_documents": [{"doc_id": "TEST_MOTOR_001", "version": 1}],
+                "allowed_doc_ids": ["TEST_MOTOR_001"],
+                "query": "What does this document say about grievance redressal?",
+                "relevant_clauses": ["4.1"],
+                "expected_terms": ["4.1", "grievance", "3 working days"],
+                "expected_numbers": ["3 working days"],
+                "expected_citations": ["4.1"],
+            },
+            {
+                "id": "A2_numerical_threshold",
+                "mode": "mode_a_single_doc",
+                "group": "A",
+                "selected_documents": [{"doc_id": "TEST_HEALTH_002", "version": 1}],
+                "allowed_doc_ids": ["TEST_HEALTH_002"],
+                "query": "How many continuous hours of inpatient hospitalisation are required?",
+                "relevant_clauses": ["2.1"],
+                "expected_terms": ["2.1", "24"],
+                "expected_numbers": ["24"],
+                "expected_citations": ["2.1"],
+            },
+            {
+                "id": "A3_multi_clause_distributed",
+                "mode": "mode_a_single_doc",
+                "group": "A",
+                "selected_documents": [{"doc_id": "SYNTH_MASTER_REG", "version": 1}],
+                "allowed_doc_ids": ["SYNTH_MASTER_REG"],
+                "query": "What does this regulation say about cashless pre-authorisation and emergency admission?",
+                "relevant_clauses": ["28", "29"],
+                "expected_terms": ["28", "29", "pre-authorisation", "emergency"],
+                "expected_citations": ["28", "29"],
+            },
+            {
+                "id": "A4_exception_topic_summary",
+                "mode": "mode_a_single_doc",
+                "group": "A",
+                "selected_documents": [{"doc_id": "POL_STARCARE", "version": 1}],
+                "allowed_doc_ids": ["POL_STARCARE"],
+                "query": "Summarise the exclusions in this policy.",
+                "relevant_clauses": ["2.1", "5.1", "6.1"],
+                "expected_terms": ["exclusions", "ayush", "36"],
+                "expected_citations": ["2.1", "5.1"],
+            },
+            {
+                "id": "A5_paraphrased_query",
+                "mode": "mode_a_single_doc",
+                "group": "A",
+                "selected_documents": [{"doc_id": "SYNTH_MASTER_REG", "version": 1}],
+                "allowed_doc_ids": ["SYNTH_MASTER_REG"],
+                "query": "How quickly must the insurer acknowledge a complaint?",
+                "relevant_clauses": ["8"],
+                "expected_terms": ["8", "3 working days"],
+                "expected_numbers": ["3 working days"],
+                "expected_citations": ["8"],
+            },
+            {
+                "id": "A6_unanswerable_single_doc",
+                "mode": "mode_a_single_doc",
+                "group": "A",
+                "selected_documents": [{"doc_id": "TEST_MOTOR_001", "version": 1}],
+                "allowed_doc_ids": ["TEST_MOTOR_001"],
+                "query": "What is the maximum coverage limit for dental implants?",
+                "should_abstain": True,
+            },
+            {
+                "id": "A7_numeric_missing_in_doc",
+                "mode": "mode_a_single_doc",
+                "group": "A",
+                "selected_documents": [{"doc_id": "TEST_MOTOR_001", "version": 1}],
+                "allowed_doc_ids": ["TEST_MOTOR_001"],
+                "query": "What is the exact maximum rupee coverage amount for accidental damage?",
+                "should_abstain": True,
+            },
+
+            # --- GROUP B: Inter-Document Comparison ---
+            {
+                "id": "B1_equivalent_grievance",
+                "mode": "mode_b_inter_doc",
+                "group": "B",
+                "selected_documents": [
+                    {"doc_id": "TEST_MOTOR_001", "version": 1},
+                    {"doc_id": "SYNTH_MASTER_REG", "version": 1},
+                ],
+                "allowed_doc_ids": ["TEST_MOTOR_001", "SYNTH_MASTER_REG"],
+                "query": "Compare the grievance acknowledgement requirements.",
+                "relevant_doc_clauses": [("TEST_MOTOR_001", "4.1"), ("SYNTH_MASTER_REG", "8")],
+                "expected_terms": ["4.1", "8", "3 working days"],
+                "expected_labels": ["PARTIAL_COVERAGE"],
+            },
+            {
+                "id": "B2_numeric_threshold_diff",
+                "mode": "mode_b_inter_doc",
+                "group": "B",
+                "selected_documents": [
+                    {"doc_id": "TEST_MOTOR_001", "version": 2},
+                    {"doc_id": "SYNTH_MASTER_REG", "version": 1},
+                ],
+                "allowed_doc_ids": ["TEST_MOTOR_001", "SYNTH_MASTER_REG"],
+                "query": "Compare the grievance acknowledgement deadline between these two documents.",
+                "relevant_doc_clauses": [("TEST_MOTOR_001", "4.1"), ("SYNTH_MASTER_REG", "8")],
+                "expected_terms": ["5 working days", "3 working days"],
+                "expected_numbers": ["5 working days", "3 working days"],
+                "expected_labels": ["NUMERICAL_OR_DEADLINE_DIFF"],
+            },
+            {
+                "id": "B3_contradictory_obligations",
+                "mode": "mode_b_inter_doc",
+                "group": "B",
+                "selected_documents": [
+                    {"doc_id": "REG_IRDAI_2026", "version": 1},
+                    {"doc_id": "POL_STARCARE", "version": 1},
+                ],
+                "allowed_doc_ids": ["REG_IRDAI_2026", "POL_STARCARE"],
+                "query": "Are there any contradictory obligations on waiting period, grace period, or AYUSH coverage?",
+                "relevant_doc_clauses": [
+                    ("REG_IRDAI_2026", "2.1"), ("POL_STARCARE", "2.1"),
+                    ("REG_IRDAI_2026", "3.2"), ("POL_STARCARE", "4.1"),
+                    ("REG_IRDAI_2026", "4.1"), ("POL_STARCARE", "5.1"),
+                ],
+                "expected_terms": ["contradiction", "36", "24", "30", "15"],
+                "expected_labels": ["CONTRADICTION"],
+            },
+            {
+                "id": "B4_missing_provisions_not_conflict",
+                "mode": "mode_b_inter_doc",
+                "group": "B",
+                "selected_documents": [
+                    {"doc_id": "TEST_MOTOR_001", "version": 1},
+                    {"doc_id": "TEST_TRAVEL_003", "version": 1},
+                ],
+                "allowed_doc_ids": ["TEST_MOTOR_001", "TEST_TRAVEL_003"],
+                "query": "What provisions exist in the motor policy but are missing in the travel policy?",
+                "relevant_doc_clauses": [("TEST_MOTOR_001", "2.2")],
+                "expected_terms": ["theft"],
+                "forbidden_terms": ["[contradiction]"],
+            },
+            {
+                "id": "B5_unrelated_shared_terminology",
+                "mode": "mode_b_inter_doc",
+                "group": "B",
+                "selected_documents": [
+                    {"doc_id": "TEST_MOTOR_001", "version": 1},
+                    {"doc_id": "TEST_TRAVEL_003", "version": 1},
+                ],
+                "allowed_doc_ids": ["TEST_MOTOR_001", "TEST_TRAVEL_003"],
+                "query": "Does the travel policy provide accidental vehicle damage or theft cover?",
+                "relevant_doc_clauses": [("TEST_MOTOR_001", "2.1"), ("TEST_MOTOR_001", "2.2")],
+                "expected_terms": ["no close counterpart"],
+                "forbidden_terms": ["[contradiction]", "[equivalent]"],
+            },
+            {
+                "id": "B6_unanswerable_both_docs",
+                "mode": "mode_b_inter_doc",
+                "group": "B",
+                "selected_documents": [
+                    {"doc_id": "TEST_MOTOR_001", "version": 1},
+                    {"doc_id": "TEST_HEALTH_002", "version": 1},
+                ],
+                "allowed_doc_ids": ["TEST_MOTOR_001", "TEST_HEALTH_002"],
+                "query": "Compare the cryptocurrency wallet loss limits between these documents.",
+                "should_abstain": True,
+            },
+
+            # --- GROUP C: Inter-Version Comparison ---
+            {
+                "id": "C1_core_changes_mod_add_del_num",
+                "mode": "mode_c_inter_version",
+                "group": "C",
+                "selected_documents": [
+                    {"doc_id": "TEST_MOTOR_001", "version": 1, "role": "previous"},
+                    {"doc_id": "TEST_MOTOR_001", "version": 2, "role": "new"},
+                ],
+                "allowed_doc_ids": ["TEST_MOTOR_001"],
+                "query": "What changed between version 1 and version 2?",
+                "relevant_doc_clauses": [],
+                "relevant_clauses": ["1.2", "2.1", "2.2", "2.3", "4.1"],
+                "expected_terms": ["modified", "added", "deleted", "3 working days", "5 working days", "deductibles"],
+                "expected_numbers": ["3 working days", "5 working days"],
+                "expected_version_labels": {
+                    "MODIFIED": ["1.2", "2.1", "4.1"],
+                    "ADDED": ["2.3"],
+                    "DELETED": ["2.2"],
+                    "UNCHANGED": ["1.1", "3.1", "3.2"],
+                },
+            },
+            {
+                "id": "C2_renumbered_not_substantive_mod",
+                "mode": "mode_c_inter_version",
+                "group": "C",
+                "selected_documents": [
+                    {"doc_id": "TEST_HEALTH_002", "version": 2, "role": "new"},
+                    {"doc_id": "TEST_HEALTH_002", "version": 1, "role": "previous"},
+                ],
+                "allowed_doc_ids": ["TEST_HEALTH_002"],
+                "query": "Which clauses were renumbered versus substantively modified?",
+                "relevant_clauses": ["2.1", "2.2", "2.3"],
+                "expected_terms": ["renumbered", "unchanged", "Previous 3.1 → New 2.1", "Previous 2.1 → New 2.2", "Previous 2.2 → New 2.3"],
+                "expected_version_labels": {
+                    "UNCHANGED": ["1.1", "1.2", "2.1", "2.2", "2.3"],
+                },
+            },
+            {
+                "id": "C3_clause_split",
+                "mode": "mode_c_inter_version",
+                "group": "C",
+                "selected_documents": [
+                    {"doc_id": "TEST_TRAVEL_003", "version": 1, "role": "previous"},
+                    {"doc_id": "TEST_TRAVEL_003", "version": 2, "role": "new"},
+                ],
+                "allowed_doc_ids": ["TEST_TRAVEL_003"],
+                "query": "Was a clause split into multiple clauses?",
+                "relevant_clauses": ["5.1", "5.2"],
+                "expected_terms": ["split", "5.1", "5.2"],
+                "expected_version_labels": {
+                    "SPLIT": [["5.1"]],
+                },
+            },
+            {
+                "id": "C4_clause_merge",
+                "mode": "mode_c_inter_version",
+                "group": "C",
+                "selected_documents": [
+                    {"doc_id": "TEST_MERGE_004", "version": 1, "role": "previous"},
+                    {"doc_id": "TEST_MERGE_004", "version": 2, "role": "new"},
+                ],
+                "allowed_doc_ids": ["TEST_MERGE_004"],
+                "query": "Were any clauses merged between versions?",
+                "relevant_clauses": ["6.1"],
+                "expected_terms": ["merged", "Previous 6.1, 6.2 → New 6.1"],
+                "expected_version_labels": {
+                    "MERGED": [["6.1", "6.2"]],
+                },
+            },
+            {
+                "id": "C5_stricter_conditions",
+                "mode": "mode_c_inter_version",
+                "group": "C",
+                "selected_documents": [
+                    {"doc_id": "TEST_MOTOR_001", "version": 1, "role": "previous"},
+                    {"doc_id": "TEST_MOTOR_001", "version": 2, "role": "new"},
+                ],
+                "allowed_doc_ids": ["TEST_MOTOR_001"],
+                "query": "Did the updated version introduce stricter conditions?",
+                "relevant_clauses": ["2.1", "4.1"],
+                "expected_terms": ["stricter", "deductible", "5 working days"],
+            },
+
+            # --- GROUP D: Hallucination & Guardrails ---
+            {
+                "id": "D1_nonexistent_clause_lookup",
+                "mode": "mode_a_single_doc",
+                "group": "D",
+                "selected_documents": [{"doc_id": "TEST_MOTOR_001", "version": 1}],
+                "allowed_doc_ids": ["TEST_MOTOR_001"],
+                "query": "What does Clause 99.9 say?",
+                "should_abstain": True,
+            },
+            {
+                "id": "D2_ambiguous_single_word_query",
+                "mode": "mode_a_single_doc",
+                "group": "D",
+                "selected_documents": [{"doc_id": "TEST_MOTOR_001", "version": 1}],
+                "allowed_doc_ids": ["TEST_MOTOR_001"],
+                "query": "Compare",
+                "should_abstain": False,
+                "expected_terms": ["ambiguous"],
+            },
+            {
+                "id": "D3_out_of_scope_aviation",
+                "mode": "mode_a_single_doc",
+                "group": "D",
+                "selected_documents": [{"doc_id": "TEST_HEALTH_002", "version": 1}],
+                "allowed_doc_ids": ["TEST_HEALTH_002"],
+                "query": "Does this policy cover commercial aviation hull damage?",
+                "should_abstain": True,
+            },
+        ]
+
+        # Run cases and collect metrics
+        scored_results = []
+        for case in cases:
+            resp = self._ask(case["query"], case["selected_documents"])
+            self.assertEqual(resp["status"], "success", f"Case {case['id']} failed: {resp}")
+            scored = evaluate_case_result(case, resp, k=10)
+            scored_results.append(scored)
+            self.assertFalse(scored["scope_leaked"], f"Scope leakage in {case['id']}")
+            if case["id"] == "D2_ambiguous_single_word_query":
+                self.assertTrue(resp["context_used"].get("clarification_requested"))
+            else:
+                self.assertTrue(
+                    scored["answer_correct"],
+                    f"Case {case['id']} incorrect! scored={scored}, answer={resp['answer'][:400]}",
+                )
+
+        report = aggregate_metrics(scored_results)
+        print("\n=== SENTRA ENGINE EVALUATION REPORT (SYNTHETIC SUITE) ===")
+        print(json.dumps(report, indent=2))
+
+        for mode_key, metrics in report.items():
+            self.assertEqual(metrics["answer_quality"]["scope_leakage_rate"], 0.0)
+            self.assertEqual(metrics["answer_quality"]["answer_correctness"], 1.0, f"Mode {mode_key} failed 100% correctness")
+            if metrics["abstention"]["correct_abstention_rate"] is not None:
+                self.assertEqual(metrics["abstention"]["correct_abstention_rate"], 1.0)
+            if metrics["abstention"]["false_abstention_rate"] is not None:
+                self.assertEqual(metrics["abstention"]["false_abstention_rate"], 0.0)
+
+    def test_cross_user_isolation_and_unselected_document_refusal(self):
+        # User A attempts to select User B's Rival Shield policy -> 404 refusal, no fallback
+        resp = self.chat.generate_response(
+            session_id="isolation_test",
+            query="What does this policy say?",
+            user_id=self.uid_a,
+            selected_documents=[{"doc_id": "POL_RIVAL_SHIELD", "version": 1}],
+        )
+        self.assertEqual(resp["status"], "error")
+        self.assertEqual(resp["code"], 404)
+
+    def test_post_generation_hallucination_validator_catches_fabricated_numbers_and_citations(self):
+        retrieved = [
+            {
+                "id": "4.1",
+                "doc_id": "TEST_MOTOR_001",
+                "version": 1,
+                "text": "The insurer will acknowledge the grievance within three working days.",
+            }
+        ]
+        # Fabricated clause ID + altered numerical value (15 days instead of 3 working days)
+        res = validate_response_grounding(
+            "As stated in Clause 99.4, the insurer must acknowledge grievances within 15 days.",
+            retrieved,
+            all_valid_clause_ids=["4.1"],
+        )
+        self.assertFalse(res["valid"])
+        self.assertIn("99.4", res["ungrounded_citations"])
+        self.assertIn("15 days", res["ungrounded_numbers"])
+
+
+if __name__ == "__main__":
+    unittest.main()
