@@ -8,8 +8,28 @@ to provide highly grounded, hallucination-free answers.
 
 import logging
 import re
+import time
 from typing import Dict, Any, List, Optional, Tuple
 from reasoning.graph_store import driver, NODE_REGULATORY, NODE_POLICY
+
+try:
+    from services.mode_a_orchestrator import (
+        HybridQueryPlanner,
+        assess_retrieval_coverage,
+        build_mode_a_orchestrated_prompt,
+        build_structured_mode_a_response,
+        consolidate_scoped_evidence,
+        validate_mode_a_orchestration,
+    )
+except ImportError:
+    from backend.services.mode_a_orchestrator import (
+        HybridQueryPlanner,
+        assess_retrieval_coverage,
+        build_mode_a_orchestrated_prompt,
+        build_structured_mode_a_response,
+        consolidate_scoped_evidence,
+        validate_mode_a_orchestration,
+    )
 from reasoning.impact_analysis import ImpactAnalyzer
 
 try:
@@ -67,6 +87,7 @@ class ChatService:
         self.version_pipeline = version_pipeline
         self.registry = registry
         self.impact_analyzer = ImpactAnalyzer()
+        self._mode_a_planner = HybridQueryPlanner()
 
     @staticmethod
     def _bound_chat_history(chat_history: Any) -> List[Dict[str, str]]:
@@ -843,8 +864,8 @@ class ChatService:
                     query=query,
                 )
 
-            # Mode B: Explicit two-document comparison
-            if len(resolved_selected_docs) == 2 and len(unique_doc_ids) == 2:
+            # Mode B: Explicit two-document formal comparison / compliance check
+            if query_info.get("mode") == "mode_b_inter_doc" and len(resolved_selected_docs) == 2 and len(unique_doc_ids) == 2:
                 return self._compare_inter_documents(
                     resolved_selected_docs,
                     session_id=session_id,
@@ -854,7 +875,7 @@ class ChatService:
                     query_info=query_info,
                 )
 
-            # Mode A (or multi-doc non-comparison): Scoped RAG strictly over explicitly selected documents
+            # Mode A (single-document or multi-document QA/synthesis): Scoped RAG strictly over explicitly selected documents
             return self._answer_scoped_rag(
                 resolved_selected_docs,
                 session_id=session_id,
@@ -1139,32 +1160,119 @@ class ChatService:
         user_id: Optional[str],
         query_info: Dict[str, Any],
     ) -> Dict[str, Any]:
-        """Mode A (single selected document) or general scoped multi-doc QA with guardrails."""
+        """Mode A (single-document and multi-document QA/synthesis) with hybrid orchestration and guardrails."""
+        total_start = time.perf_counter()
+        llm_calls = 0
+        embedding_calls = 0
+        retrieval_ops = 0
+        adaptive_expanded = False
+
+        try:
+            plan = self._mode_a_planner.plan(
+                query,
+                scoped_docs=scoped_docs,
+                query_info=query_info,
+                llm_client=self.llm,
+                allow_llm=True,
+            )
+        except Exception as exc:
+            logger.warning("Mode A hybrid planner failed; using deterministic fallback: %s", exc)
+            is_single = len({d["doc_id"] for d in scoped_docs}) == 1
+            plan = {
+                "intent": "FACTUAL",
+                "answer_type": "DIRECT_ANSWER",
+                "response_depth": "standard",
+                "document_scope": "single_document" if is_single else "multi_document",
+                "requires_clarification": False,
+                "confidence": 0.5,
+                "sub_questions": [query],
+                "planner_used_llm": False,
+                "needs_graph_context": not is_single,
+                "planner_ms": 0.0,
+            }
+
+        if plan.get("planner_used_llm"):
+            llm_calls += 1
+
+        if plan.get("requires_clarification") and plan.get("intent") == "AMBIGUOUS":
+            clar_msg = query_info.get("clarification_message") or (
+                "Your question is ambiguous across the selected document(s). "
+                "Please clarify which provision, topic, or comparison you want."
+            )
+            return {
+                "status": "success",
+                "session_id": session_id,
+                "answer": clar_msg,
+                "sources": [],
+                "context_used": {
+                    "mode": query_info.get("mode", "mode_a_single_doc"),
+                    "clarification_requested": True,
+                    "explicit_selection": True,
+                    "orchestration_plan": plan,
+                    "selected_documents": [
+                        {"doc_id": d["doc_id"], "version": d["version"], "filename": d["filename"]}
+                        for d in scoped_docs
+                    ],
+                },
+            }
+
+        retrieval_start = time.perf_counter()
         retrieval_query = self._retrieval_query_with_history(query, chat_history)
-        per_doc_k = 8 if query_info.get("is_topic_summary") else 6
-        vector_context, all_clauses_by_key = self._get_scoped_vector_context(
+        if plan.get("response_depth") == "comprehensive" or query_info.get("is_topic_summary"):
+            per_doc_k = 8
+        elif plan.get("response_depth") == "concise" and len(scoped_docs) == 1:
+            per_doc_k = 5
+        else:
+            per_doc_k = 6
+
+        vector_context, all_clauses_by_key, query_vec = self._get_scoped_vector_context(
             scoped_docs,
             retrieval_query,
             user_id=user_id,
             k=per_doc_k,
             return_clause_map=True,
+            return_query_vec=True,
         )
+        retrieval_ops += 1
+        if query_vec is not None:
+            embedding_calls += 1
+
+        # Adaptive bounded expansion: reuse exact same query_vec (zero extra embedding cost)
+        coverage_check = assess_retrieval_coverage(retrieval_query, plan, vector_context, scoped_docs)
+        if coverage_check.get("should_expand") and not query_info.get("is_broad_overview"):
+            expanded_k = min(12, per_doc_k + 4)
+            vector_context, all_clauses_by_key = self._get_scoped_vector_context(
+                scoped_docs,
+                retrieval_query,
+                user_id=user_id,
+                k=expanded_k,
+                return_clause_map=True,
+                precomputed_query_vec=query_vec,
+            )
+            retrieval_ops += 1
+            adaptive_expanded = True
 
         # Expand retrieved clauses with parent headings, neighbours, cross-references, and definitions
         if not query_info.get("is_broad_overview") and vector_context:
             vector_context = expand_clause_context(
                 vector_context,
                 all_clauses_by_key,
-                max_total=max(10, per_doc_k + 4),
+                max_total=max(10, per_doc_k * max(1, min(3, len(scoped_docs))) + 4),
             )
 
-        graph_context = self._get_graph_context(
-            session_id,
-            vector_context,
-            user_id=user_id,
-            query=query,
-            scoped_docs=scoped_docs,
-        )
+        # Avoid Neo4j round-trip unless both policy & regulatory docs are in scope AND regulatory intent detected
+        graph_context: List[Dict[str, Any]] = []
+        if plan.get("needs_graph_context"):
+            graph_context = self._get_graph_context(
+                session_id,
+                vector_context,
+                user_id=user_id,
+                query=query,
+                scoped_docs=scoped_docs,
+            )
+
+        consolidation = consolidate_scoped_evidence(vector_context, scoped_docs, query)
+        retrieval_ms = round((time.perf_counter() - retrieval_start) * 1000.0, 2)
 
         answerability = assess_answerability(
             query,
@@ -1174,6 +1282,7 @@ class ChatService:
             all_doc_clauses_by_key=all_clauses_by_key,
         )
         if not answerability["answerable"]:
+            total_ms = round((time.perf_counter() - total_start) * 1000.0, 2)
             return {
                 "status": "success",
                 "session_id": session_id,
@@ -1187,6 +1296,21 @@ class ChatService:
                     "evidence_strength": "INSUFFICIENT",
                     "abstained": True,
                     "abstention_reason": answerability.get("reason"),
+                    "orchestration_plan": plan,
+                    "orchestration_metrics": {
+                        "total_ms": total_ms,
+                        "planner_ms": plan.get("planner_ms", 0.0),
+                        "retrieval_ms": retrieval_ms,
+                        "generation_ms": 0.0,
+                        "validation_ms": 0.0,
+                        "llm_calls": llm_calls,
+                        "embedding_calls": embedding_calls,
+                        "retrieval_ops": retrieval_ops,
+                        "adaptive_expanded": adaptive_expanded,
+                        "retrieved_clauses_count": len(vector_context),
+                        "consolidated_evidence_count": len(consolidation.get("evidence_items", [])),
+                        "context_chars": consolidation.get("context_chars", 0),
+                    },
                     "selected_documents": [
                         {"doc_id": d["doc_id"], "version": d["version"], "filename": d["filename"]}
                         for d in scoped_docs
@@ -1196,19 +1320,34 @@ class ChatService:
             }
 
         is_single_doc = len({d["doc_id"] for d in scoped_docs}) == 1
-        if is_single_doc:
-            prompt = self._build_single_doc_prompt(
-                query, scoped_docs[0], vector_context, chat_history, is_overview=query_info.get("is_broad_overview", False)
+        try:
+            prompt = build_mode_a_orchestrated_prompt(
+                query=query,
+                plan=plan,
+                scoped_docs=scoped_docs,
+                consolidation=consolidation,
+                graph_context=graph_context,
+                chat_history=chat_history,
             )
-        else:
-            prompt = self._build_rag_prompt(query, vector_context, graph_context, chat_history)
+        except Exception as exc:
+            logger.warning("Orchestrated prompt build failed; falling back to legacy Mode A prompt: %s", exc)
+            if is_single_doc:
+                prompt = self._build_single_doc_prompt(
+                    query, scoped_docs[0], vector_context, chat_history, is_overview=query_info.get("is_broad_overview", False)
+                )
+            else:
+                prompt = self._build_rag_prompt(query, vector_context, graph_context, chat_history)
 
+        gen_start = time.perf_counter()
         try:
             response_text = self.llm.predict(prompt)
+            llm_calls += 1
         except Exception as e:
             logger.error(f"LLM generation failed for explicit document selection: {e}")
             return {"status": "error", "message": "Failed to generate response."}
+        generation_ms = round((time.perf_counter() - gen_start) * 1000.0, 2)
 
+        val_start = time.perf_counter()
         all_valid_ids = [
             getattr(c, "clause_id", None) or (c.get("clause_id") if isinstance(c, dict) else None)
             for clauses in all_clauses_by_key.values()
@@ -1220,8 +1359,33 @@ class ChatService:
             scoped_docs=scoped_docs,
             all_valid_clause_ids=all_valid_ids,
         )
-        response_text = validation["answer"]
+        orch_val = validate_mode_a_orchestration(
+            validation["answer"],
+            plan=plan,
+            consolidation=consolidation,
+            base_validation=validation,
+        )
+        response_text = orch_val["answer"]
         final_strength = validation.get("evidence_strength") or answerability.get("evidence_strength", "STRONG")
+        if orch_val.get("uncovered_sub_questions") and final_strength == "STRONG":
+            final_strength = "PARTIAL"
+        validation_ms = round((time.perf_counter() - val_start) * 1000.0, 2)
+        total_ms = round((time.perf_counter() - total_start) * 1000.0, 2)
+
+        metrics = {
+            "total_ms": total_ms,
+            "planner_ms": plan.get("planner_ms", 0.0),
+            "retrieval_ms": retrieval_ms,
+            "generation_ms": generation_ms,
+            "validation_ms": validation_ms,
+            "llm_calls": llm_calls,
+            "embedding_calls": embedding_calls,
+            "retrieval_ops": retrieval_ops,
+            "adaptive_expanded": adaptive_expanded,
+            "retrieved_clauses_count": len(vector_context),
+            "consolidated_evidence_count": len(consolidation.get("evidence_items", [])),
+            "context_chars": consolidation.get("context_chars", 0),
+        }
 
         sources = []
         for g in graph_context:
@@ -1234,7 +1398,7 @@ class ChatService:
                     "source_doc": imp.get("policy_doc") or imp.get("regulatory_doc"),
                 })
         if not sources:
-            for c in vector_context[:8]:
+            for c in vector_context[:10]:
                 sources.append({
                     "policy_id": f"{c.get('source_doc') or c.get('doc_id')} v{c.get('version', 1)} :: Clause {c.get('id')}",
                     "regulatory_id": c.get("doc_id"),
@@ -1247,37 +1411,33 @@ class ChatService:
                     "section": c.get("section", ""),
                 })
 
-        structured_answer = {
-            "direct_answer": response_text,
-            "supporting_evidence": [
-                {
-                    "clause_id": c.get("id"),
-                    "doc_id": c.get("doc_id"),
-                    "source_doc": c.get("source_doc") or c.get("doc_id"),
-                    "version": c.get("version", 1),
-                    "section": c.get("section", ""),
-                    "excerpt": (c.get("text") or "")[:450],
-                }
-                for c in vector_context[:8]
-            ],
-            "limitations": (
-                answerability.get("reason")
-                if (final_strength in ("PARTIAL", "INSUFFICIENT") or not validation.get("valid", True))
-                else None
-            ),
-        }
+        limitations_text = (
+            answerability.get("reason")
+            if (final_strength in ("PARTIAL", "INSUFFICIENT") or not validation.get("valid", True))
+            else None
+        )
+        structured_answer = build_structured_mode_a_response(
+            answer_text=response_text,
+            plan=plan,
+            consolidation=consolidation,
+            vector_context=vector_context,
+            limitations=limitations_text,
+            metrics=metrics,
+        )
 
         return {
             "status": "success",
             "session_id": session_id,
             "answer": response_text,
-            "sources": sources[:8],
+            "sources": sources[:10],
             "context_used": {
-                "mode": query_info.get("mode", "mode_a_single_doc"),
+                "mode": query_info.get("mode", "mode_a_single_doc" if is_single_doc else "mode_a_multi_doc"),
                 "evidence_strength": final_strength,
                 "grounding_valid": validation.get("valid", True),
                 "ungrounded_citations": validation.get("ungrounded_citations", []),
                 "ungrounded_numbers": validation.get("ungrounded_numbers", []),
+                "orchestration_plan": plan,
+                "orchestration_metrics": metrics,
                 "structured_answer": structured_answer,
                 "vector_results": len(vector_context),
                 "graph_results": len(graph_context),
@@ -1574,17 +1734,21 @@ class ChatService:
         k: int = 4,
         return_clause_map: bool = False,
         include_all_operative: bool = False,
+        precomputed_query_vec: Any = None,
+        return_query_vec: bool = False,
     ):
         """Retrieve and hybrid-rank clauses strictly from explicitly selected documents."""
         if not scoped_docs or not self.version_pipeline or not user_id:
+            if return_clause_map and return_query_vec:
+                return [], {}, None
             return ([], {}) if return_clause_map else []
 
         vm = self.version_pipeline.get_user_version_manager(user_id)
         is_overview = self._is_document_overview_query(query)
 
-        query_vec = None
+        query_vec = precomputed_query_vec
         vector_store = self.session_store.vector_store if self.session_store else None
-        if vector_store and self.embedder and not is_overview and not include_all_operative:
+        if query_vec is None and vector_store and self.embedder and not is_overview and not include_all_operative:
             try:
                 query_vec = self.embedder.embed_query(query)
             except Exception as exc:
@@ -1769,6 +1933,8 @@ class ChatService:
                 seen.add(identity)
                 deduped.append(item)
         final = deduped[:max(8, k * len(scoped_docs))]
+        if return_clause_map and return_query_vec:
+            return final, all_clauses_by_key, query_vec
         return (final, all_clauses_by_key) if return_clause_map else final
 
     def _get_vector_context(

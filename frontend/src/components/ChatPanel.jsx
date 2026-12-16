@@ -56,17 +56,153 @@ function MarkdownFallback({ text }) {
   )
 }
 
+function renderModeABody(text) {
+  if (!text) return null
+  const lines = String(text).split('\n')
+  const blocks = []
+  let i = 0
+
+  while (i < lines.length) {
+    const trimmed = lines[i].trim()
+    // Markdown table block
+    if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+      const tableLines = []
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        tableLines.push(lines[i].trim())
+        i += 1
+      }
+      const parseRow = (row) => row.slice(1, -1).split('|').map((c) => c.trim())
+      if (tableLines.length >= 2) {
+        const headers = parseRow(tableLines[0])
+        const hasSep = /^[:\-\s|]+$/.test(tableLines[1])
+        const bodyRows = tableLines.slice(hasSep ? 2 : 1).map(parseRow)
+        blocks.push(
+          <div key={`tbl-${i}`} style={{ overflowX: 'auto', margin: '6px 0' }}>
+            <table className="rag-table">
+              <thead>
+                <tr>
+                  {headers.map((h, hIdx) => <th key={hIdx}>{h}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {bodyRows.map((row, rIdx) => (
+                  <tr key={rIdx}>
+                    {headers.map((_, cIdx) => <td key={cIdx}>{row[cIdx] || ''}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+        continue
+      }
+    }
+
+    // Ordered step block
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const steps = []
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        steps.push(lines[i].trim().replace(/^\d+\.\s+/, ''))
+        i += 1
+      }
+      blocks.push(
+        <ol key={`ol-${i}`} style={{ margin: '4px 0', paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          {steps.map((s, sIdx) => <li key={sIdx}>{s}</li>)}
+        </ol>
+      )
+      continue
+    }
+
+    if (!trimmed) {
+      blocks.push(<div key={`sp-${i}`} style={{ height: '4px' }} />)
+    } else if (trimmed.startsWith('### ')) {
+      blocks.push(<h4 key={`h4-${i}`} style={{ margin: '6px 0 2px', fontSize: '0.88rem', fontWeight: 600 }}>{trimmed.slice(4)}</h4>)
+    } else if (trimmed.startsWith('## ')) {
+      blocks.push(<h3 key={`h3-${i}`} style={{ margin: '8px 0 4px', fontSize: '0.94rem', fontWeight: 600 }}>{trimmed.slice(3)}</h3>)
+    } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+      blocks.push(
+        <div key={`li-${i}`} style={{ paddingLeft: '14px', position: 'relative' }}>
+          <span style={{ position: 'absolute', left: '2px' }}>•</span>
+          <span>{trimmed.slice(2)}</span>
+        </div>
+      )
+    } else {
+      blocks.push(<p key={`p-${i}`} style={{ margin: 0 }}>{lines[i]}</p>)
+    }
+    i += 1
+  }
+
+  return <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>{blocks}</div>
+}
+
 function ModeAResponse({ message }) {
   const sa = message.structuredAnswer
   if (!sa) {
     return <MarkdownFallback text={message.content} />
   }
+  const hasSections = Array.isArray(sa.sections) && sa.sections.length > 0
+  const scopeSummary = sa.document_scope_summary
+  const docsWith = scopeSummary?.docs_with_evidence || []
+  const docsWithout = scopeSummary?.docs_without_evidence || []
+  const conflicts = Array.isArray(sa.conflicts) ? sa.conflicts : []
+
   return (
     <div>
-      <div className="rag-section">
-        <div className="rag-heading">Direct Answer</div>
-        <MarkdownFallback text={sa.direct_answer || message.content} />
-      </div>
+      {sa.document_scope === 'multi_document' && (docsWith.length > 0 || docsWithout.length > 0) && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px', fontSize: '0.76rem' }}>
+          {docsWith.map((d, idx) => (
+            <span key={`with-${idx}`} className="rag-badge matched" title="Selected document with retrieved evidence">
+              {d.filename || d.doc_id} v{d.version || 1} ({d.clause_count} clauses)
+            </span>
+          ))}
+          {docsWithout.map((d, idx) => (
+            <span key={`without-${idx}`} className="rag-badge neutral" title="Selected document with no relevant clauses retrieved">
+              {d.filename || d.doc_id} v{d.version || 1} (no relevant clauses)
+            </span>
+          ))}
+        </div>
+      )}
+
+      {hasSections ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {sa.sections.map((sec, idx) => (
+            <div key={idx} className="rag-section">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
+                <div className="rag-heading" style={{ marginBottom: 0 }}>{sec.title || 'Answer'}</div>
+                <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                  {Array.isArray(sec.source_docs) && sec.source_docs.map((src, sIdx) => (
+                    <span key={`src-${sIdx}`} className="rag-badge neutral">{src}</span>
+                  ))}
+                  {Array.isArray(sec.citations) && sec.citations.slice(0, 4).map((cid, cIdx) => (
+                    <span key={`cid-${cIdx}`} className="rag-badge neutral">Clause {cid}</span>
+                  ))}
+                </div>
+              </div>
+              {renderModeABody(sec.content)}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="rag-section">
+          <div className="rag-heading">Direct Answer</div>
+          <MarkdownFallback text={sa.direct_answer || message.content} />
+        </div>
+      )}
+
+      {conflicts.length > 0 && (
+        <div className="rag-callout warning" style={{ marginTop: '10px' }}>
+          <div className="rag-heading" style={{ marginBottom: '4px' }}>
+            Cross-Document Differences Detected ({conflicts.length})
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.82rem' }}>
+            {conflicts.map((c, i) => (
+              <div key={i}>
+                • <strong>{c.doc_a} Clause {c.clause_a}</strong> vs <strong>{c.doc_b} Clause {c.clause_b}</strong>: {c.summary}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {sa.limitations && (
         <div className="rag-callout warning" style={{ marginTop: '10px' }}>
@@ -892,7 +1028,7 @@ export default function ChatPanel({ sessionId, userId = 'anonymous' }) {
               <ModeBResponse message={m} />
             ) : m.mode === 'mode_c_inter_version' && m.versionReport ? (
               <ModeCResponse message={m} />
-            ) : m.mode === 'mode_a_single_doc' && m.structuredAnswer ? (
+            ) : (m.mode === 'mode_a_single_doc' || m.mode === 'mode_a_multi_doc') && m.structuredAnswer ? (
               <ModeAResponse message={m} />
             ) : (
               <MarkdownFallback text={m.content} />

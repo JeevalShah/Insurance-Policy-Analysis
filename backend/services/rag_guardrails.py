@@ -254,6 +254,9 @@ _GENERIC_INSURANCE_TERMS = {
     "differ", "describe", "identify", "determine", "check", "specify", "contain",
     "include", "includes", "including", "introduce", "introduced", "provide", "provides",
     "mean", "means", "meaning", "change", "happen", "happened", "occur", "occurred",
+    "across", "these", "those", "both", "all", "selected", "combined", "together",
+    "overall", "collectively", "consolidate", "consolidated", "synthesize", "synthesise",
+    "policies", "documents", "deadlines", "step", "steps", "process", "procedure",
 }
 _GENERIC_INSURANCE_TERMS = {_normalize_token(t) or t for t in _GENERIC_INSURANCE_TERMS} | _GENERIC_INSURANCE_TERMS
 
@@ -364,11 +367,26 @@ def classify_rag_query(
         if len(unique_doc_ids) == 1 and len(selected) == 2:
             mode = "mode_c_inter_version"
         elif len(unique_doc_ids) == 2 and len(selected) >= 2:
-            mode = "mode_b_inter_doc"
-        elif len(selected) == 1:
+            asks_comply = bool(re.search(r"\b(?:comply|complies|compliance|conformance|align(?:ed|s|ment)?)\b", q, re.I))
+            mentions_single_selected = sum(
+                1 for d in selected
+                if (
+                    re.search(r"\b(?:travel|motor|health|personal\s+accident|regulatory|regulation)\b", q, re.I)
+                    and any(
+                        tok in (f"{d.get('filename', '')} {d.get('title', '')} {d.get('doc_type', '')}").casefold()
+                        for tok in re.findall(r"\b(?:travel|motor|health|personal|accident|regulatory|regulation)\b", q, re.I)
+                    )
+                )
+            )
+            asks_doc_provision = bool(re.search(r"\b(?:does|whether)\s+the\s+.+\b(?:provide|cover|include|allow|require)\b", q, re.I))
+            if is_comparison or asks_regulatory or asks_comply or (mentions_single_selected >= 1 and asks_doc_provision):
+                mode = "mode_b_inter_doc"
+            else:
+                mode = "mode_a_multi_doc"
+        elif len(selected) == 1 or len(unique_doc_ids) == 1:
             mode = "mode_a_single_doc"
         else:
-            mode = "mode_b_inter_doc" if is_comparison else "general_compliance"
+            mode = "mode_a_multi_doc"
     elif has_version_pair and doc_id:
         mode = "mode_c_inter_version"
     elif named_docs and len(named_docs) == 2 and is_comparison:

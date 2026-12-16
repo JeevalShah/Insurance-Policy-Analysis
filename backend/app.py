@@ -485,6 +485,8 @@ def _extract_persisted_metadata(context_used):
         "version_report",
         "version_labels",
         "structured_answer",
+        "orchestration_plan",
+        "orchestration_metrics",
     )
     return {k: context_used[k] for k in keep_keys if k in context_used and context_used[k] is not None}
 
