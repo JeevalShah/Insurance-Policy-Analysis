@@ -498,6 +498,214 @@ class TestModeAOrchestration(unittest.TestCase):
         self.assertIn("36 months", resp["answer"])
         self.assertEqual(llm.calls, 1)
 
+    def test_evidence_classification_single_doc_scenarios(self):
+        ev_user, _, _ = self.auth.signup("ev_single_u", "ev_single@sentra.ai", "EvPass123!")
+        ev_uid = ev_user["user_id"]
+
+        # Policy with 1 direct claim acknowledgement clause, 1 related grievance response clause,
+        # 5 completely unrelated clauses (garages, add-ons, total loss, premium receipts, baggage),
+        # plus 2 genuinely contradictory intra-document settlement clauses.
+        clauses = [
+            _clause("1.6", "Claim acknowledgement: The insurer shall acknowledge receipt of every submitted claim within 2 working days.", "Claim Acknowledgement"),
+            _clause("1.7", "Grievance response: Customer complaints and grievances shall be resolved within 15 days of receipt.", "Grievance Redressal"),
+            _clause("2.1", "Claim settlement: The insurer shall settle all approved cashless hospitalisation claims within 15 days of final bills.", "Settlement"),
+            _clause("2.4", "Network garages: Cashless motor repairs are available only at empaneled network garages across listed cities.", "Garages"),
+            _clause("3.1", "Optional add-ons: Zero depreciation add-on cover waives standard deduction on rubber and plastic parts.", "Add-ons"),
+            _clause("4.2", "Constructive total loss: A vehicle is treated as a total loss when repair costs exceed 75 percent of insured declared value.", "Total Loss"),
+            _clause("5.1", "Premium receipts: Electronic premium receipts and tax certificates are issued within 24 hours of payment confirmation.", "Billing"),
+            _clause("6.3", "Baggage delay: Overseas checked-in baggage delay exceeding 12 hours is reimbursed up to USD 500.", "Baggage"),
+            _clause("7.2", "Revised claim settlement: The insurer shall settle all approved cashless hospitalisation claims within 30 days of final bills.", "Settlement"),
+        ]
+        self.vp.process_version_upload(
+            user_id=ev_uid,
+            raw_clauses=clauses,
+            filename="Single_Evidence_Policy.txt",
+            full_text="\n".join(c["text"] for c in clauses),
+            doc_type="policy",
+            explicit_doc_id="DOC_EV_SINGLE",
+        )
+        llm = CountingMockLLM()
+        chat = ChatService(llm, self.session_store, CountingEmbedder(), version_pipeline=self.vp, registry=self.registry)
+
+        # 1. One direct clause + one related deadline clause among many irrelevant clauses
+        resp_ack = chat.generate_response(
+            "sess_ev_single",
+            "What is the claim acknowledgement deadline?",
+            [],
+            user_id=ev_uid,
+            selected_documents=[{"doc_id": "DOC_EV_SINGLE", "version": 1}],
+        )
+        self.assertEqual(resp_ack["status"], "success")
+        sa_ack = resp_ack["context_used"]["structured_answer"]
+        sup_ids = [str(e["clause_id"]) for e in sa_ack["supporting_evidence"]]
+        rel_ids = [str(e["clause_id"]) for e in sa_ack["related_evidence"]]
+
+        self.assertIn("1.6", sup_ids)
+        # Unrelated clauses (garages, add-ons, total loss, premium receipts, baggage) must NEVER enter supporting_evidence
+        for bad_id in ("2.4", "3.1", "4.2", "5.1", "6.3"):
+            self.assertNotIn(bad_id, sup_ids, f"Irrelevant clause {bad_id} leaked into supporting_evidence")
+            self.assertNotIn(bad_id, rel_ids, f"Irrelevant clause {bad_id} leaked into related_evidence")
+        # Related grievance deadline (15 days) must NOT be flagged as contradicting claim acknowledgement (2 days)
+        self.assertEqual(sa_ack["conflicts"], [])
+        if "1.7" in rel_ids:
+            self.assertNotIn("1.7", sup_ids)
+        self.assertEqual(sa_ack["supporting_evidence"][0]["classification"], "DIRECT_SUPPORT")
+
+        # 2. Genuinely contradictory intra-document clauses on the same settlement process
+        resp_conflict = chat.generate_response(
+            "sess_ev_single",
+            "What is the claim settlement timeline for hospitalisation claims?",
+            [],
+            user_id=ev_uid,
+            selected_documents=[{"doc_id": "DOC_EV_SINGLE", "version": 1}],
+        )
+        self.assertEqual(resp_conflict["status"], "success")
+        sa_conf = resp_conflict["context_used"]["structured_answer"]
+        self.assertGreaterEqual(len(sa_conf["conflicts"]), 1)
+        self.assertEqual(sa_conf["conflicts"][0]["conflict_scope"], "intra_document")
+        conf_sup_ids = {str(e["clause_id"]): e["classification"] for e in sa_conf["supporting_evidence"]}
+        self.assertEqual(conf_sup_ids.get("2.1"), "CONTRADICTORY")
+        self.assertEqual(conf_sup_ids.get("7.2"), "CONTRADICTORY")
+
+    def test_evidence_classification_multi_doc_scenarios(self):
+        ev_user, _, _ = self.auth.signup("ev_multi_u", "ev_multi@sentra.ai", "EvMulti123!")
+        ev_uid = ev_user["user_id"]
+
+        multi_fixtures = [
+            (
+                "M_ACK_MOTOR",
+                "Motor Policy V1",
+                [
+                    _clause("M.1", "Claim acknowledgement: The insurer shall acknowledge all motor claim intimations within 2 working days.", "Claim Acknowledgement"),
+                    _clause("M.2", "Network garages: Repairs are covered at authorized garages.", "Garages"),
+                    _clause("M.3", "Emergency dental treatment following a covered accident is covered up to USD 1,000.", "Dental Cover"),
+                    _clause("M.4", "Grace period for annual renewal premium payment is 30 days from due date.", "Renewal"),
+                ],
+            ),
+            (
+                "M_ACK_HEALTH",
+                "Health Policy V1",
+                [
+                    _clause("H.1", "Claim acknowledgement: The insurer shall acknowledge hospitalisation claim filings within 5 working days.", "Claim Acknowledgement"),
+                    _clause("H.2", "Grievance response: Policyholder complaints shall be resolved within 15 days.", "Grievance"),
+                    _clause("H.3", "Emergency dental treatment following an accident is strictly excluded from coverage.", "Dental Exclusion"),
+                    _clause("H.4", "Grace period for annual renewal premium payment is 30 days from due date.", "Renewal"),
+                ],
+            ),
+            (
+                "M_ACK_TRAVEL",
+                "Travel Policy V1",
+                [
+                    _clause("T.1", "Baggage delay exceeding 12 hours abroad is reimbursed up to USD 500.", "Baggage"),
+                    _clause("T.2", "Emergency dental care is provided up to USD 500 abroad.", "Dental Cover"),
+                    _clause("T.3", "Zero depreciation add-on is not applicable to travel plans.", "Add-ons"),
+                ],
+            ),
+            (
+                "M_ACK_PA",
+                "PA Policy V1",
+                [
+                    _clause("P.1", "Claim acknowledgement: All personal accident claim intimations are acknowledged within 2 working days.", "Claim Acknowledgement"),
+                ],
+            ),
+        ]
+        for did, fname, clist in multi_fixtures:
+            self.vp.process_version_upload(
+                user_id=ev_uid,
+                raw_clauses=clist,
+                filename=fname,
+                full_text="\n".join(c["text"] for c in clist),
+                doc_type="policy",
+                explicit_doc_id=did,
+            )
+
+        llm = CountingMockLLM()
+        chat = ChatService(llm, self.session_store, CountingEmbedder(), version_pipeline=self.vp, registry=self.registry)
+
+        # 1. Mixed relevance + different quantities + similar-process distinction across 3 docs:
+        # Motor (2 working days), Health (5 working days + grievance 15 days), Travel (only irrelevant baggage/add-on)
+        resp = chat.generate_response(
+            "sess_ev_multi",
+            "What are the claim acknowledgement deadlines across these documents?",
+            [],
+            user_id=ev_uid,
+            selected_documents=[
+                {"doc_id": "M_ACK_MOTOR", "version": 1},
+                {"doc_id": "M_ACK_HEALTH", "version": 1},
+                {"doc_id": "M_ACK_TRAVEL", "version": 1},
+            ],
+        )
+        self.assertEqual(resp["status"], "success")
+        sa = resp["context_used"]["structured_answer"]
+        self.assertEqual(resp["context_used"]["orchestration_metrics"]["llm_calls"], 1)
+
+        # Travel has no claim acknowledgement clause -> must be reported in docs_without_evidence
+        without_ids = [d["doc_id"] for d in sa["document_scope_summary"]["docs_without_evidence"]]
+        self.assertEqual(without_ids, ["M_ACK_TRAVEL"])
+        # Motor (2 working days) vs Health (5 working days) -> numerical difference detected
+        self.assertTrue(
+            any(c["conflict_type"] == "numerical_difference" and {c["doc_id_a"], c["doc_id_b"]} == {"M_ACK_MOTOR", "M_ACK_HEALTH"} for c in sa["conflicts"])
+        )
+        # Travel baggage/add-on clauses must NOT appear in supporting_evidence
+        sup_docs_clauses = {(e["doc_id"], str(e["clause_id"])) for e in sa["supporting_evidence"]}
+        self.assertIn(("M_ACK_MOTOR", "M.1"), sup_docs_clauses)
+        self.assertIn(("M_ACK_HEALTH", "H.1"), sup_docs_clauses)
+        self.assertNotIn(("M_ACK_TRAVEL", "T.1"), sup_docs_clauses)
+        # Health grievance clause H.2 (15 days) must NOT be falsely flagged against acknowledgement 2/5 days
+        self.assertFalse(any("H.2" in (c["clause_a"], c["clause_b"]) for c in sa["conflicts"]))
+
+        # 2. Identical provisions across documents -> grouped with provenance (corroborated_by)
+        resp_same = chat.generate_response(
+            "sess_ev_multi",
+            "What is the grace period for annual renewal premium payment?",
+            [],
+            user_id=ev_uid,
+            selected_documents=[
+                {"doc_id": "M_ACK_MOTOR", "version": 1},
+                {"doc_id": "M_ACK_HEALTH", "version": 1},
+            ],
+        )
+        sa_same = resp_same["context_used"]["structured_answer"]
+        self.assertEqual(sa_same["conflicts"], [])
+        self.assertTrue(any(e.get("corroborated_by") for e in sa_same["supporting_evidence"]))
+
+        # 3. Different obligation polarities across documents (dental covered vs strictly excluded)
+        resp_pol = chat.generate_response(
+            "sess_ev_multi",
+            "What do these documents say about emergency dental treatment after an accident?",
+            [],
+            user_id=ev_uid,
+            selected_documents=[
+                {"doc_id": "M_ACK_MOTOR", "version": 1},
+                {"doc_id": "M_ACK_HEALTH", "version": 1},
+            ],
+        )
+        sa_pol = resp_pol["context_used"]["structured_answer"]
+        self.assertTrue(any(c["conflict_type"] == "obligation_polarity_conflict" for c in sa_pol["conflicts"]))
+
+        # 4. Relevant evidence in every selected document
+        resp_all = chat.generate_response(
+            "sess_ev_multi",
+            "What are the claim acknowledgement deadlines across these policies?",
+            [],
+            user_id=ev_uid,
+            selected_documents=[
+                {"doc_id": "M_ACK_MOTOR", "version": 1},
+                {"doc_id": "M_ACK_HEALTH", "version": 1},
+                {"doc_id": "M_ACK_PA", "version": 1},
+            ],
+        )
+        sa_all = resp_all["context_used"]["structured_answer"]
+        self.assertEqual(sa_all["document_scope_summary"]["docs_without_evidence"], [])
+        self.assertEqual({d["doc_id"] for d in sa_all["document_scope_summary"]["docs_with_evidence"]}, {"M_ACK_MOTOR", "M_ACK_HEALTH", "M_ACK_PA"})
+
+        # 5. Measure display evidence precision & classification latency
+        print("EVIDENCE QUALITY METRICS:", json.dumps({
+            "ack_3docs": sa["evidence_summary"],
+            "grace_corrob": sa_same["evidence_summary"],
+            "polarity_conflict": sa_pol["evidence_summary"],
+        }, indent=2))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

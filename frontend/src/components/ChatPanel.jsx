@@ -16,8 +16,8 @@ function displayDocType(docType) {
 
 function outcomeBadgeClass(outcome, relationship) {
   const val = (relationship || outcome || '').toUpperCase()
-  if (val === 'CONTRADICTION' || val === 'CONFLICTS_WITH' || val === 'DELETED') return 'conflict'
-  if (val === 'MATCHED' || val === 'EQUIVALENT' || val === 'COMPLIES_WITH' || val === 'WORDING_DIFF_NO_MATERIAL_CHANGE' || val === 'ADDED') return 'matched'
+  if (val === 'CONTRADICTION' || val === 'CONTRADICTORY' || val === 'CONFLICTS_WITH' || val === 'DELETED') return 'conflict'
+  if (val === 'DIRECT_SUPPORT' || val === 'MATCHED' || val === 'EQUIVALENT' || val === 'COMPLIES_WITH' || val === 'WORDING_DIFF_NO_MATERIAL_CHANGE' || val === 'ADDED') return 'matched'
   if (val === 'PARTIAL_MATCH' || val === 'PARTIAL_COVERAGE' || val === 'NUMERICAL_OR_DEADLINE_DIFF' || val === 'DIFFERENT_CONDITIONS' || val === 'MODIFIED' || val === 'SPLIT' || val === 'MERGED') return 'partial'
   if (val === 'NOT_PRESENT_VERIFIED' || val === 'NO_MATCH_FOUND' || val === 'INSUFFICIENT_EVIDENCE') return 'missing'
   return 'neutral'
@@ -145,6 +145,8 @@ function ModeAResponse({ message }) {
   const docsWith = scopeSummary?.docs_with_evidence || []
   const docsWithout = scopeSummary?.docs_without_evidence || []
   const conflicts = Array.isArray(sa.conflicts) ? sa.conflicts : []
+  const supportingEvidence = Array.isArray(sa.supporting_evidence) ? sa.supporting_evidence : []
+  const relatedEvidence = Array.isArray(sa.related_evidence) ? sa.related_evidence : []
 
   return (
     <div>
@@ -192,7 +194,7 @@ function ModeAResponse({ message }) {
       {conflicts.length > 0 && (
         <div className="rag-callout warning" style={{ marginTop: '10px' }}>
           <div className="rag-heading" style={{ marginBottom: '4px' }}>
-            Cross-Document Differences Detected ({conflicts.length})
+            Conflicting Provisions Detected ({conflicts.length})
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.82rem' }}>
             {conflicts.map((c, i) => (
@@ -211,17 +213,55 @@ function ModeAResponse({ message }) {
         </div>
       )}
 
-      {Array.isArray(sa.supporting_evidence) && sa.supporting_evidence.length > 0 && (
-        <details className="rag-details">
-          <summary>Supporting Evidence ({sa.supporting_evidence.length} clause{sa.supporting_evidence.length === 1 ? '' : 's'})</summary>
+      {supportingEvidence.length > 0 && (
+        <div className="rag-section" style={{ marginTop: '10px' }}>
+          <div className="rag-heading">
+            Supporting Evidence ({supportingEvidence.length} clause{supportingEvidence.length === 1 ? '' : 's'})
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            {supportingEvidence.map((ev, i) => {
+              const cls = ev.classification || 'DIRECT_SUPPORT'
+              return (
+                <div key={i} className="rag-callout" style={{ marginBottom: 0 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '3px' }}>
+                    <span style={{ fontSize: '0.76rem', fontWeight: 600 }}>
+                      {ev.source_doc || ev.doc_id} (v{ev.version || 1}) · Clause {ev.clause_id}
+                      {ev.section ? ` · ${ev.section}` : ''}
+                    </span>
+                    <span className={`rag-badge ${cls === 'CONTRADICTORY' ? 'conflict' : 'matched'}`}>
+                      {cls.replace(/_/g, ' ')}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--ink-soft)' }}>{ev.excerpt}</div>
+                  {Array.isArray(ev.corroborated_by) && ev.corroborated_by.length > 0 && (
+                    <div style={{ fontSize: '0.74rem', color: 'var(--muted)', marginTop: '3px' }}>
+                      Also corroborated in: {ev.corroborated_by.map((c) => `${c.source_doc || c.doc_id} v${c.version || 1} Clause ${c.clause_id}`).join(', ')}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {relatedEvidence.length > 0 && (
+        <details className="rag-details" style={{ marginTop: '8px' }}>
+          <summary>Related Context ({relatedEvidence.length} clause{relatedEvidence.length === 1 ? '' : 's'})</summary>
           <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            {sa.supporting_evidence.map((ev, i) => (
+            {relatedEvidence.map((ev, i) => (
               <div key={i} className="rag-callout" style={{ marginBottom: 0 }}>
-                <div style={{ fontSize: '0.76rem', fontWeight: 600, marginBottom: '3px' }}>
-                  {ev.source_doc || ev.doc_id} (v{ev.version || 1}) · Clause {ev.clause_id}
-                  {ev.section ? ` · ${ev.section}` : ''}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '3px' }}>
+                  <span style={{ fontSize: '0.76rem', fontWeight: 600 }}>
+                    {ev.source_doc || ev.doc_id} (v{ev.version || 1}) · Clause {ev.clause_id}
+                    {ev.section ? ` · ${ev.section}` : ''}
+                  </span>
+                  <span className="rag-badge neutral">RELATED CONTEXT</span>
                 </div>
                 <div style={{ fontSize: '0.82rem', color: 'var(--ink-soft)' }}>{ev.excerpt}</div>
+                {ev.classification_reason && (
+                  <div style={{ fontSize: '0.74rem', color: 'var(--muted)', marginTop: '2px' }}>{ev.classification_reason}</div>
+                )}
               </div>
             ))}
           </div>

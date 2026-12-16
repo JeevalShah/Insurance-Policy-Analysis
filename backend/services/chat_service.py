@@ -1271,7 +1271,7 @@ class ChatService:
                 scoped_docs=scoped_docs,
             )
 
-        consolidation = consolidate_scoped_evidence(vector_context, scoped_docs, query)
+        consolidation = consolidate_scoped_evidence(vector_context, scoped_docs, query, plan=plan)
         retrieval_ms = round((time.perf_counter() - retrieval_start) * 1000.0, 2)
 
         answerability = assess_answerability(
@@ -1309,6 +1309,7 @@ class ChatService:
                         "adaptive_expanded": adaptive_expanded,
                         "retrieved_clauses_count": len(vector_context),
                         "consolidated_evidence_count": len(consolidation.get("evidence_items", [])),
+                        "evidence_classification_ms": consolidation.get("evidence_classification_ms", 0.0),
                         "context_chars": consolidation.get("context_chars", 0),
                     },
                     "selected_documents": [
@@ -1378,6 +1379,7 @@ class ChatService:
             "retrieval_ms": retrieval_ms,
             "generation_ms": generation_ms,
             "validation_ms": validation_ms,
+            "evidence_classification_ms": consolidation.get("evidence_classification_ms", 0.0),
             "llm_calls": llm_calls,
             "embedding_calls": embedding_calls,
             "retrieval_ops": retrieval_ops,
@@ -1386,30 +1388,6 @@ class ChatService:
             "consolidated_evidence_count": len(consolidation.get("evidence_items", [])),
             "context_chars": consolidation.get("context_chars", 0),
         }
-
-        sources = []
-        for g in graph_context:
-            for imp in g.get("impacts", []):
-                sources.append({
-                    "policy_id": imp.get("policy_id"),
-                    "regulatory_id": imp.get("regulatory_id") or g.get("regulatory_id"),
-                    "relationship": imp.get("relationship"),
-                    "reasoning": imp.get("reasoning"),
-                    "source_doc": imp.get("policy_doc") or imp.get("regulatory_doc"),
-                })
-        if not sources:
-            for c in vector_context[:10]:
-                sources.append({
-                    "policy_id": f"{c.get('source_doc') or c.get('doc_id')} v{c.get('version', 1)} :: Clause {c.get('id')}",
-                    "regulatory_id": c.get("doc_id"),
-                    "relationship": (c.get("type") or "document").upper(),
-                    "reasoning": (c.get("text") or "")[:220],
-                    "source_doc": c.get("source_doc") or c.get("doc_id"),
-                    "doc_id": c.get("doc_id"),
-                    "version": c.get("version", 1),
-                    "clause_id": c.get("id"),
-                    "section": c.get("section", ""),
-                })
 
         limitations_text = (
             answerability.get("reason")
@@ -1423,6 +1401,48 @@ class ChatService:
             vector_context=vector_context,
             limitations=limitations_text,
             metrics=metrics,
+        )
+
+        # Build concise grounded sources prioritized from direct supporting display evidence
+        sources = []
+        for g in graph_context:
+            for imp in g.get("impacts", []):
+                sources.append({
+                    "policy_id": imp.get("policy_id"),
+                    "regulatory_id": imp.get("regulatory_id") or g.get("regulatory_id"),
+                    "relationship": imp.get("relationship"),
+                    "reasoning": imp.get("reasoning"),
+                    "source_doc": imp.get("policy_doc") or imp.get("regulatory_doc"),
+                })
+        if not sources:
+            display_pool = structured_answer.get("supporting_evidence") or structured_answer.get("related_evidence") or []
+            for ev in display_pool[:10]:
+                sources.append({
+                    "policy_id": f"{ev.get('source_doc') or ev.get('doc_id')} v{ev.get('version', 1)} :: Clause {ev.get('clause_id')}",
+                    "regulatory_id": ev.get("doc_id"),
+                    "relationship": ev.get("classification") or "DIRECT_SUPPORT",
+                    "reasoning": ev.get("excerpt") or "",
+                    "source_doc": ev.get("source_doc") or ev.get("doc_id"),
+                    "doc_id": ev.get("doc_id"),
+                    "version": ev.get("version", 1),
+                    "clause_id": ev.get("clause_id"),
+                    "section": ev.get("section", ""),
+                })
+
+        # Order retrieved_clauses cleanly with direct/generation evidence first while preserving full recall
+        cls_by_key = {}
+        for item in consolidation.get("generation_evidence") or []:
+            lbl = item.get("classification")
+            for src in item.get("sources") or []:
+                cls_by_key[(src.get("doc_id"), src.get("version"), str(src.get("clause_id") or "").casefold())] = lbl
+
+        ordered_retrieved = sorted(
+            vector_context,
+            key=lambda c: (
+                0 if cls_by_key.get((c.get("doc_id"), c.get("version", 1), str(c.get("id") or "").casefold())) in ("CONTRADICTORY", "DIRECT_SUPPORT")
+                else 1 if cls_by_key.get((c.get("doc_id"), c.get("version", 1), str(c.get("id") or "").casefold())) == "RELATED_CONTEXT"
+                else 2
+            ),
         )
 
         return {
@@ -1454,8 +1474,9 @@ class ChatService:
                         "type": c.get("type"),
                         "source_doc": c.get("source_doc"),
                         "section": c.get("section", ""),
+                        "classification": cls_by_key.get((c.get("doc_id"), c.get("version", 1), str(c.get("id") or "").casefold()), "IRRELEVANT"),
                     }
-                    for c in vector_context
+                    for c in ordered_retrieved
                 ],
             },
         }

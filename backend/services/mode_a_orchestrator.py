@@ -61,6 +61,49 @@ INTENT_TO_ANSWER_TYPE: Dict[str, str] = {
     "AMBIGUOUS": "CLARIFICATION",
 }
 
+EVIDENCE_DIRECT_SUPPORT = "DIRECT_SUPPORT"
+EVIDENCE_RELATED_CONTEXT = "RELATED_CONTEXT"
+EVIDENCE_CONTRADICTORY = "CONTRADICTORY"
+EVIDENCE_IRRELEVANT = "IRRELEVANT"
+
+_PROCESS_FACETS: Dict[str, Tuple[str, ...]] = {
+    "acknowledgement": ("acknowledg",),
+    "settlement": ("settl", "disburse", "claim payment", "payout"),
+    "grievance": ("grievanc", "complaint", "ombudsman", "redress"),
+    "notification": ("intimat", "notif", "fir", "police report"),
+    "survey": ("survey", "inspect", "assessor"),
+    "waiting_period": ("waiting period", "pre-existing", "preexisting"),
+    "grace_period": ("grace period",),
+    "cancellation": ("cancel", "refund", "free look"),
+    "renewal": ("renew", "continuity"),
+    "pre_authorisation": ("pre-authori", "preauthori", "cashless"),
+    "evacuation": ("evacuat",),
+    "baggage": ("baggag", "luggage"),
+    "theft": ("theft", "stolen", "burglar"),
+    "garage": ("garage", "workshop"),
+    "total_loss": ("total loss", "constructive total", "salvage"),
+    "add_on": ("add-on", "addon", "zero depreciation"),
+    "premium_receipt": ("premium receipt", "tax certificate"),
+    "exclusion": ("exclu",),
+}
+
+_CLAIM_LIFECYCLE_FACETS = {"acknowledgement", "settlement", "grievance", "notification", "survey", "pre_authorisation"}
+
+_DEFERENCE_RE = re.compile(
+    r"\b(?:subject\s+to\s+clause|except\s+as\s+(?:provided|stated)\s+in\s+clause|"
+    r"notwithstanding\s+clause|as\s+defined\s+in\s+clause)\b",
+    re.IGNORECASE,
+)
+
+
+def _extract_process_facets(text: str) -> set:
+    low = (text or "").casefold()
+    found = set()
+    for facet, markers in _PROCESS_FACETS.items():
+        if any(m in low for m in markers):
+            found.add(facet)
+    return found
+
 _PROCEDURAL_RE = re.compile(
     r"\b(?:how\s+(?:do\s+(?:i|we|you)|to|can\s+(?:i|we|a\s+\w+)|are\s+claims?)|"
     r"steps?\b|procedure\b|process\b|workflow\b|submit(?:ting)?\b|"
@@ -362,22 +405,43 @@ def _text_fingerprint(text: str) -> str:
 
 
 def _detect_clause_conflict(a: Dict[str, Any], b: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """Detect material numerical or polarity contradiction between clauses from different documents."""
-    if not a.get("doc_id") or a.get("doc_id") == b.get("doc_id"):
+    """Detect genuine numerical or obligation conflict (cross-doc or intra-doc) while sparing distinct processes."""
+    doc_a = a.get("doc_id")
+    doc_b = b.get("doc_id")
+    cid_a = str(a.get("id") or "")
+    cid_b = str(b.get("id") or "")
+    if not doc_a or not doc_b:
+        return None
+    if doc_a == doc_b and int(a.get("version") or 1) == int(b.get("version") or 1) and cid_a == cid_b:
         return None
     text_a = a.get("text") or ""
     text_b = b.get("text") or ""
     if not text_a or not text_b:
         return None
 
-    shared = _shared_subject_terms(
-        f"{a.get('section', '')} {text_a}",
-        f"{b.get('section', '')} {text_b}",
-    )
+    same_doc = (doc_a == doc_b and int(a.get("version") or 1) == int(b.get("version") or 1))
+    # Within one document, explicit cross-clause exception/deference qualifiers are exceptions, not conflicts
+    if same_doc and (_DEFERENCE_RE.search(text_a) or _DEFERENCE_RE.search(text_b)):
+        return None
+
+    full_a = f"{a.get('section', '')} {text_a}"
+    full_b = f"{b.get('section', '')} {text_b}"
+    shared = _shared_subject_terms(full_a, full_b)
     if len(shared) < 2:
         return None
 
-    # 1. Numerical mismatch on compatible units with shared subject terms
+    # Clauses governing distinct insurance processes (e.g. acknowledgement vs grievance resolution)
+    # are related context rather than contradictory.
+    facets_a = _extract_process_facets(full_a)
+    facets_b = _extract_process_facets(full_b)
+    if facets_a and facets_b and not (facets_a & facets_b):
+        return None
+
+    conflict_scope = "intra_document" if same_doc else "cross_document"
+    src_a = a.get("source_doc") or doc_a
+    src_b = b.get("source_doc") or doc_b
+
+    # 1. Numerical mismatch on compatible units for the same process/topic
     q_a = extract_quantities(text_a)
     q_b = extract_quantities(text_b)
     for qa in q_a:
@@ -386,43 +450,45 @@ def _detect_clause_conflict(a: Dict[str, Any], b: Dict[str, Any]) -> Optional[Di
                 if abs(float(qa["value"]) - float(qb["value"])) > 1e-6:
                     return {
                         "conflict_type": "numerical_difference",
+                        "conflict_scope": conflict_scope,
                         "shared_topic": ", ".join(sorted(shared)[:4]),
-                        "doc_a": a.get("source_doc") or a.get("doc_id"),
-                        "doc_id_a": a.get("doc_id"),
+                        "doc_a": src_a,
+                        "doc_id_a": doc_a,
                         "version_a": a.get("version", 1),
-                        "clause_a": a.get("id"),
+                        "clause_a": cid_a,
                         "value_a": qa["raw"],
-                        "doc_b": b.get("source_doc") or b.get("doc_id"),
-                        "doc_id_b": b.get("doc_id"),
+                        "doc_b": src_b,
+                        "doc_id_b": doc_b,
                         "version_b": b.get("version", 1),
-                        "clause_b": b.get("id"),
+                        "clause_b": cid_b,
                         "value_b": qb["raw"],
                         "summary": (
-                            f"{a.get('source_doc') or a.get('doc_id')} (Clause {a.get('id')}) specifies "
-                            f"{qa['raw']}, whereas {b.get('source_doc') or b.get('doc_id')} "
-                            f"(Clause {b.get('id')}) specifies {qb['raw']} regarding {', '.join(sorted(shared)[:3])}."
+                            f"{src_a} (Clause {cid_a}) specifies "
+                            f"{qa['raw']}, whereas {src_b} "
+                            f"(Clause {cid_b}) specifies {qb['raw']} regarding {', '.join(sorted(shared)[:3])}."
                         ),
                     }
     if _contradictory_limits(text_a, text_b):
         return {
             "conflict_type": "threshold_conflict",
+            "conflict_scope": conflict_scope,
             "shared_topic": ", ".join(sorted(shared)[:4]),
-            "doc_a": a.get("source_doc") or a.get("doc_id"),
-            "doc_id_a": a.get("doc_id"),
+            "doc_a": src_a,
+            "doc_id_a": doc_a,
             "version_a": a.get("version", 1),
-            "clause_a": a.get("id"),
-            "doc_b": b.get("source_doc") or b.get("doc_id"),
-            "doc_id_b": b.get("doc_id"),
+            "clause_a": cid_a,
+            "doc_b": src_b,
+            "doc_id_b": doc_b,
             "version_b": b.get("version", 1),
-            "clause_b": b.get("id"),
+            "clause_b": cid_b,
             "summary": (
-                f"{a.get('source_doc') or a.get('doc_id')} (Clause {a.get('id')}) and "
-                f"{b.get('source_doc') or b.get('doc_id')} (Clause {b.get('id')}) state differing limits "
+                f"{src_a} (Clause {cid_a}) and "
+                f"{src_b} (Clause {cid_b}) state differing limits "
                 f"for {', '.join(sorted(shared)[:3])}."
             ),
         }
 
-    # 2. Opposite coverage / obligation polarity on overlapping topic
+    # 2. Opposite coverage / obligation polarity on overlapping topic & compatible process
     a_neg = bool(_NEGATIVE_COVERAGE_RE.search(text_a))
     b_neg = bool(_NEGATIVE_COVERAGE_RE.search(text_b))
     a_pos = bool(_POSITIVE_COVERAGE_RE.search(text_a))
@@ -430,31 +496,97 @@ def _detect_clause_conflict(a: Dict[str, Any], b: Dict[str, Any]) -> Optional[Di
     if (a_neg and b_pos and not b_neg) or (b_neg and a_pos and not a_neg):
         return {
             "conflict_type": "obligation_polarity_conflict",
+            "conflict_scope": conflict_scope,
             "shared_topic": ", ".join(sorted(shared)[:4]),
-            "doc_a": a.get("source_doc") or a.get("doc_id"),
-            "doc_id_a": a.get("doc_id"),
+            "doc_a": src_a,
+            "doc_id_a": doc_a,
             "version_a": a.get("version", 1),
-            "clause_a": a.get("id"),
-            "doc_b": b.get("source_doc") or b.get("doc_id"),
-            "doc_id_b": b.get("doc_id"),
+            "clause_a": cid_a,
+            "doc_b": src_b,
+            "doc_id_b": doc_b,
             "version_b": b.get("version", 1),
-            "clause_b": b.get("id"),
+            "clause_b": cid_b,
             "summary": (
                 f"Potential conflict on {', '.join(sorted(shared)[:3])}: "
-                f"{a.get('source_doc') or a.get('doc_id')} (Clause {a.get('id')}) and "
-                f"{b.get('source_doc') or b.get('doc_id')} (Clause {b.get('id')}) express opposing "
+                f"{src_a} (Clause {cid_a}) and "
+                f"{src_b} (Clause {cid_b}) express opposing "
                 "coverage or restriction terms."
             ),
         }
     return None
 
 
+def classify_clause_evidence(
+    clause: Dict[str, Any],
+    query: str,
+    query_subject: set,
+    query_facets: set,
+    contradictory_keys: set,
+    is_broad_summary: bool = False,
+) -> Tuple[str, str]:
+    """Classify a retrieved clause as DIRECT_SUPPORT, RELATED_CONTEXT, CONTRADICTORY, or IRRELEVANT."""
+    cid = str(clause.get("id") or clause.get("clause_id") or "")
+    key = (clause.get("doc_id") or "", int(clause.get("version") or 1), cid.casefold())
+    score = float(clause.get("_retrieval_score") or 0.0)
+    sig = clause.get("_retrieval_signals") or {}
+    is_expanded = bool(clause.get("_context_expanded"))
+    full_text = f"{clause.get('section', '')} {clause.get('text', '')}"
+    clause_facets = _extract_process_facets(full_text)
+    clause_tokens = set(_tokens(full_text))
+
+    if key in contradictory_keys:
+        return EVIDENCE_CONTRADICTORY, "Conflicts with another relevant provision on the same process or obligation."
+
+    if sig.get("explicit_reference"):
+        return EVIDENCE_DIRECT_SUPPORT, "Explicitly referenced clause identifier."
+
+    subj_hits = len(query_subject & clause_tokens) if query_subject else 0
+    subj_ratio = (subj_hits / max(1, len(query_subject))) if query_subject else 0.0
+    facet_match = bool(query_facets & clause_facets) if query_facets else False
+
+    # Broad whole-policy summary/overview without a narrow process filter keeps primary hits as direct support
+    if is_broad_summary and not query_facets and not query_subject:
+        if is_expanded:
+            return EVIDENCE_RELATED_CONTEXT, "Surrounding section or neighbor context for broad summary."
+        if score >= 0.12 or not is_expanded:
+            return EVIDENCE_DIRECT_SUPPORT, "Representative operative clause for summary/overview."
+
+    # Narrow/process-targeted query: separate same-process direct support from adjacent-process context vs unrelated noise
+    if query_facets and clause_facets and not facet_match:
+        adjacent = bool(
+            (query_facets & _CLAIM_LIFECYCLE_FACETS)
+            and (clause_facets & _CLAIM_LIFECYCLE_FACETS)
+        )
+        if is_expanded or (adjacent and (subj_hits >= 1 or score >= 0.15)):
+            return EVIDENCE_RELATED_CONTEXT, "Adjacent lifecycle process or surrounding context; not a direct match for asked process."
+        if subj_hits == 0:
+            return EVIDENCE_IRRELEVANT, f"Unrelated domain/process ({', '.join(sorted(clause_facets))})."
+        return EVIDENCE_RELATED_CONTEXT, "Mentions related topic terms but governs a different obligation or process."
+
+    # Strong match on process facet or query subject
+    if not is_expanded and (
+        facet_match
+        or (query_subject and (subj_ratio >= 0.5 or (subj_hits >= 1 and score >= 0.3)))
+        or (not query_subject and not query_facets and score >= 0.35)
+    ):
+        return EVIDENCE_DIRECT_SUPPORT, "Matches queried process/subject terms directly."
+
+    if is_expanded or facet_match or subj_hits >= 1 or score >= 0.25:
+        if is_expanded:
+            return EVIDENCE_RELATED_CONTEXT, f"Expanded context ({clause.get('_expansion_reason') or 'neighbor/definition'})."
+        return EVIDENCE_RELATED_CONTEXT, "Partially overlaps query context without independently establishing the answer."
+
+    return EVIDENCE_IRRELEVANT, "Low query-subject overlap and not contextually linked to direct support."
+
+
 def consolidate_scoped_evidence(
     vector_context: Sequence[Dict[str, Any]],
     scoped_docs: Sequence[Dict[str, Any]],
     query: str,
+    plan: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Deduplicate identical provisions while preserving provenance, differences, and conflicts."""
+    """Classify, deduplicate, preserve provenance, detect conflicts, and separate generation vs display evidence."""
+    cls_start = time.perf_counter()
     docs_by_key: Dict[Tuple[str, int], Dict[str, Any]] = {}
     for d in scoped_docs:
         docs_by_key[(d["doc_id"], int(d.get("version") or 1))] = d
@@ -465,32 +597,86 @@ def consolidate_scoped_evidence(
         clauses_by_doc.setdefault(key, []).append(c)
 
     query_subject = set(_tokens(query)) - _GENERIC_INSURANCE_TERMS
+    query_facets = _extract_process_facets(query)
+    is_broad_summary = bool(
+        (plan or {}).get("intent") in ("SUMMARIZATION", "CROSS_DOCUMENT_SYNTHESIS")
+        and not query_facets
+        and len(query_subject) <= 1
+    )
+
+    # First identify relevant candidates to avoid wasting conflict scans on unrelated noise
+    pre_relevant: List[Tuple[Dict[str, Any], str]] = []
+    for c in vector_context[:16]:
+        label, _ = classify_clause_evidence(
+            c, query, query_subject, query_facets, set(), is_broad_summary=is_broad_summary
+        )
+        if label != EVIDENCE_IRRELEVANT:
+            pre_relevant.append((c, label))
+    if not pre_relevant:
+        pre_relevant = [(c, EVIDENCE_RELATED_CONTEXT) for c in vector_context[:10]]
+    has_pre_direct = any(lbl == EVIDENCE_DIRECT_SUPPORT for _, lbl in pre_relevant)
+
+    # Detect conflicts (both cross-doc and intra-doc) anchored in directly relevant provisions
+    conflicts: List[Dict[str, Any]] = []
+    seen_conflict_pairs = set()
+    contradictory_keys = set()
+    for i in range(len(pre_relevant)):
+        a, lbl_a = pre_relevant[i]
+        for j in range(i + 1, len(pre_relevant)):
+            b, lbl_b = pre_relevant[j]
+            if has_pre_direct and lbl_a != EVIDENCE_DIRECT_SUPPORT and lbl_b != EVIDENCE_DIRECT_SUPPORT:
+                continue
+            pair_key = tuple(sorted([
+                f"{a.get('doc_id')}::{a.get('version')}::{a.get('id')}",
+                f"{b.get('doc_id')}::{b.get('version')}::{b.get('id')}",
+            ]))
+            if pair_key in seen_conflict_pairs:
+                continue
+            conflict = _detect_clause_conflict(a, b)
+            if conflict:
+                seen_conflict_pairs.add(pair_key)
+                conflicts.append(conflict)
+                contradictory_keys.add((a.get("doc_id") or "", int(a.get("version") or 1), str(a.get("id") or "").casefold()))
+                contradictory_keys.add((b.get("doc_id") or "", int(b.get("version") or 1), str(b.get("id") or "").casefold()))
+                if len(conflicts) >= 5:
+                    break
+        if len(conflicts) >= 5:
+            break
+
+    # Classify every retrieved clause using conflict awareness
+    classified_clauses: List[Tuple[Dict[str, Any], str, str]] = []
+    irrelevant_count = 0
+    for c in vector_context:
+        label, reason = classify_clause_evidence(
+            c, query, query_subject, query_facets, contradictory_keys, is_broad_summary=is_broad_summary
+        )
+        if label == EVIDENCE_IRRELEVANT:
+            irrelevant_count += 1
+        classified_clauses.append((c, label, reason))
+
+    # Determine which selected docs contributed relevant (direct/contradictory, or contextual fallback) evidence
     docs_with_evidence: List[Dict[str, Any]] = []
     docs_without_evidence: List[Dict[str, Any]] = []
     relevant_doc_keys = set()
     for key, spec in docs_by_key.items():
-        hits = clauses_by_doc.get(key, [])
-        # Consider query-relevant hits vs context-expanded or unrelated low-score hits
-        primary_hits = []
-        for h in hits:
-            if h.get("_context_expanded") and float(h.get("_retrieval_score") or 0.0) < 0.12:
-                continue
-            if query_subject:
-                hit_tokens = set(_tokens(f"{h.get('section', '')} {h.get('text', '')}"))
-                sig = h.get("_retrieval_signals") or {}
-                if not (query_subject & hit_tokens) and float(h.get("_retrieval_score") or 0.0) < 0.35 and not sig.get("explicit_reference"):
-                    continue
-            primary_hits.append(h)
+        doc_classified = [(c, lbl, rsn) for c, lbl, rsn in classified_clauses if (c.get("doc_id") or "", int(c.get("version") or 1)) == key]
+        direct_or_conflict = [c for c, lbl, _ in doc_classified if lbl in (EVIDENCE_DIRECT_SUPPORT, EVIDENCE_CONTRADICTORY)]
+        non_irrel = [c for c, lbl, _ in doc_classified if lbl != EVIDENCE_IRRELEVANT]
 
-        if primary_hits:
+        # When query asks a specific facet/subject, require at least one direct/contradictory hit (or contextual hit when broad)
+        active_hits = direct_or_conflict if (query_facets or query_subject) else non_irrel
+        if not active_hits and non_irrel and len(docs_by_key) == 1:
+            active_hits = non_irrel
+
+        if active_hits:
             relevant_doc_keys.add(key)
             docs_with_evidence.append({
                 "doc_id": spec["doc_id"],
                 "filename": spec.get("filename") or spec["doc_id"],
                 "version": int(spec.get("version") or 1),
                 "doc_type": spec.get("doc_type", "policy"),
-                "clause_count": len(primary_hits),
-                "top_score": round(max(float(h.get("_retrieval_score") or 0.0) for h in primary_hits), 3),
+                "clause_count": len(active_hits),
+                "top_score": round(max(float(h.get("_retrieval_score") or 0.0) for h in active_hits), 3),
             })
         else:
             docs_without_evidence.append({
@@ -500,13 +686,27 @@ def consolidate_scoped_evidence(
                 "doc_type": spec.get("doc_type", "policy"),
             })
 
-    # Group strictly identical provisions across documents, never merging different quantities.
-    # If at least one selected document matched the query subject, exclude zero-relevance noise from unrelated docs.
+    # Order generation evidence: DIRECT_SUPPORT / CONTRADICTORY first, then RELATED_CONTEXT; drop IRRELEVANT
+    # (fallback cleanly if every single clause was IRRELEVANT so answerability/overview never breaks)
+    rank_order = {
+        EVIDENCE_CONTRADICTORY: 0,
+        EVIDENCE_DIRECT_SUPPORT: 1,
+        EVIDENCE_RELATED_CONTEXT: 2,
+        EVIDENCE_IRRELEVANT: 3,
+    }
+    ordered_classified = sorted(
+        classified_clauses,
+        key=lambda tup: (rank_order.get(tup[1], 3), -float(tup[0].get("_retrieval_score") or 0.0)),
+    )
+
+    has_non_irrelevant = any(lbl != EVIDENCE_IRRELEVANT for _, lbl, _ in ordered_classified)
     grouped: List[Dict[str, Any]] = []
     fp_index: Dict[Tuple[str, Tuple[Tuple[str, float, str], ...]], int] = {}
-    for c in vector_context:
+    for c, label, reason in ordered_classified:
+        if has_non_irrelevant and label == EVIDENCE_IRRELEVANT:
+            continue
         doc_key = (c.get("doc_id") or "", int(c.get("version") or 1))
-        if relevant_doc_keys and doc_key not in relevant_doc_keys:
+        if relevant_doc_keys and doc_key not in relevant_doc_keys and label == EVIDENCE_IRRELEVANT:
             continue
         text = (c.get("text") or "").strip()
         if not text:
@@ -526,6 +726,10 @@ def consolidate_scoped_evidence(
             sig = (source_ref["doc_id"], source_ref["version"], source_ref["clause_id"])
             if sig not in existing_ids:
                 item["sources"].append(source_ref)
+            # Promote classification priority if merged item has stronger role
+            if rank_order.get(label, 3) < rank_order.get(item["classification"], 3):
+                item["classification"] = label
+                item["classification_reason"] = reason
         else:
             fp_index[fp] = len(grouped)
             grouped.append({
@@ -534,34 +738,20 @@ def consolidate_scoped_evidence(
                 "quantities": extract_quantities(text),
                 "sources": [source_ref],
                 "score": float(c.get("_retrieval_score") or 0.0),
+                "classification": label,
+                "classification_reason": reason,
             })
 
-    # Detect cross-doc conflicts/differences bounded across retrieved clauses
-    conflicts: List[Dict[str, Any]] = []
-    seen_conflict_pairs = set()
-    active_list = list(vector_context[:14])
-    for i in range(len(active_list)):
-        for j in range(i + 1, len(active_list)):
-            a = active_list[i]
-            b = active_list[j]
-            if a.get("doc_id") == b.get("doc_id"):
-                continue
-            pair_key = tuple(sorted([
-                f"{a.get('doc_id')}::{a.get('id')}",
-                f"{b.get('doc_id')}::{b.get('id')}",
-            ]))
-            if pair_key in seen_conflict_pairs:
-                continue
-            conflict = _detect_clause_conflict(a, b)
-            if conflict:
-                seen_conflict_pairs.add(pair_key)
-                conflicts.append(conflict)
-                if len(conflicts) >= 5:
-                    break
-        if len(conflicts) >= 5:
-            break
+    direct_display_items = [
+        g for g in grouped
+        if g["classification"] in (EVIDENCE_DIRECT_SUPPORT, EVIDENCE_CONTRADICTORY)
+    ]
+    related_display_items = [
+        g for g in grouped
+        if g["classification"] == EVIDENCE_RELATED_CONTEXT
+    ]
 
-    # Build concise consolidated prompt context block
+    # Build concise consolidated prompt context block with role labels
     lines: List[str] = []
     if len(docs_by_key) > 1:
         present_names = [f"{d['filename']} (v{d['version']})" for d in docs_with_evidence]
@@ -571,21 +761,32 @@ def consolidate_scoped_evidence(
             lines.append(f"Selected documents with NO relevant evidence retrieved for this query: {', '.join(missing_names)}")
         lines.append("")
 
-    for idx, item in enumerate(grouped[:12], start=1):
+    for item in grouped[:12]:
         src_labels = [
             f"{s['source_doc']} v{s['version']} | Clause {s['clause_id']}"
             + (f" | {s['section']}" if s.get("section") else "")
             for s in item["sources"]
         ]
         corrob = " [CORROBORATED]" if len({s["doc_id"] for s in item["sources"]}) > 1 else ""
-        lines.append(f"- [{'; '.join(src_labels)}{corrob}] {item['text']}")
+        role_tag = (
+            " [CONFLICT]" if item["classification"] == EVIDENCE_CONTRADICTORY
+            else " [RELATED CONTEXT]" if item["classification"] == EVIDENCE_RELATED_CONTEXT
+            else ""
+        )
+        lines.append(f"- [{'; '.join(src_labels)}{corrob}{role_tag}] {item['text']}")
 
     formatted_context = "\n".join(lines).strip()
     conflicts_context = ""
     if conflicts:
         conflicts_context = "\n".join(f"- {conf['summary']}" for conf in conflicts)
+    evidence_cls_ms = round((time.perf_counter() - cls_start) * 1000.0, 2)
     return {
         "evidence_items": grouped,
+        "generation_evidence": grouped,
+        "direct_display_items": direct_display_items,
+        "related_display_items": related_display_items,
+        "irrelevant_filtered_count": irrelevant_count,
+        "evidence_classification_ms": evidence_cls_ms,
         "conflicts": conflicts,
         "docs_with_evidence": docs_with_evidence,
         "docs_without_evidence": docs_without_evidence,
@@ -701,7 +902,7 @@ SCOPE & GROUNDING RULES:
 
 RESPONSE STRUCTURE ({intent} -> {answer_type}):
 {guidance}
-{("MULTI-DOCUMENT CONFLICTS / DIFFERENCES TO ADDRESS:\n" + consolidation["conflicts_context"] + "\n") if consolidation.get("conflicts_context") else ""}
+{("DETECTED CONFLICTS / DIFFERENCES TO ADDRESS:\n" + consolidation["conflicts_context"] + "\n") if consolidation.get("conflicts_context") else ""}
 DOCUMENT CLAUSE CONTEXT:
 {consolidation.get("formatted_context", "")}
 {graph_block}
@@ -812,7 +1013,7 @@ def validate_mode_a_orchestration(
     conflicts = consolidation.get("conflicts") or []
     adjusted_answer = text
     notes: List[str] = []
-    if conflicts and plan.get("document_scope") == "multi_document":
+    if conflicts:
         lower_ans = text.casefold()
         unmentioned = [
             c for c in conflicts
@@ -820,9 +1021,8 @@ def validate_mode_a_orchestration(
             or str(c.get("clause_b") or "").casefold() not in lower_ans
         ]
         if unmentioned:
-            notes.append(
-                "Cross-document difference note: " + unmentioned[0]["summary"]
-            )
+            label = "Difference note: " if plan.get("document_scope") == "single_document" else "Cross-document difference note: "
+            notes.append(label + unmentioned[0]["summary"])
 
     missing_docs = consolidation.get("docs_without_evidence") or []
     if len(docs_with_ev) >= 1 and missing_docs and plan.get("document_scope") == "multi_document":
@@ -854,6 +1054,32 @@ def validate_mode_a_orchestration(
     }
 
 
+def _format_display_evidence_item(grouped_item: Dict[str, Any]) -> Dict[str, Any]:
+    primary = grouped_item["primary"]
+    sources = grouped_item.get("sources") or []
+    corroborated_by = [
+        {
+            "doc_id": s.get("doc_id"),
+            "source_doc": s.get("source_doc") or s.get("doc_id"),
+            "version": s.get("version", 1),
+            "clause_id": s.get("clause_id"),
+            "section": s.get("section", ""),
+        }
+        for s in sources[1:]
+    ]
+    return {
+        "clause_id": primary.get("id"),
+        "doc_id": primary.get("doc_id"),
+        "source_doc": primary.get("source_doc") or primary.get("doc_id"),
+        "version": primary.get("version", 1),
+        "section": primary.get("section", ""),
+        "excerpt": (primary.get("text") or "")[:450],
+        "classification": grouped_item.get("classification", EVIDENCE_DIRECT_SUPPORT),
+        "classification_reason": grouped_item.get("classification_reason", ""),
+        **({"corroborated_by": corroborated_by} if corroborated_by else {}),
+    }
+
+
 def build_structured_mode_a_response(
     answer_text: str,
     plan: Dict[str, Any],
@@ -862,8 +1088,45 @@ def build_structured_mode_a_response(
     limitations: Optional[str],
     metrics: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """Build backward-compatible structured_answer payload enriched with orchestrated sections."""
+    """Build structured_answer separating concise supporting_evidence from expandable related_evidence."""
     sections = _parse_markdown_sections(answer_text, plan.get("answer_type", "DIRECT_ANSWER"), consolidation)
+    cited_cf = {cid.casefold() for cid in extract_explicit_clause_refs(answer_text)}
+
+    direct_items = list(consolidation.get("direct_display_items") or [])
+    related_items = list(consolidation.get("related_display_items") or [])
+
+    # Sort direct/contradictory display evidence so cited and contradictory provisions appear first
+    def _display_sort_key(item: Dict[str, Any]) -> Tuple[int, int, float]:
+        is_cited = any(str(s.get("clause_id") or "").casefold() in cited_cf for s in item.get("sources", []))
+        is_conflict = item.get("classification") == EVIDENCE_CONTRADICTORY
+        return (0 if is_cited else 1, 0 if is_conflict else 1, -float(item.get("score") or 0.0))
+
+    direct_items.sort(key=_display_sort_key)
+    related_items.sort(key=_display_sort_key)
+
+    # Concise display support: direct + contradictory items only; fallback to cited related context only if empty
+    if direct_items:
+        supporting_evidence = [_format_display_evidence_item(it) for it in direct_items[:8]]
+    elif related_items:
+        supporting_evidence = [_format_display_evidence_item(it) for it in related_items[:4]]
+        related_items = related_items[4:]
+    else:
+        supporting_evidence = [
+            {
+                "clause_id": c.get("id"),
+                "doc_id": c.get("doc_id"),
+                "source_doc": c.get("source_doc") or c.get("doc_id"),
+                "version": c.get("version", 1),
+                "section": c.get("section", ""),
+                "excerpt": (c.get("text") or "")[:450],
+                "classification": EVIDENCE_DIRECT_SUPPORT,
+                "classification_reason": "Fallback retrieved evidence.",
+            }
+            for c in vector_context[:4]
+        ]
+
+    related_evidence = [_format_display_evidence_item(it) for it in related_items[:6]]
+
     return {
         "direct_answer": answer_text,
         "intent": plan.get("intent", "FACTUAL"),
@@ -876,17 +1139,16 @@ def build_structured_mode_a_response(
             "docs_with_evidence": consolidation.get("docs_with_evidence", []),
             "docs_without_evidence": consolidation.get("docs_without_evidence", []),
         },
-        "supporting_evidence": [
-            {
-                "clause_id": c.get("id"),
-                "doc_id": c.get("doc_id"),
-                "source_doc": c.get("source_doc") or c.get("doc_id"),
-                "version": c.get("version", 1),
-                "section": c.get("section", ""),
-                "excerpt": (c.get("text") or "")[:450],
-            }
-            for c in vector_context[:10]
-        ],
+        "supporting_evidence": supporting_evidence,
+        "related_evidence": related_evidence,
+        "evidence_summary": {
+            "generation_evidence_count": len(consolidation.get("generation_evidence") or []),
+            "direct_support_count": sum(1 for g in direct_items if g.get("classification") == EVIDENCE_DIRECT_SUPPORT),
+            "contradictory_count": sum(1 for g in direct_items if g.get("classification") == EVIDENCE_CONTRADICTORY),
+            "related_context_count": len(related_evidence),
+            "irrelevant_filtered_count": int(consolidation.get("irrelevant_filtered_count") or 0),
+            "evidence_classification_ms": float(consolidation.get("evidence_classification_ms") or 0.0),
+        },
         "limitations": limitations,
         "metrics": metrics,
     }
