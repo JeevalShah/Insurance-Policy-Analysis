@@ -801,13 +801,220 @@ def _pair_similarity(
     return min(1.0, combined)
 
 
+def _unstemmed_meaningful_terms(text: str, title: str = "") -> List[str]:
+    """Extract clean, unstemmed English content words (never truncated stems) for human-readable explanations."""
+    raw = re.findall(r"[A-Za-z][A-Za-z\-]{2,}", f"{title} {text}".casefold())
+    seen = set()
+    cleaned: List[str] = []
+    generic = _BOILERPLATE_SUBJECT_STOPWORDS | {
+        "the", "and", "for", "with", "that", "this", "from", "into", "where",
+        "when", "which", "such", "other", "than", "also", "more", "most",
+        "each", "every", "same", "related", "general", "stated", "based",
+        "time", "date", "period", "days", "hours", "months", "years", "working",
+        "calendar", "eligible", "covered", "cover", "covering",
+    }
+    for word in raw:
+        w = word.strip("-")
+        if len(w) <= 3 or w in generic:
+            continue
+        if w not in seen:
+            seen.add(w)
+            cleaned.append(w)
+    return cleaned
+
+
+def _extract_clean_clause_body(clause: Any) -> str:
+    text = str(_get(clause, "text") or "").strip()
+    cid = _clause_id_of(clause)
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    if not lines:
+        return ""
+    if len(lines) > 1:
+        body = " ".join(lines[1:])
+    else:
+        body = lines[0]
+        if cid:
+            body = re.sub(
+                rf"^(?:clause\s+|section\s+|regulation\s+|rule\s+)?{re.escape(cid)}[\s:.\-\)]+",
+                "",
+                body,
+                flags=re.IGNORECASE,
+            ).strip()
+    return " ".join(body.split())
+
+
+def resolve_comparison_intent(
+    doc_a_meta: Optional[Dict[str, Any]],
+    doc_b_meta: Optional[Dict[str, Any]],
+    query: str = "",
+) -> Dict[str, Any]:
+    """Determine comparison direction: regulatory_to_policy vs symmetric_doc_comparison."""
+    meta_a = doc_a_meta or {}
+    meta_b = doc_b_meta or {}
+    type_a = str(meta_a.get("doc_type") or "policy").strip().casefold()
+    type_b = str(meta_b.get("doc_type") or "policy").strip().casefold()
+
+    def _looks_regulatory(meta: Dict[str, Any], dtype: str) -> bool:
+        if dtype == "regulatory":
+            return True
+        name = " ".join(str(meta.get(k) or "") for k in ("filename", "title", "doc_id")).casefold()
+        return any(tok in name for tok in ("regulation", "master_reg", "irdai", "statutory", "circular_master"))
+
+    reg_a = _looks_regulatory(meta_a, type_a)
+    reg_b = _looks_regulatory(meta_b, type_b)
+
+    name_a = str(meta_a.get("filename") or meta_a.get("title") or meta_a.get("doc_id") or "Document A")
+    name_b = str(meta_b.get("filename") or meta_b.get("title") or meta_b.get("doc_id") or "Document B")
+
+    q = (query or "").strip()
+    asks_compliance_direction = bool(re.search(
+        r"\b(?:comply|complies|compliant|compliance|violat\w*|conform\w*|authoritative|gap|gaps)\b",
+        q,
+        re.IGNORECASE,
+    ))
+    explicit_against = bool(re.search(r"\b(?:against|with\s+respect\s+to|under)\b", q, re.IGNORECASE))
+
+    if reg_a and not reg_b:
+        return {
+            "intent": "regulatory_to_policy",
+            "authoritative_side": "a",
+            "evaluated_side": "b",
+            "authoritative_doc": name_a,
+            "evaluated_doc": name_b,
+            "clarification_needed": False,
+            "clarification_message": None,
+        }
+    if reg_b and not reg_a:
+        return {
+            "intent": "regulatory_to_policy",
+            "authoritative_side": "b",
+            "evaluated_side": "a",
+            "authoritative_doc": name_b,
+            "evaluated_doc": name_a,
+            "clarification_needed": False,
+            "clarification_message": None,
+        }
+    if asks_compliance_direction and not explicit_against and not (reg_a or reg_b):
+        return {
+            "intent": "ambiguous_direction",
+            "authoritative_side": None,
+            "evaluated_side": None,
+            "authoritative_doc": None,
+            "evaluated_doc": None,
+            "clarification_needed": True,
+            "clarification_message": (
+                f"Both selected documents ({name_a} and {name_b}) appear to be of the same type ({type_a}). "
+                f"Please clarify whether you want a symmetric comparison or which document should serve as the "
+                f"authoritative baseline."
+            ),
+        }
+    return {
+        "intent": "symmetric_doc_comparison",
+        "authoritative_side": None,
+        "evaluated_side": None,
+        "authoritative_doc": None,
+        "evaluated_doc": None,
+        "clarification_needed": False,
+        "clarification_message": None,
+    }
+
+
 def _extract_obligation_summary(text: str) -> List[str]:
     obligations: List[str] = []
-    for m in re.finditer(r"([^.!?]*\b(?:shall\s+not|must\s+not|may\s+not|shall|must|should|required\s+to|may)\b[^.!?]*)", text or "", re.I):
+    for m in re.finditer(r"([^.!?]*\b(?:shall\s+not|must\s+not|may\s+not|shall|must|should|required\s+to|will|covers?|may)\b[^.!?]*)", text or "", re.I):
         snippet = " ".join(m.group(1).split())
         if snippet and snippet not in obligations:
-            obligations.append(snippet[:180])
+            obligations.append(snippet[:200])
     return obligations[:3]
+
+
+def _build_substantive_pair_explanation(
+    clause_a: Dict[str, Any],
+    clause_b: Dict[str, Any],
+    label: str,
+    outcome: str,
+    num_diffs: List[str],
+    contradiction_reasons: List[str],
+    cond_diff: List[str],
+    name_a: str = "Document A",
+    name_b: str = "Document B",
+) -> Tuple[str, List[str]]:
+    """Build concise, plain-English, text-grounded comparison explanations (zero raw stems)."""
+    cid_a = _clause_id_of(clause_a) or "?"
+    cid_b = _clause_id_of(clause_b) or "?"
+    title_a = _extract_clause_title(clause_a) or f"Clause {cid_a}"
+    title_b = _extract_clause_title(clause_b) or f"Clause {cid_b}"
+    body_a = _extract_clean_clause_body(clause_a)
+    body_b = _extract_clean_clause_body(clause_b)
+    ob_a = (_extract_obligation_summary(body_a) or [body_a[:170]])[0].rstrip(".")
+    ob_b = (_extract_obligation_summary(body_b) or [body_b[:170]])[0].rstrip(".")
+
+    differences: List[str] = []
+    if contradiction_reasons:
+        differences.extend(contradiction_reasons)
+    if num_diffs:
+        differences.append(
+            f"Numerical threshold or deadline difference between {name_a} Clause {cid_a} and "
+            f"{name_b} Clause {cid_b}: {'; '.join(num_diffs)}."
+        )
+    if cond_diff:
+        differences.append(
+            f"Different qualifying conditions or exceptions apply ({', '.join(cond_diff[:4])})."
+        )
+
+    words_a = _unstemmed_meaningful_terms(body_a, title_a)
+    words_b = _unstemmed_meaningful_terms(body_b, title_b)
+    roots_a = {_normalize_token(w) or w for w in words_a}
+    roots_b = {_normalize_token(w) or w for w in words_b}
+    extra_a = [w for w in words_a if (_normalize_token(w) or w) not in roots_b][:5]
+    extra_b = [w for w in words_b if (_normalize_token(w) or w) not in roots_a][:5]
+
+    if label == "EQUIVALENT":
+        summary = f"{name_a} Clause {cid_a} ({title_a}) and {name_b} Clause {cid_b} ({title_b}) state substantively equivalent requirements."
+    elif label == "WORDING_DIFF_NO_MATERIAL_CHANGE":
+        summary = (
+            f"{name_a} Clause {cid_a} ({title_a}) and {name_b} Clause {cid_b} ({title_b}) align materially "
+            f"with minor differences in phrasing."
+        )
+    elif label == "CONTRADICTION":
+        summary = (
+            f"{name_a} Clause {cid_a} ({title_a}) states: \"{ob_a}\". {name_b} Clause {cid_b} ({title_b}) "
+            f"states: \"{ob_b}\". Conflict: {' '.join(contradiction_reasons)}"
+            + (f" Numerical discrepancy: {'; '.join(num_diffs)}." if num_diffs else "")
+        )
+    elif label == "NUMERICAL_OR_DEADLINE_DIFF":
+        summary = (
+            f"Both {name_a} Clause {cid_a} ({title_a}) and {name_b} Clause {cid_b} ({title_b}) govern the same topic "
+            f"but specify different numerical values or deadlines ({'; '.join(num_diffs)})."
+        )
+    elif label in ("PARTIAL_COVERAGE", "DIFFERENT_CONDITIONS"):
+        detail_parts: List[str] = []
+        if extra_a:
+            detail_parts.append(
+                f"{name_a} Clause {cid_a} addresses additional elements ({', '.join(extra_a)}) not explicitly stated in {name_b} Clause {cid_b}"
+            )
+        if extra_b:
+            detail_parts.append(
+                f"{name_b} Clause {cid_b} specifies additional terms ({', '.join(extra_b)}) not stated in {name_a} Clause {cid_a}"
+            )
+        if detail_parts and not differences:
+            differences.append("; ".join(detail_parts) + ".")
+        elif detail_parts:
+            differences.append(detail_parts[0] + ".")
+        summary = (
+            f"{name_a} Clause {cid_a} ({title_a}) states: \"{ob_a}\". "
+            f"{name_b} Clause {cid_b} ({title_b}) states: \"{ob_b}\". "
+            f"This indicates partial coverage or differing scope, subject to verification of any cross-referenced clauses."
+        )
+    elif outcome == OUTCOME_INSUFFICIENT_EVIDENCE:
+        summary = (
+            f"Weak or ambiguous textual overlap between {name_a} Clause {cid_a} ({title_a}) and "
+            f"{name_b} Clause {cid_b} ({title_b}); cannot confirm compliance or equivalence without verification."
+        )
+    else:
+        summary = f"{name_a} Clause {cid_a} and {name_b} Clause {cid_b} address distinct provisions."
+
+    return summary, differences
 
 
 def analyze_cross_document_pair(
@@ -815,8 +1022,10 @@ def analyze_cross_document_pair(
     clause_b: Dict[str, Any],
     dom_a: str = "",
     dom_b: str = "",
+    name_a: str = "Document A",
+    name_b: str = "Document B",
 ) -> Dict[str, Any]:
-    """Classify semantic/obligational comparison outcome and outcome level between two clauses."""
+    """Classify semantic/obligational comparison outcome separately from retrieval similarity."""
     text_a = str(_get(clause_a, "text") or "")
     text_b = str(_get(clause_b, "text") or "")
     title_a = _extract_clause_title(clause_a)
@@ -836,9 +1045,12 @@ def analyze_cross_document_pair(
         for qb in q_b:
             if qa["unit"] == qb["unit"] and qa["value"] != qb["value"]:
                 if _shared_subject_terms(qa["context"], qb["context"]) or _shared_subject_terms(text_a, text_b):
-                    num_diffs.append(f"{qa['raw']} vs {qb['raw']}")
+                    diff_entry = f"{qa['raw']} vs {qb['raw']}"
+                    if diff_entry not in num_diffs:
+                        num_diffs.append(diff_entry)
 
-    sim = _pair_similarity(
+    # 1. Candidate similarity (nomination signal only)
+    candidate_sim = _pair_similarity(
         text_a,
         text_b,
         str(_get(clause_a, "section") or ""),
@@ -849,11 +1061,44 @@ def analyze_cross_document_pair(
         dom_b=dom_b,
     )
 
+    # 2. Independent semantic relevance check over clause contents
+    subj_a = _subject_tokens(text_a, title_a)
+    subj_b = _subject_tokens(text_b, title_b)
+    shared_concepts = sorted(subj_a & subj_b)
+    t_toks_a = _subject_tokens("", title_a) if title_a else set()
+    t_toks_b = _subject_tokens("", title_b) if title_b else set()
+    shared_title_concepts = sorted(t_toks_a & t_toks_b)
+    same_specific_domain = bool(dom_a in _PRODUCT_DOMAINS and dom_a == dom_b)
+    cross_domain_conflict = bool(dom_a in _PRODUCT_DOMAINS and dom_b in _PRODUCT_DOMAINS and dom_a != dom_b)
+
+    is_semantically_relevant = (
+        not cross_domain_conflict
+        and (
+            len(shared_title_concepts) >= 1
+            or len(shared_concepts) >= 2
+            or (same_specific_domain and len(shared_concepts) >= 1 and candidate_sim >= 0.25)
+        )
+        and (candidate_sim >= 0.22 or len(shared_title_concepts) >= 1)
+    )
+
+    if cross_domain_conflict:
+        relevance_reason = f"Distinct product domains ({dom_a} vs {dom_b})."
+    elif is_semantically_relevant:
+        unstemmed_shared = [
+            w for w in _unstemmed_meaningful_terms(text_a, title_a)
+            if (_normalize_token(w) or w) in set(shared_concepts)
+        ]
+        concept_preview = ", ".join(unstemmed_shared[:5]) if unstemmed_shared else "shared subject matter"
+        relevance_reason = f"Both clauses address overlapping domain/subject matter ({concept_preview})."
+    else:
+        relevance_reason = "Insufficient shared domain concepts between the two clauses."
+
+    # 3. Evidence-supported classification from actual clause text (decoupled from candidate_sim alone)
     neg_a = bool(_NEGATIVE_MANDATE.search(text_a))
     neg_b = bool(_NEGATIVE_MANDATE.search(text_b))
     pos_a = bool(_POSITIVE_MANDATE.search(text_a))
     pos_b = bool(_POSITIVE_MANDATE.search(text_b))
-    if sim >= 0.28 and ((neg_a and pos_b) or (neg_b and pos_a)):
+    if is_semantically_relevant and ((neg_a and pos_b) or (neg_b and pos_a)):
         contradiction_reasons.append("Opposing positive and negative obligations/exclusions on the same subject.")
 
     cond_a = sorted({m.group(0).casefold() for m in _CONDITION_MARKER_RE.finditer(text_a)})
@@ -865,70 +1110,62 @@ def analyze_cross_document_pair(
 
     norm_a = " ".join(_tokens(text_a, include_numbers=True))
     norm_b = " ".join(_tokens(text_b, include_numbers=True))
+    words_a = _unstemmed_meaningful_terms(text_a, title_a)
+    words_b = _unstemmed_meaningful_terms(text_b, title_b)
+    roots_a = {_normalize_token(w) or w for w in words_a}
+    roots_b = {_normalize_token(w) or w for w in words_b}
+    material_scope_gap = (
+        len(roots_a - roots_b) >= 4
+        or len(roots_b - roots_a) >= 4
+        or (len(obligations_a) != len(obligations_b) and candidate_sim < 0.75)
+    )
 
-    substantive_differences: List[str] = []
-    if contradiction_reasons:
-        substantive_differences.extend(contradiction_reasons)
-    if num_diffs:
-        substantive_differences.append("Different limits/thresholds/deadlines: " + ", ".join(num_diffs))
-    if cond_diff:
-        substantive_differences.append("Differing conditions/exceptions/qualifiers: " + ", ".join(cond_diff[:5]))
-
-    # Check if one clause covers materially fewer specific concepts than the other
-    subj_a = _subject_tokens(text_a, title_a)
-    subj_b = _subject_tokens(text_b, title_b)
-    unmatched_subj_a = sorted(subj_a - subj_b)
-    unmatched_subj_b = sorted(subj_b - subj_a)
-    if len(unmatched_subj_a) >= 4 and len(subj_a) > len(subj_b) * 1.4:
-        substantive_differences.append(
-            f"Document A imposes additional requirements/scope not detailed in Document B ({', '.join(unmatched_subj_a[:5])})."
-        )
-    elif len(unmatched_subj_b) >= 4 and len(subj_b) > len(subj_a) * 1.4:
-        substantive_differences.append(
-            f"Document B includes additional details/conditions not present in Document A ({', '.join(unmatched_subj_b[:5])})."
-        )
-
-    if contradiction_reasons:
+    if not is_semantically_relevant:
+        if 0.17 <= candidate_sim < 0.25:
+            label = "INSUFFICIENT_EVIDENCE"
+            outcome = OUTCOME_INSUFFICIENT_EVIDENCE
+        else:
+            label = "UNRELATED"
+            outcome = OUTCOME_NO_MATCH_FOUND
+    elif contradiction_reasons:
         label = "CONTRADICTION"
         outcome = OUTCOME_PARTIAL_MATCH
-        summary = " ".join(contradiction_reasons)
     elif num_diffs:
         label = "NUMERICAL_OR_DEADLINE_DIFF"
         outcome = OUTCOME_PARTIAL_MATCH
-        summary = "Different numerical threshold(s)/deadline(s): " + ", ".join(num_diffs)
     elif norm_a == norm_b:
         label = "EQUIVALENT"
         outcome = OUTCOME_MATCHED
-        summary = "Substantively identical provision."
-    elif cond_diff and sim >= 0.30:
-        label = "PARTIAL_COVERAGE" if len(text_a) != len(text_b) else "DIFFERENT_CONDITIONS"
+    elif cond_diff or material_scope_gap or candidate_sim < 0.68:
+        label = "DIFFERENT_CONDITIONS" if (cond_diff and not material_scope_gap) else "PARTIAL_COVERAGE"
         outcome = OUTCOME_PARTIAL_MATCH
-        summary = f"Similar topic but differing conditions/exceptions ({', '.join(cond_diff[:4])})."
-    elif sim >= 0.68 and not substantive_differences:
+    else:
         label = "WORDING_DIFF_NO_MATERIAL_CHANGE"
         outcome = OUTCOME_MATCHED
-        summary = "Materially equivalent wording with minor phrasing differences."
-    elif sim >= 0.28:
-        label = "PARTIAL_COVERAGE"
-        outcome = OUTCOME_PARTIAL_MATCH
-        summary = (
-            substantive_differences[0]
-            if substantive_differences
-            else "Addresses overlapping topic with partial or differing scope."
-        )
-    elif sim >= 0.16:
-        label = "INSUFFICIENT_EVIDENCE"
-        outcome = OUTCOME_INSUFFICIENT_EVIDENCE
-        summary = "Weak topical overlap; cannot reliably establish match or absence without verification."
-    else:
-        label = "UNRELATED"
-        outcome = OUTCOME_NO_MATCH_FOUND
-        summary = "Distinct provisions."
+
+    summary, substantive_differences = _build_substantive_pair_explanation(
+        clause_a,
+        clause_b,
+        label=label,
+        outcome=outcome,
+        num_diffs=num_diffs,
+        contradiction_reasons=contradiction_reasons,
+        cond_diff=cond_diff,
+        name_a=name_a,
+        name_b=name_b,
+    )
 
     return {
         "label": label,
         "outcome": outcome,
-        "similarity": round(sim, 3),
+        "similarity": round(candidate_sim, 3),
+        "retrieval_similarity": round(candidate_sim, 3),
+        "semantic_relevance": {
+            "relevant": is_semantically_relevant,
+            "reason": relevance_reason,
+            "shared_concept_count": len(shared_concepts),
+        },
+        "classification_basis": f"{relevance_reason} Classified as {outcome} ({label}) from clause obligations, conditions, and quantities.",
         "numerical_differences": num_diffs,
         "contradiction_reasons": contradiction_reasons,
         "substantive_differences": substantive_differences,
@@ -1000,6 +1237,7 @@ def build_cross_document_alignment(
     doc_b_type = str((doc_b_meta or {}).get("doc_type") or (full_b[0].get("type") if full_b else "policy"))
     name_a = str((doc_a_meta or {}).get("filename") or (doc_a_meta or {}).get("title") or (doc_a_meta or {}).get("doc_id") or "Document A")
     name_b = str((doc_b_meta or {}).get("filename") or (doc_b_meta or {}).get("title") or (doc_b_meta or {}).get("doc_id") or "Document B")
+    direction_info = resolve_comparison_intent(doc_a_meta, doc_b_meta, query=query)
 
     range_map_a = extract_domain_range_map(full_a)
     range_map_b = extract_domain_range_map(full_b)
@@ -1024,7 +1262,7 @@ def build_cross_document_alignment(
     pool_a = full_a[:max_clauses_per_doc] if has_full_a else eval_a
     pool_b = full_b[:max_clauses_per_doc] if has_full_b else eval_b
 
-    # Annotate applicability and domain for eval sets & verification pools
+    # Annotate applicability and domain for full docs, eval sets & verification pools
     def _annotate(items: List[Dict[str, Any]], src_dom: str, tgt_dom: str, src_type: str, rmap: Dict[str, str]):
         applicable: List[Dict[str, Any]] = []
         not_applicable: List[Dict[str, Any]] = []
@@ -1050,6 +1288,8 @@ def build_cross_document_alignment(
                 not_applicable.append(enriched)
         return applicable, not_applicable
 
+    app_full_a, not_app_full_a = _annotate(full_a, doc_a_domain, doc_b_domain, doc_a_type, range_map_a)
+    app_full_b, not_app_full_b = _annotate(full_b, doc_b_domain, doc_a_domain, doc_b_type, range_map_b)
     app_eval_a, not_app_a = _annotate(eval_a, doc_a_domain, doc_b_domain, doc_a_type, range_map_a)
     app_eval_b, not_app_b = _annotate(eval_b, doc_b_domain, doc_a_domain, doc_b_type, range_map_b)
     app_pool_a, _ = _annotate(pool_a, doc_a_domain, doc_b_domain, doc_a_type, range_map_a)
@@ -1060,7 +1300,8 @@ def build_cross_document_alignment(
     search_b = app_pool_b if has_full_b else app_eval_b
     search_a = app_pool_a if has_full_a else app_eval_a
 
-    # Score candidate pairs sorted by similarity descending so best correspondence wins cleanly
+    # Score candidate pairs sorted by similarity descending so candidate selection nominates strong & wording-variant pairs,
+    # while analyze_cross_document_pair determines final semantic relevance and classification independently of raw score.
     candidate_pairs: List[Tuple[float, int, int, Dict[str, Any], Dict[str, Any]]] = []
     for idx_a, ca in enumerate(app_eval_a):
         title_a = _extract_clause_title(ca)
@@ -1075,7 +1316,7 @@ def build_cross_document_alignment(
                 dom_a=ca.get("_domain", ""),
                 dom_b=cb.get("_domain", ""),
             )
-            if sim >= 0.25:
+            if sim >= 0.22:
                 candidate_pairs.append((sim, idx_a, idx_b, ca, cb))
 
     candidate_pairs.sort(key=lambda row: -row[0])
@@ -1087,7 +1328,9 @@ def build_cross_document_alignment(
         cb_key = str(cb.get("id") or cb.get("clause_id") or idx_b).casefold()
         if idx_a in used_a or cb_key in used_b_ids:
             continue
-        analysis = analyze_cross_document_pair(ca, cb, dom_a=ca.get("_domain", ""), dom_b=cb.get("_domain", ""))
+        analysis = analyze_cross_document_pair(
+            ca, cb, dom_a=ca.get("_domain", ""), dom_b=cb.get("_domain", ""), name_a=name_a, name_b=name_b
+        )
         if analysis["outcome"] in (OUTCOME_MATCHED, OUTCOME_PARTIAL_MATCH):
             used_a.add(idx_a)
             used_b_ids.add(cb_key)
@@ -1098,8 +1341,7 @@ def build_cross_document_alignment(
                 "outcome": analysis["outcome"],
             })
 
-    # If retrieval-only missed a match in eval_b that exists in app_eval_b, we already searched search_b (full pool_b);
-    # now also check any remaining clauses in app_eval_b that weren't matched to A against full pool_a!
+    # Reverse verification pass for remaining clauses in app_eval_b against full pool_a
     matched_a_ids = {str(p["clause_a"].get("id") or "").casefold() for p in pairs}
     extra_pairs_from_b: List[Tuple[float, int, int, Dict[str, Any], Dict[str, Any]]] = []
     for idx_b, cb in enumerate(app_eval_b):
@@ -1121,7 +1363,7 @@ def build_cross_document_alignment(
                 dom_a=ca.get("_domain", ""),
                 dom_b=cb.get("_domain", ""),
             )
-            if sim >= 0.25:
+            if sim >= 0.22:
                 extra_pairs_from_b.append((sim, idx_a, idx_b, ca, cb))
 
     extra_pairs_from_b.sort(key=lambda row: -row[0])
@@ -1130,7 +1372,9 @@ def build_cross_document_alignment(
         cb_key = str(cb.get("id") or cb.get("clause_id") or idx_b).casefold()
         if ca_key in matched_a_ids or cb_key in used_b_ids:
             continue
-        analysis = analyze_cross_document_pair(ca, cb, dom_a=ca.get("_domain", ""), dom_b=cb.get("_domain", ""))
+        analysis = analyze_cross_document_pair(
+            ca, cb, dom_a=ca.get("_domain", ""), dom_b=cb.get("_domain", ""), name_a=name_a, name_b=name_b
+        )
         if analysis["outcome"] in (OUTCOME_MATCHED, OUTCOME_PARTIAL_MATCH):
             matched_a_ids.add(ca_key)
             used_b_ids.add(cb_key)
@@ -1183,7 +1427,7 @@ def build_cross_document_alignment(
         elif not complete_b_examined and best_sim >= 0.17:
             outcome = OUTCOME_INSUFFICIENT_EVIDENCE
             reason = (
-                f"Borderline similarity ({round(best_sim, 3)}) under incomplete retrieval prevents "
+                f"Weak textual overlap ({round(best_sim, 3)}) under incomplete retrieval prevents "
                 f"definitive determination against {name_b}; requires verification."
             )
         elif complete_b_examined:
@@ -1230,7 +1474,7 @@ def build_cross_document_alignment(
         elif not complete_a_examined and best_sim >= 0.17:
             outcome = OUTCOME_INSUFFICIENT_EVIDENCE
             reason = (
-                f"Borderline similarity ({round(best_sim, 3)}) under incomplete retrieval prevents "
+                f"Weak textual overlap ({round(best_sim, 3)}) under incomplete retrieval prevents "
                 f"definitive determination against {name_a}; requires verification."
             )
         elif complete_a_examined:
@@ -1246,7 +1490,7 @@ def build_cross_document_alignment(
         item["_best_candidate_sim"] = round(best_sim, 3)
         only_b.append(item)
 
-    # Build unified, machine-readable comparison_results & coverage summary
+    # Unified machine-readable comparison_results
     comparison_results: List[Dict[str, Any]] = []
     for p in pairs:
         ca, cb, an = p["clause_a"], p["clause_b"], p["analysis"]
@@ -1262,6 +1506,11 @@ def build_cross_document_alignment(
             "counterpart_clause_id": cb.get("id"),
             "counterpart_domain": cb.get("_domain"),
             "similarity": an["similarity"],
+            "retrieval_similarity": an["retrieval_similarity"],
+            "semantic_relevance": an["semantic_relevance"],
+            "classification_basis": an["classification_basis"],
+            "numerical_differences": an.get("numerical_differences", []),
+            "contradiction_reasons": an.get("contradiction_reasons", []),
             "summary": an["summary"],
             "substantive_differences": an.get("substantive_differences", []),
             "obligations_a": an.get("obligations_a", []),
@@ -1273,9 +1522,13 @@ def build_cross_document_alignment(
         })
 
     for ca in only_a:
+        is_pol_extra = (
+            direction_info["intent"] == "regulatory_to_policy"
+            and direction_info["evaluated_side"] == "a"
+        )
         comparison_results.append({
             "outcome": ca["_comparison_outcome"],
-            "relationship": ca["_comparison_outcome"],
+            "relationship": "POLICY_ADDITIONAL_PROVISION" if is_pol_extra else ca["_comparison_outcome"],
             "source_doc": name_a,
             "source_doc_id": ca.get("doc_id"),
             "source_clause_id": ca.get("id"),
@@ -1283,14 +1536,19 @@ def build_cross_document_alignment(
             "counterpart_doc": name_b,
             "counterpart_doc_id": (doc_b_meta or {}).get("doc_id"),
             "counterpart_clause_id": None,
+            "policy_additional_only": is_pol_extra,
             "verification_scope": ca.get("_verification_scope"),
             "summary": ca.get("_absence_reason"),
         })
 
     for cb in only_b:
+        is_pol_extra = (
+            direction_info["intent"] == "regulatory_to_policy"
+            and direction_info["evaluated_side"] == "b"
+        )
         comparison_results.append({
             "outcome": cb["_comparison_outcome"],
-            "relationship": cb["_comparison_outcome"],
+            "relationship": "POLICY_ADDITIONAL_PROVISION" if is_pol_extra else cb["_comparison_outcome"],
             "source_doc": name_b,
             "source_doc_id": cb.get("doc_id"),
             "source_clause_id": cb.get("id"),
@@ -1298,6 +1556,7 @@ def build_cross_document_alignment(
             "counterpart_doc": name_a,
             "counterpart_doc_id": (doc_a_meta or {}).get("doc_id"),
             "counterpart_clause_id": None,
+            "policy_additional_only": is_pol_extra,
             "verification_scope": cb.get("_verification_scope"),
             "summary": cb.get("_absence_reason"),
         })
@@ -1336,9 +1595,11 @@ def build_cross_document_alignment(
     insufficient_count = sum(
         1 for item in (only_a + only_b) if item["_comparison_outcome"] == OUTCOME_INSUFFICIENT_EVIDENCE
     )
-    not_applicable_domain_count = sum(1 for item in (not_app_a + not_app_b) if item.get("_is_operative", True))
-    not_applicable_structural_count = sum(1 for item in (not_app_a + not_app_b) if not item.get("_is_operative", True))
-    not_applicable_count = len(not_app_a) + len(not_app_b)
+    not_app_source_a = not_app_full_a if has_full_a else not_app_a
+    not_app_source_b = not_app_full_b if has_full_b else not_app_b
+    not_applicable_domain_count = sum(1 for item in (not_app_source_a + not_app_source_b) if item.get("_is_operative", True))
+    not_applicable_structural_count = sum(1 for item in (not_app_source_a + not_app_source_b) if not item.get("_is_operative", True))
+    not_applicable_count = len(not_app_source_a) + len(not_app_source_b)
     unmatched_count = not_present_verified_count + no_match_found_count
     needs_verification_count = no_match_found_count + insufficient_count
 
@@ -1347,11 +1608,42 @@ def build_cross_document_alignment(
     total_a_n = len(full_a) if has_full_a else len(norm_ret_a)
     total_b_n = len(full_b) if has_full_b else len(norm_ret_b)
 
+    # Strict mathematical consistency: applicable_clauses == evaluated_clauses + unevaluated_clauses
+    app_total_a = len(app_full_a) if has_full_a else len(app_eval_a)
+    app_total_b = len(app_full_b) if has_full_b else len(app_eval_b)
+    eval_app_a = len(app_eval_a)
+    eval_app_b = len(app_eval_b)
+    uneval_a = max(0, app_total_a - eval_app_a)
+    uneval_b = max(0, app_total_b - eval_app_b)
+    applicable_total = app_total_a + app_total_b
+    evaluated_total = eval_app_a + eval_app_b
+    unevaluated_total = uneval_a + uneval_b
+
+    if evaluated_total == 0:
+        completeness_status = "INCOMPLETE"
+    elif unevaluated_total == 0 and no_match_found_count == 0 and complete_a_examined and complete_b_examined:
+        completeness_status = "COMPLETE"
+    else:
+        completeness_status = "PARTIAL"
+
     coverage = {
         "doc_a_domain": doc_a_domain,
         "doc_b_domain": doc_b_domain,
+        "comparison_intent": direction_info["intent"],
+        "authoritative_doc": direction_info.get("authoritative_doc"),
+        "evaluated_doc": direction_info.get("evaluated_doc"),
         "total_clauses_a": total_a_n,
         "total_clauses_b": total_b_n,
+        "applicable_clauses_a": app_total_a,
+        "applicable_clauses_b": app_total_b,
+        "applicable_clauses": applicable_total,
+        "evaluated_clauses_a": eval_app_a,
+        "evaluated_clauses_b": eval_app_b,
+        "evaluated_clauses": evaluated_total,
+        "unevaluated_clauses_a": uneval_a,
+        "unevaluated_clauses_b": uneval_b,
+        "unevaluated_clauses": unevaluated_total,
+        "unevaluated_applicable_clauses": unevaluated_total,
         "retrieved_candidates_a": ret_a_n,
         "retrieved_candidates_b": ret_b_n,
         "retrieved_candidates": ret_a_n + ret_b_n,
@@ -1373,6 +1665,7 @@ def build_cross_document_alignment(
         "needs_verification_count": needs_verification_count,
         "complete_document_a_examined": complete_a_examined,
         "complete_document_b_examined": complete_b_examined,
+        "overall_comparison_completeness": completeness_status,
         "comparison_mode": comparison_mode,
         "verification_scope": f"{scope_a_desc}; {scope_b_desc}.",
     }
@@ -1385,8 +1678,161 @@ def build_cross_document_alignment(
         "not_applicable_b": not_app_b,
         "comparison_results": comparison_results,
         "coverage": coverage,
+        "direction_info": direction_info,
         "evaluated_clauses_a": app_eval_a,
         "evaluated_clauses_b": app_eval_b,
+    }
+
+
+def build_structured_comparison_report(
+    alignment: Dict[str, Any],
+    doc_a_meta: Optional[Dict[str, Any]] = None,
+    doc_b_meta: Optional[Dict[str, Any]] = None,
+    graph_context: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """Single source of truth for highlights, specific comparisons, numerical discrepancies, missing provisions, conclusion, and grounded paths."""
+    name_a = str((doc_a_meta or {}).get("filename") or (doc_a_meta or {}).get("title") or (doc_a_meta or {}).get("doc_id") or "Document A")
+    name_b = str((doc_b_meta or {}).get("filename") or (doc_b_meta or {}).get("title") or (doc_b_meta or {}).get("doc_id") or "Document B")
+    cov = alignment.get("coverage") or {}
+    direction = alignment.get("direction_info") or resolve_comparison_intent(doc_a_meta, doc_b_meta)
+    results = alignment.get("comparison_results") or []
+
+    specific_comparisons = [
+        r for r in results if r.get("outcome") in (OUTCOME_MATCHED, OUTCOME_PARTIAL_MATCH)
+    ]
+    contradictions = [
+        r for r in specific_comparisons if r.get("relationship") == "CONTRADICTION"
+    ]
+    numerical_differences = [
+        {
+            "source_doc": r["source_doc"],
+            "source_clause_id": r["source_clause_id"],
+            "counterpart_doc": r["counterpart_doc"],
+            "counterpart_clause_id": r["counterpart_clause_id"],
+            "numerical_differences": r.get("numerical_differences", []),
+            "relationship": r["relationship"],
+            "outcome": r["outcome"],
+            "summary": r["summary"],
+        }
+        for r in specific_comparisons
+        if r.get("numerical_differences")
+    ]
+
+    # Incorporate direction into missing provisions vs additional policy provisions
+    missing_provisions: List[Dict[str, Any]] = []
+    additional_policy_provisions: List[Dict[str, Any]] = []
+    for r in results:
+        if r.get("outcome") in (OUTCOME_NOT_PRESENT_VERIFIED, OUTCOME_NO_MATCH_FOUND):
+            if r.get("policy_additional_only"):
+                additional_policy_provisions.append(r)
+            else:
+                missing_provisions.append(r)
+
+    insufficient_items = [
+        r for r in results if r.get("outcome") == OUTCOME_INSUFFICIENT_EVIDENCE
+    ]
+
+    # Group NOT_APPLICABLE items cleanly by document and domain
+    not_app_by_group: Dict[Tuple[str, str], List[str]] = {}
+    for r in results:
+        if r.get("outcome") == OUTCOME_NOT_APPLICABLE and r.get("is_operative", True):
+            key = (str(r.get("source_doc") or ""), str(r.get("source_domain") or "other"))
+            not_app_by_group.setdefault(key, []).append(str(r.get("source_clause_id")))
+    not_applicable_summary = [
+        {"doc": doc_name, "domain": dom, "clause_ids": cids, "count": len(cids)}
+        for (doc_name, dom), cids in sorted(not_app_by_group.items())
+    ]
+
+    # Build highlights strictly from the same underlying findings (no finding left out)
+    highlights: List[str] = []
+    if direction["intent"] == "regulatory_to_policy":
+        highlights.append(
+            f"Regulatory-to-policy evaluation: {direction['authoritative_doc']} is the authoritative baseline; "
+            f"{direction['evaluated_doc']} is evaluated against each applicable regulatory requirement."
+        )
+    else:
+        highlights.append(f"Symmetric inter-document comparison between {name_a} and {name_b}.")
+
+    for nd in numerical_differences:
+        highlights.append(
+            f"Numerical/deadline discrepancy: {nd['source_doc']} Clause {nd['source_clause_id']} vs "
+            f"{nd['counterpart_doc']} Clause {nd['counterpart_clause_id']} ({'; '.join(nd['numerical_differences'])})."
+        )
+    for c_item in contradictions:
+        if not c_item.get("numerical_differences"):
+            highlights.append(
+                f"Contradiction: {c_item['source_doc']} Clause {c_item['source_clause_id']} vs "
+                f"{c_item['counterpart_doc']} Clause {c_item['counterpart_clause_id']} — {c_item['summary']}"
+            )
+    for sp in specific_comparisons:
+        if not sp.get("numerical_differences") and sp.get("relationship") != "CONTRADICTION":
+            highlights.append(
+                f"{sp['outcome']} ({sp['relationship']}): {sp['source_doc']} Clause {sp['source_clause_id']} <-> "
+                f"{sp['counterpart_doc']} Clause {sp['counterpart_clause_id']}."
+            )
+    if missing_provisions:
+        verified_cnt = sum(1 for m in missing_provisions if m["outcome"] == OUTCOME_NOT_PRESENT_VERIFIED)
+        unverified_cnt = sum(1 for m in missing_provisions if m["outcome"] == OUTCOME_NO_MATCH_FOUND)
+        highlights.append(
+            f"Missing provisions: {verified_cnt} verified absent (NOT_PRESENT_VERIFIED), "
+            f"{unverified_cnt} unverified retrieval misses (NO_MATCH_FOUND)."
+        )
+    if additional_policy_provisions:
+        highlights.append(
+            f"Additional policy-only terms ({len(additional_policy_provisions)} clause(s)) present in "
+            f"{direction.get('evaluated_doc')}; these are not compliance gaps against the regulation."
+        )
+    if not_applicable_summary:
+        dom_parts = [f"{row['domain']} ({row['count']} clauses)" for row in not_applicable_summary]
+        highlights.append(f"Excluded non-applicable domain provisions: {', '.join(dom_parts)}.")
+
+    # Build grounded_evidence_paths (for UI `sources`) from the exact same aligned comparisons + graph edges
+    grounded_evidence_paths: List[Dict[str, Any]] = []
+    for sp in specific_comparisons:
+        grounded_evidence_paths.append({
+            "policy_id": f"{sp['source_doc']} :: Clause {sp['source_clause_id']}",
+            "regulatory_id": f"{sp['counterpart_doc']} :: Clause {sp['counterpart_clause_id']}",
+            "outcome": sp["outcome"],
+            "relationship": sp["relationship"],
+            "reasoning": sp["summary"],
+            "numerical_differences": sp.get("numerical_differences", []),
+            "substantive_differences": sp.get("substantive_differences", []),
+            "source_doc": sp.get("source_doc_id"),
+            "target_doc": sp.get("counterpart_doc_id"),
+        })
+    for g in (graph_context or []):
+        for imp in g.get("impacts", []):
+            grounded_evidence_paths.append({
+                "policy_id": imp.get("policy_id"),
+                "regulatory_id": imp.get("regulatory_id") or g.get("regulatory_id"),
+                "relationship": imp.get("relationship"),
+                "reasoning": imp.get("reasoning"),
+                "source_doc": imp.get("policy_doc") or imp.get("regulatory_doc"),
+            })
+
+    completeness = cov.get("overall_comparison_completeness", "PARTIAL")
+    conclusion = (
+        f"Comparison completeness: {completeness} ({cov.get('evaluated_clauses', 0)}/{cov.get('applicable_clauses', 0)} "
+        f"applicable clauses evaluated; {cov.get('unevaluated_clauses', 0)} unevaluated). "
+        f"Found {cov.get('matched_count', 0)} MATCHED, {cov.get('partial_match_count', 0)} PARTIAL_MATCH "
+        f"(including {len(numerical_differences)} numerical/deadline difference(s) and {len(contradictions)} contradiction(s)), "
+        f"{cov.get('not_present_verified_count', 0)} NOT_PRESENT_VERIFIED, {cov.get('no_match_found_count', 0)} NO_MATCH_FOUND, "
+        f"and {cov.get('not_applicable_count', 0)} NOT_APPLICABLE entries."
+    )
+
+    return {
+        "direction": direction,
+        "highlights": highlights,
+        "specific_comparisons": specific_comparisons,
+        "numerical_differences": numerical_differences,
+        "contradictions": contradictions,
+        "missing_provisions": missing_provisions,
+        "additional_policy_provisions": additional_policy_provisions,
+        "insufficient_evidence_items": insufficient_items,
+        "not_applicable_summary": not_applicable_summary,
+        "coverage": cov,
+        "conclusion": conclusion,
+        "grounded_evidence_paths": grounded_evidence_paths,
     }
 
 
@@ -1726,11 +2172,22 @@ def validate_response_grounding(
     if all_valid_clause_ids:
         valid_ids.update(str(cid) for cid in all_valid_clause_ids if cid)
 
-    # 1. Citation check
+    valid_doc_ids = {
+        str(c.get("doc_id") or "").casefold()
+        for c in retrieved_context
+        if c.get("doc_id")
+    } | {
+        str(sd.get("doc_id") or "").casefold()
+        for sd in (scoped_docs or [])
+        if sd.get("doc_id")
+    }
+
+    # 1. Citation check (exclude valid document IDs such as REG_IRDAI_2026 / POL_STARCARE)
     cited_refs = extract_explicit_clause_refs(text)
     ungrounded_citations = [
         ref for ref in cited_refs
-        if not any(_clause_id_matches(vid, ref) for vid in valid_ids)
+        if ref.casefold() not in valid_doc_ids
+        and not any(_clause_id_matches(vid, ref) for vid in valid_ids)
     ]
 
     # 2. Numerical grounding check (quantities, currency, percentages)

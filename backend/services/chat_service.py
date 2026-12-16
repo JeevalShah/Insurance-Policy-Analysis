@@ -23,9 +23,11 @@ try:
         _BROAD_OVERVIEW_RE,
         assess_answerability,
         build_cross_document_alignment,
+        build_structured_comparison_report,
         classify_rag_query,
         expand_clause_context,
         explain_clause_modification,
+        resolve_comparison_intent,
         validate_response_grounding,
     )
 except ImportError:
@@ -34,9 +36,11 @@ except ImportError:
         _BROAD_OVERVIEW_RE,
         assess_answerability,
         build_cross_document_alignment,
+        build_structured_comparison_report,
         classify_rag_query,
         expand_clause_context,
         explain_clause_modification,
+        resolve_comparison_intent,
         validate_response_grounding,
     )
 
@@ -1253,6 +1257,27 @@ class ChatService:
             is_broad_comparison=is_broad_comparison,
         )
 
+        dir_info = alignment.get("direction_info") or {}
+        if dir_info.get("clarification_needed"):
+            return {
+                "status": "success",
+                "session_id": session_id,
+                "answer": dir_info["clarification_message"],
+                "sources": [],
+                "context_used": {
+                    "mode": "mode_b_inter_doc",
+                    "cross_document_comparison": True,
+                    "clarification_requested": True,
+                    "evidence_strength": "AMBIGUOUS",
+                    "explicit_selection": True,
+                    "comparison_direction": dir_info,
+                    "selected_documents": [
+                        {"doc_id": d["doc_id"], "version": d["version"], "filename": d["filename"]}
+                        for d in scoped_docs
+                    ],
+                },
+            }
+
         # Ensure any counterpart clauses discovered during verification are present in vector_context
         existing_ctx_keys = {
             (str(c.get("doc_id") or "").casefold(), str(c.get("id") or "").casefold())
@@ -1278,6 +1303,12 @@ class ChatService:
             user_id=user_id,
             query=query,
             scoped_docs=scoped_docs,
+        )
+        comparison_report = build_structured_comparison_report(
+            alignment,
+            doc_a_meta=doc_a,
+            doc_b_meta=doc_b,
+            graph_context=graph_context,
         )
 
         answerability = assess_answerability(
@@ -1305,6 +1336,8 @@ class ChatService:
                     "abstention_reason": answerability.get("reason"),
                     "comparison_coverage": alignment.get("coverage"),
                     "comparison_results": alignment.get("comparison_results", []),
+                    "comparison_report": comparison_report,
+                    "comparison_direction": dir_info,
                     "selected_documents": [
                         {"doc_id": d["doc_id"], "version": d["version"], "filename": d["filename"]}
                         for d in scoped_docs
@@ -1314,7 +1347,8 @@ class ChatService:
             }
 
         prompt = self._build_inter_doc_prompt(
-            query, doc_a, doc_b, alignment, vector_context, graph_context, chat_history, answerability
+            query, doc_a, doc_b, alignment, vector_context, graph_context, chat_history, answerability,
+            comparison_report=comparison_report,
         )
         try:
             response_text = self.llm.predict(prompt)
@@ -1348,28 +1382,7 @@ class ChatService:
         response_text = validation["answer"]
         final_strength = validation.get("evidence_strength") or answerability.get("evidence_strength", "STRONG")
 
-        sources = []
-        for pair in alignment.get("aligned_pairs", [])[:12]:
-            ca, cb, analysis = pair["clause_a"], pair["clause_b"], pair["analysis"]
-            sources.append({
-                "policy_id": f"{ca.get('source_doc') or ca.get('doc_id')} :: Clause {ca.get('id')}",
-                "regulatory_id": f"{cb.get('source_doc') or cb.get('doc_id')} :: Clause {cb.get('id')}",
-                "outcome": pair.get("outcome", analysis.get("outcome")),
-                "relationship": analysis["label"],
-                "reasoning": analysis["summary"],
-                "substantive_differences": analysis.get("substantive_differences", []),
-                "source_doc": ca.get("doc_id"),
-                "target_doc": cb.get("doc_id"),
-            })
-        for g in graph_context:
-            for imp in g.get("impacts", []):
-                sources.append({
-                    "policy_id": imp.get("policy_id"),
-                    "regulatory_id": imp.get("regulatory_id") or g.get("regulatory_id"),
-                    "relationship": imp.get("relationship"),
-                    "reasoning": imp.get("reasoning"),
-                    "source_doc": imp.get("policy_doc") or imp.get("regulatory_doc"),
-                })
+        sources = list(comparison_report.get("grounded_evidence_paths", []))
         if not sources:
             for c in vector_context[:8]:
                 sources.append({
@@ -1411,6 +1424,8 @@ class ChatService:
                 "alignment_summary": alignment_summary,
                 "comparison_coverage": cov,
                 "comparison_results": alignment.get("comparison_results", []),
+                "comparison_report": comparison_report,
+                "comparison_direction": dir_info,
                 "vector_results": len(vector_context),
                 "graph_results": len(graph_context),
                 "explicit_selection": True,
@@ -1809,6 +1824,62 @@ class ChatService:
             except Exception as e:
                 logger.warning(f"Snapshot fallback retrieval warning: {e}")
 
+        elif len(results) < 2 and not doc_id and user_id:
+            try:
+                from services.version_pipeline_service import version_pipeline as global_vp
+                vp = self.version_pipeline or global_vp
+                reg = self.registry
+                if not reg:
+                    from services.user_document_registry import document_registry as reg
+                user_docs = reg.list_user_documents(user_id) if reg else []
+                vm = vp.get_user_version_manager(user_id) if vp else None
+                corpus_dicts = []
+                if vm:
+                    for doc_rec in user_docs:
+                        did = doc_rec["doc_id"]
+                        ver = vm.get_active_version(did)
+                        if not ver or not ver.clauses:
+                            continue
+                        dtype = doc_rec.get("doc_type", "policy")
+                        for c in ver.clauses:
+                            if (c.text or "").strip():
+                                corpus_dicts.append({
+                                    "clause_id": c.clause_id,
+                                    "text": c.text,
+                                    "section": c.section or "",
+                                    "doc_id": did,
+                                    "version": ver.version_num,
+                                    "type": dtype,
+                                })
+                if not corpus_dicts and vp:
+                    _, reg_clauses = vp.get_effective_baseline_clauses(user_id, baseline_id)
+                    for r in reg_clauses or []:
+                        if (r.get("text") or "").strip():
+                            corpus_dicts.append({
+                                "clause_id": r.get("clause_id") or r.get("id"),
+                                "text": r.get("text", ""),
+                                "section": r.get("section", ""),
+                                "doc_id": r.get("doc_id", "REGULATION"),
+                                "version": r.get("version_num", 1),
+                                "type": "regulatory",
+                            })
+                if corpus_dicts:
+                    ranked = HybridCandidateRanker(corpus_dicts).rank(query, limit=max(4, k), exhaustive=False)
+                    for item in ranked:
+                        if float(item.get("_retrieval_score", 0.0)) >= 0.12 or (item.get("_retrieval_signals") or {}).get("explicit_reference"):
+                            results.append({
+                                "id": item["clause_id"],
+                                "text": item["text"],
+                                "type": item.get("type", "document"),
+                                "doc_id": item["doc_id"],
+                                "version": item.get("version", 1),
+                                "section": item.get("section", ""),
+                                "_retrieval_score": item.get("_retrieval_score", 0.0),
+                                "_retrieval_signals": item.get("_retrieval_signals", {}),
+                            })
+            except Exception as e:
+                logger.warning(f"General corpus snapshot fallback warning: {e}")
+
         # Deduplicate results by ID
         seen = set()
         deduped = []
@@ -1891,8 +1962,10 @@ class ChatService:
                     doc_id, user_id, rid, policy_version=policy_version, baseline_id=baseline_id,
                     regulatory_doc_id=item.get("doc_id"),
                 )
-            else:
+            elif driver:
                 impacts = self.impact_analyzer._get_direct_impacts(session_id, rid)
+            else:
+                impacts = []
             if impacts:
                 graph_data.append({
                     "regulatory_id": rid,
@@ -1901,10 +1974,13 @@ class ChatService:
 
         # 2. Seeding from policy clauses
         for pid in pol_ids:
-            p_impacts = self.impact_analyzer.get_impacts_for_policy_clause(
-                pid, doc_id=doc_id, user_id=user_id,
-                policy_version=policy_version, baseline_id=baseline_id
-            )
+            if (doc_id and user_id) or driver:
+                p_impacts = self.impact_analyzer.get_impacts_for_policy_clause(
+                    pid, doc_id=doc_id, user_id=user_id,
+                    policy_version=policy_version, baseline_id=baseline_id
+                )
+            else:
+                p_impacts = []
             if p_impacts:
                 graph_data.append({
                     "policy_id": pid,
@@ -2042,67 +2118,76 @@ Instructions:
         graph_context: List[Dict[str, Any]],
         chat_history: List[Dict[str, str]],
         answerability: Dict[str, Any],
+        comparison_report: Optional[Dict[str, Any]] = None,
     ) -> str:
-        """Mode B prompt: grounded inter-document comparison with outcome taxonomy and coverage metrics."""
+        """Mode B prompt: grounded inter-document comparison generated from one canonical structured report."""
         name_a = doc_a.get("filename") or doc_a.get("title") or doc_a.get("doc_id")
         name_b = doc_b.get("filename") or doc_b.get("title") or doc_b.get("doc_id")
-        cov = alignment.get("coverage") or {}
+        report = comparison_report or build_structured_comparison_report(
+            alignment, doc_a_meta=doc_a, doc_b_meta=doc_b, graph_context=graph_context
+        )
+        cov = report.get("coverage") or alignment.get("coverage") or {}
+        dir_info = report.get("direction") or alignment.get("direction_info") or {}
 
         coverage_lines = [
+            f"- Comparison intent: {dir_info.get('intent', 'symmetric_doc_comparison')}"
+            + (
+                f" (Authoritative source: {dir_info.get('authoritative_doc')} -> Evaluated policy: {dir_info.get('evaluated_doc')})"
+                if dir_info.get("intent") == "regulatory_to_policy"
+                else ""
+            ),
             f"- Document A ({name_a}): domain={cov.get('doc_a_domain', 'unknown')}, total_clauses={cov.get('total_clauses_a', 0)}, "
-            f"retrieved_candidates={cov.get('retrieved_candidates_a', 0)}, clauses_considered={cov.get('clauses_considered_a', 0)}, "
-            f"relevant_applicable={cov.get('relevant_clauses_identified_a', 0)}, complete_examined={cov.get('complete_document_a_examined', False)}",
+            f"applicable_clauses={cov.get('applicable_clauses_a', 0)}, evaluated_clauses={cov.get('evaluated_clauses_a', 0)}, "
+            f"unevaluated={cov.get('unevaluated_clauses_a', 0)}, retrieved_candidates={cov.get('retrieved_candidates_a', 0)}",
             f"- Document B ({name_b}): domain={cov.get('doc_b_domain', 'unknown')}, total_clauses={cov.get('total_clauses_b', 0)}, "
-            f"retrieved_candidates={cov.get('retrieved_candidates_b', 0)}, clauses_considered={cov.get('clauses_considered_b', 0)}, "
-            f"relevant_applicable={cov.get('relevant_clauses_identified_b', 0)}, complete_examined={cov.get('complete_document_b_examined', False)}",
+            f"applicable_clauses={cov.get('applicable_clauses_b', 0)}, evaluated_clauses={cov.get('evaluated_clauses_b', 0)}, "
+            f"unevaluated={cov.get('unevaluated_clauses_b', 0)}, retrieved_candidates={cov.get('retrieved_candidates_b', 0)}",
+            f"- Overall completeness: {cov.get('overall_comparison_completeness', 'PARTIAL')} "
+            f"(evaluated {cov.get('evaluated_clauses', 0)}/{cov.get('applicable_clauses', 0)} applicable clauses; "
+            f"unevaluated={cov.get('unevaluated_clauses', 0)}; retrieved_candidates={cov.get('retrieved_candidates', 0)})",
             f"- Comparison outcomes: MATCHED={cov.get('matched_count', 0)}, PARTIAL_MATCH={cov.get('partial_match_count', 0)}, "
             f"NOT_PRESENT_VERIFIED={cov.get('not_present_verified_count', 0)}, NO_MATCH_FOUND={cov.get('no_match_found_count', 0)}, "
             f"NOT_APPLICABLE={cov.get('not_applicable_count', 0)} (domain={cov.get('not_applicable_domain_count', 0)}, structural={cov.get('not_applicable_structural_count', 0)}), "
-            f"NEEDS_VERIFICATION={cov.get('needs_verification_count', 0)}",
+            f"INSUFFICIENT_EVIDENCE={cov.get('insufficient_evidence_count', 0)}, NEEDS_VERIFICATION={cov.get('needs_verification_count', 0)}",
             f"- Verification scope ({cov.get('comparison_mode', 'standard')}): {cov.get('verification_scope', 'N/A')}",
         ]
 
+        highlight_lines = [f"- {h}" for h in report.get("highlights", [])]
+        num_diff_lines = [
+            f"- {nd['source_doc']} Clause {nd['source_clause_id']} vs {nd['counterpart_doc']} Clause {nd['counterpart_clause_id']}: "
+            f"{'; '.join(nd['numerical_differences'])} ({nd['summary']})"
+            for nd in report.get("numerical_differences", [])
+        ]
+
         alignment_lines = []
-        for p in alignment.get("aligned_pairs", []):
-            ca, cb, analysis = p["clause_a"], p["clause_b"], p["analysis"]
-            outcome = p.get("outcome", analysis.get("outcome", "PARTIAL_MATCH"))
-            diffs = analysis.get("substantive_differences", [])
+        for sp in report.get("specific_comparisons", []):
+            diffs = sp.get("substantive_differences", [])
             diff_note = f" | Substantive differences: {'; '.join(diffs)}" if diffs else ""
             alignment_lines.append(
-                f"- [{outcome} / {analysis['label']}] {name_a} Clause {ca.get('id')} vs {name_b} Clause {cb.get('id')} "
-                f"(similarity={analysis['similarity']}): {analysis['summary']}{diff_note}"
+                f"- [{sp['outcome']} / {sp['relationship']}] {sp['source_doc']} Clause {sp['source_clause_id']} vs "
+                f"{sp['counterpart_doc']} Clause {sp['counterpart_clause_id']} "
+                f"(retrieval_similarity={sp.get('retrieval_similarity', sp.get('similarity'))}): {sp['summary']}{diff_note}"
             )
-        for ca in alignment.get("only_in_a", []):
-            out = ca.get("_comparison_outcome", "NO_MATCH_FOUND")
-            reason = ca.get("_absence_reason") or f"has no close counterpart retrieved in {name_b}."
+        for item in report.get("missing_provisions", []):
             alignment_lines.append(
-                f"- [{out}] {name_a} Clause {ca.get('id')} has no close counterpart in {name_b}. {reason}"
+                f"- [{item['outcome']}] {item['source_doc']} Clause {item['source_clause_id']} has no close counterpart in "
+                f"{item['counterpart_doc']}. {item['summary']}"
             )
-        for cb in alignment.get("only_in_b", []):
-            out = cb.get("_comparison_outcome", "NO_MATCH_FOUND")
-            reason = cb.get("_absence_reason") or f"has no close counterpart retrieved in {name_a}."
+        for item in report.get("additional_policy_provisions", []):
             alignment_lines.append(
-                f"- [{out}] {name_b} Clause {cb.get('id')} has no close counterpart in {name_a}. {reason}"
+                f"- [POLICY_ADDITIONAL_PROVISION / {item['outcome']}] {item['source_doc']} Clause {item['source_clause_id']} "
+                f"is a policy-specific term without a direct regulatory counterpart in {item['counterpart_doc']} (not a compliance gap)."
             )
-
-        not_app_a = [item for item in alignment.get("not_applicable_a", []) if item.get("_is_operative", True)]
-        not_app_b = [item for item in alignment.get("not_applicable_b", []) if item.get("_is_operative", True)]
-        if not_app_a:
-            by_dom: Dict[str, List[str]] = {}
-            for item in not_app_a:
-                by_dom.setdefault(str(item.get("_domain") or "other"), []).append(str(item.get("id")))
-            for dom, cids in sorted(by_dom.items()):
-                alignment_lines.append(
-                    f"- [NOT_APPLICABLE] {name_a} {dom} clause(s) ({', '.join(cids)}) do not apply to {name_b} (domain={cov.get('doc_b_domain', 'unknown')})."
-                )
-        if not_app_b:
-            by_dom_b: Dict[str, List[str]] = {}
-            for item in not_app_b:
-                by_dom_b.setdefault(str(item.get("_domain") or "other"), []).append(str(item.get("id")))
-            for dom, cids in sorted(by_dom_b.items()):
-                alignment_lines.append(
-                    f"- [NOT_APPLICABLE] {name_b} {dom} clause(s) ({', '.join(cids)}) do not apply to {name_a} (domain={cov.get('doc_a_domain', 'unknown')})."
-                )
+        for item in report.get("insufficient_evidence_items", []):
+            alignment_lines.append(
+                f"- [INSUFFICIENT_EVIDENCE] {item['source_doc']} Clause {item['source_clause_id']}: {item['summary']}"
+            )
+        for row in report.get("not_applicable_summary", []):
+            target_label = name_b if row["doc"] == name_a else name_a
+            alignment_lines.append(
+                f"- [NOT_APPLICABLE] {row['doc']} {row['domain']} clause(s) ({', '.join(row['clause_ids'])}) "
+                f"do not apply to {target_label}."
+            )
 
         # Build bounded clause evidence lists prioritizing matched/partial-matched and verified-absent clauses
         prioritized_a: List[Dict[str, Any]] = []
@@ -2172,8 +2257,17 @@ Instructions:
 COMPARISON COVERAGE & VERIFICATION SCOPE:
 {chr(10).join(coverage_lines)}
 
+COMPARISON HIGHLIGHTS:
+{chr(10).join(highlight_lines) if highlight_lines else "None."}
+
+NUMERICAL & DEADLINE DISCREPANCIES:
+{chr(10).join(num_diff_lines) if num_diff_lines else "None detected."}
+
 AUTOMATED CLAUSE ALIGNMENT & INCONSISTENCY SIGNALS:
 {chr(10).join(alignment_lines) if alignment_lines else "None available."}
+
+CONCLUSION:
+{report.get('conclusion', '')}
 
 DOCUMENT A CLAUSES ({name_a}):
 {chr(10).join(clauses_a_lines) if clauses_a_lines else "No matching clauses retrieved."}
@@ -2188,16 +2282,10 @@ VERIFIED COMPLIANCE GRAPH EDGES (if applicable):
 User Query: {query}
 
 Instructions:
-1. Base your comparison STRICTLY on the evaluated clauses above. Cite exact document names and clause numbers from BOTH sides where counterparts exist.
-2. Respect the explicit comparison outcome taxonomy:
-   - MATCHED: equivalent obligations/limits/conditions.
-   - PARTIAL_MATCH: overlapping topic with substantive differences in obligations, conditions, exceptions, limits, thresholds, deadlines, or contradictions.
-   - NOT_PRESENT_VERIFIED: absent ONLY when complete applicable clauses of the counterpart document were examined; cite the verification scope.
-   - NO_MATCH_FOUND: retrieval did not locate a counterpart and full-document inspection was not completed.
-   - NOT_APPLICABLE: domain-specific provisions that do not apply to the target document's domain (do not misclassify them as missing).
-   - INSUFFICIENT_EVIDENCE: ambiguous/incomplete evidence requiring further verification.
-3. For every MATCHED or PARTIAL_MATCH finding, compare obligations, conditions, exceptions, limits, thresholds, and deadlines, and identify substantive differences.
-4. Preserve all numbers, units, and clause numbers verbatim. Never invent clauses or claim complete-document coverage if complete_examined is False.
+1. Present Comparison Highlights, Specific Clause Comparisons, Numerical Differences, Missing Provisions, Coverage, and Conclusion consistently from the structured findings above — never omit a discrepancy listed in Numerical Differences or Grounded Evidence Paths.
+2. Follow the detected comparison direction: in regulatory-to-policy mode, evaluate whether the policy satisfies, partially addresses, or omits each applicable regulatory requirement (policy-only extras are not regulatory compliance gaps).
+3. Respect the comparison outcomes (MATCHED, PARTIAL_MATCH, NOT_PRESENT_VERIFIED, NO_MATCH_FOUND, NOT_APPLICABLE, INSUFFICIENT_EVIDENCE). Cite exact document names, clause numbers, numbers, and units verbatim.
+4. Never invent clauses or claim COMPLETE coverage if overall_comparison_completeness is PARTIAL or INCOMPLETE.
 """
         return prompt.strip()
 

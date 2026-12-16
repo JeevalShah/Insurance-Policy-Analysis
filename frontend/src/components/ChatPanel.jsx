@@ -2,12 +2,9 @@ import React, { useState, useRef, useEffect } from 'react'
 import {
   sendChatMessage,
   getChatConversations,
-  createChatConversation,
   getChatConversation,
   deleteChatConversation,
   getUserDocuments,
-  getRegulatoryBaselines,
-  getDocumentVersions,
   extractErrorMessage
 } from '../api.js'
 
@@ -23,17 +20,11 @@ export default function ChatPanel({ sessionId }) {
   const logRef = useRef(null)
   const [conversations, setConversations] = useState([])
   const [currentConversationId, setCurrentConversationId] = useState(null)
+  const [activeSavedContext, setActiveSavedContext] = useState(null)
   const [isLoadingConversation, setIsLoadingConversation] = useState(false)
 
-  // Document and version selectors
+  // Uploaded documents catalog for the / slash-command selector
   const [savedDocs, setSavedDocs] = useState([])
-  const [selectedDocId, setSelectedDocId] = useState(null)
-  const [docVersions, setDocVersions] = useState([])
-  const [selectedVersion, setSelectedVersion] = useState(null)
-
-  // Regulatory baseline selector
-  const [baselines, setBaselines] = useState([])
-  const [selectedBaselineId, setSelectedBaselineId] = useState(null)
   const [loadingDocs, setLoadingDocs] = useState(true)
 
   // Slash-command explicit document/version selector (Mode A / Mode B / Mode C)
@@ -42,34 +33,20 @@ export default function ChatPanel({ sessionId }) {
   const [slashFilter, setSlashFilter] = useState('')
   const inputRef = useRef(null)
 
-  // Fetch documents and baselines on mount
+  // Fetch uploaded documents (with versions) and saved conversations on mount
   useEffect(() => {
     async function loadMetadata() {
       setLoadingDocs(true)
       try {
-        const [docs, baseList, savedConversations] = await Promise.all([
+        const [docs, savedConversations] = await Promise.all([
           getUserDocuments(null, true),
-          getRegulatoryBaselines(),
           getChatConversations(),
         ])
         setSavedDocs(docs)
-        setBaselines(baseList)
         setConversations(savedConversations)
-
-        // Find active baseline
-        const activeBase = baseList.find((b) => b.is_active === 1) || baseList[0]
-        if (activeBase) setSelectedBaselineId(activeBase.baseline_id)
 
         if (savedConversations.length > 0) {
           await openConversation(savedConversations[0].conversation_id)
-        } else {
-          // Start with the latest saved policy and active baseline for a new chat.
-          const policyDocs = docs.filter((d) => d.doc_type === 'policy')
-          const initialDoc = policyDocs.length > 0 ? policyDocs[0] : docs[0]
-          if (initialDoc) {
-            setSelectedDocId(initialDoc.doc_id)
-            setSelectedVersion(initialDoc.current_version)
-          }
         }
       } catch (e) {
         console.warn('Failed to load chat metadata:', e)
@@ -79,27 +56,6 @@ export default function ChatPanel({ sessionId }) {
     }
     loadMetadata()
   }, [])
-
-  // When selectedDocId changes, load available versions
-  useEffect(() => {
-    if (!selectedDocId) {
-      setDocVersions([])
-      return
-    }
-    getDocumentVersions(selectedDocId)
-      .then((vers) => {
-        setDocVersions(vers)
-        if (vers.length > 0) {
-          const doc = savedDocs.find((d) => d.doc_id === selectedDocId)
-          setSelectedVersion((current) => (
-            vers.some((version) => version.version_num === current)
-              ? current
-              : doc?.current_version || vers[vers.length - 1].version_num
-          ))
-        }
-      })
-      .catch((e) => console.warn('Could not fetch versions for doc:', e))
-  }, [selectedDocId, savedDocs])
 
   useEffect(() => {
     if (logRef.current) {
@@ -117,6 +73,7 @@ export default function ChatPanel({ sessionId }) {
 
   function startNewConversation() {
     setCurrentConversationId(null)
+    setActiveSavedContext(null)
     setMessages([])
     setError(null)
   }
@@ -131,14 +88,17 @@ export default function ChatPanel({ sessionId }) {
     try {
       const conversation = await getChatConversation(conversationId)
       setCurrentConversationId(conversation.conversation_id)
+      setActiveSavedContext({
+        doc_id: conversation.doc_id || null,
+        policy_version: conversation.policy_version || null,
+        baseline_id: conversation.baseline_id || null,
+      })
+      setSlashSelectedDocs([])
       setMessages((conversation.messages || []).map((item) => ({
         role: item.role,
         content: item.content,
         sources: item.sources || [],
       })))
-      setSelectedDocId(conversation.doc_id)
-      setSelectedVersion(conversation.policy_version)
-      setSelectedBaselineId(conversation.baseline_id || null)
     } catch (err) {
       setError(extractErrorMessage(err))
     } finally {
@@ -177,6 +137,8 @@ export default function ChatPanel({ sessionId }) {
 
   function addSlashDocument(doc, versionNum) {
     const ver = versionNum ?? doc.current_version ?? 1
+    setCurrentConversationId(null)
+    setActiveSavedContext(null)
     setSlashSelectedDocs((prev) => {
       if (prev.some((d) => d.doc_id === doc.doc_id && d.version === ver)) {
         return prev
@@ -210,10 +172,7 @@ export default function ChatPanel({ sessionId }) {
     if (!message || isSending) return
 
     const hasExplicitSlashSelection = slashSelectedDocs.length > 0
-    if (!hasExplicitSlashSelection && !selectedDocId) {
-      setError('Select a saved Policy / Master Circular document or use / to select document(s) before asking a question.')
-      return
-    }
+    const useSavedContext = !hasExplicitSlashSelection && Boolean(currentConversationId && activeSavedContext?.doc_id)
 
     setMessages((prev) => [...prev, { role: 'user', content: message }])
     setInput('')
@@ -234,25 +193,15 @@ export default function ChatPanel({ sessionId }) {
         }))
       : null
 
-    let activeConversationId = hasExplicitSlashSelection ? null : currentConversationId
+    const activeConversationId = useSavedContext ? currentConversationId : null
     try {
-      if (!hasExplicitSlashSelection && !activeConversationId && selectedDocId) {
-        const conversation = await createChatConversation(
-          selectedDocId,
-          selectedVersion,
-          selectedBaselineId,
-        )
-        activeConversationId = conversation.conversation_id
-        setCurrentConversationId(activeConversationId)
-      }
-
       const data = await sendChatMessage(
         sessionId,
         message,
-        hasExplicitSlashSelection ? messages.slice(-6).map((m) => ({ role: m.role, content: m.content })) : [],
-        hasExplicitSlashSelection ? null : selectedDocId,
-        hasExplicitSlashSelection ? null : selectedVersion,
-        hasExplicitSlashSelection ? null : selectedBaselineId,
+        !useSavedContext ? messages.slice(-6).map((m) => ({ role: m.role, content: m.content })) : [],
+        useSavedContext ? activeSavedContext.doc_id : null,
+        useSavedContext ? activeSavedContext.policy_version : null,
+        useSavedContext ? activeSavedContext.baseline_id : null,
         activeConversationId,
         payloadSelectedDocs,
       )
@@ -263,12 +212,12 @@ export default function ChatPanel({ sessionId }) {
         evidenceStrength: data?.context_used?.evidence_strength || null,
         mode: data?.context_used?.mode || null,
       }])
-      if (!hasExplicitSlashSelection) {
+      if (useSavedContext) {
         refreshConversations()
       }
     } catch (err) {
       setError(extractErrorMessage(err))
-      if (!hasExplicitSlashSelection) {
+      if (useSavedContext) {
         refreshConversations()
       }
     } finally {
@@ -276,135 +225,15 @@ export default function ChatPanel({ sessionId }) {
     }
   }
 
-  const selectedDoc = savedDocs.find((d) => d.doc_id === selectedDocId)
-  const comparisonDocs = savedDocs.filter((d) => d.doc_type === 'policy')
-  const selectedBase = baselines.find((b) => b.baseline_id === selectedBaselineId)
-
   return (
     <div className="chat-panel">
       <span className="eyebrow">Graph RAG Intelligence</span>
       <h1 className="page-title">Version-Aware Regulatory Chatbot</h1>
       <p className="page-lede">
-        Ask how Policy / Master Circular clauses relate to requirements in the Main Regulatory Document.
-        Answers are grounded in pre-computed knowledge graph relationships and source clauses. For a same-document
-        version comparison, name both versions; to compare separate saved Policy / Master Circular files, mention
-        both filenames or name the second file alongside the selected document.
+        Type <strong>/</strong> in the message box below to select one document (single-doc QA), two documents
+        (inter-document or regulatory-to-policy comparison), or two versions of the same document (inter-version diff).
+        Leave unselected to query across your general compliance corpus.
       </p>
-
-      {/* Selectors Bar */}
-      <div style={{
-        marginBottom: '16px',
-        padding: '12px 14px',
-        backgroundColor: 'var(--surface, #f8fafc)',
-        border: '1px solid var(--line, #e2e8f0)',
-        borderRadius: '4px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px',
-        flexWrap: 'wrap'
-      }}>
-        {/* Policy / Master Circular document */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted, #64748b)', textTransform: 'uppercase' }}>
-            Policy / Circular Doc:
-          </span>
-          {loadingDocs ? (
-            <span style={{ fontSize: '12px', color: 'var(--muted, #64748b)' }}>Loading…</span>
-          ) : comparisonDocs.length === 0 ? (
-            <span style={{ fontSize: '12px', color: '#dc2626' }}>
-              {savedDocs.length === 0 ? 'No documents uploaded.' : 'No Policy / Master Circular documents uploaded yet.'}
-            </span>
-          ) : (
-            <select
-              value={selectedDocId || ''}
-              onChange={(e) => {
-                setSelectedDocId(e.target.value || null)
-                setSelectedVersion(null)
-                setCurrentConversationId(null)
-                setMessages([])
-                setError(null)
-              }}
-              style={{
-                padding: '4px 8px',
-                fontSize: '12px',
-                border: '1px solid var(--line, #e2e8f0)',
-                borderRadius: '3px',
-                backgroundColor: '#fff',
-                minWidth: '180px'
-              }}
-            >
-              {comparisonDocs.map((d) => (
-                <option key={d.doc_id} value={d.doc_id}>
-                  {d.filename || d.title} ({displayDocType(d.doc_type)})
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-
-        {/* Policy / Master Circular version */}
-        {docVersions.length > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted, #64748b)', textTransform: 'uppercase' }}>
-              Version:
-            </span>
-            <select
-              value={selectedVersion || ''}
-              onChange={(e) => {
-                setSelectedVersion(Number(e.target.value))
-                setCurrentConversationId(null)
-                setMessages([])
-              }}
-              style={{
-                padding: '4px 8px',
-                fontSize: '12px',
-                border: '1px solid var(--line, #e2e8f0)',
-                borderRadius: '3px',
-                backgroundColor: '#fff'
-              }}
-            >
-              {docVersions.map((v) => (
-                <option key={v.version_num} value={v.version_num}>
-                  v{v.version_num} {v.is_active ? '(Active)' : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {/* Main Regulatory Document baseline */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted, #64748b)', textTransform: 'uppercase' }}>
-            Main Regulatory Document:
-          </span>
-          {baselines.length === 0 ? (
-            <span style={{ fontSize: '12px', color: 'var(--muted)' }}>Default (All active regulations)</span>
-          ) : (
-            <select
-              value={selectedBaselineId || ''}
-              onChange={(e) => {
-                setSelectedBaselineId(e.target.value || null)
-                setCurrentConversationId(null)
-                setMessages([])
-              }}
-              style={{
-                padding: '4px 8px',
-                fontSize: '12px',
-                border: '1px solid var(--line, #e2e8f0)',
-                borderRadius: '3px',
-                backgroundColor: '#fff',
-                minWidth: '200px'
-              }}
-            >
-              {baselines.map((b) => (
-                <option key={b.baseline_id} value={b.baseline_id}>
-                  {b.baseline_name} {b.is_active ? '★ (Active)' : ''}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-      </div>
 
       <div style={{
         display: 'flex',
@@ -460,13 +289,13 @@ export default function ChatPanel({ sessionId }) {
       <div className="chat-log" ref={logRef}>
         {messages.length === 0 && (
           <div className="chat-typing">
-            {savedDocs.length === 0
-              ? 'Upload a Main Regulatory Document and a Policy / Master Circular document through Document Management to begin.'
-              : comparisonDocs.length === 0
-              ? 'Upload a Policy / Master Circular document to compare against your Main Regulatory Document.'
-              : selectedDocId
-              ? `Querying: ${selectedDoc?.filename || selectedDocId} (v${selectedVersion || 1}) against ${selectedBase?.baseline_name || 'Active Baseline'}. Ask any compliance or dependency question.`
-              : 'Select a saved Policy / Master Circular document above to start.'}
+            {loadingDocs
+              ? 'Loading uploaded documents…'
+              : savedDocs.length === 0
+              ? 'Upload documents through Document Management, or ask a general compliance question below.'
+              : slashSelectedDocs.length > 0
+              ? `Scoped to ${slashSelectedDocs.map((d) => `${d.filename} (v${d.version})`).join(' vs ')}. Ask your question below.`
+              : 'Use / in the chat input to explicitly select documents/versions, or ask a general question across your compliance corpus.'}
           </div>
         )}
         {messages.map((m, i) => (
@@ -542,7 +371,8 @@ export default function ChatPanel({ sessionId }) {
               }}
             >
               {roleLabel && <strong>[{roleLabel}]</strong>}
-              <span>{d.filename} (v{d.version})</span>
+              <span>{d.filename}</span>
+              <span style={{ opacity: 0.85 }}>· {displayDocType(d.doc_type)} · v{d.version}</span>
               <button
                 type="button"
                 aria-label={`Remove ${d.filename}`}
@@ -634,9 +464,7 @@ export default function ChatPanel({ sessionId }) {
           placeholder={
             slashSelectedDocs.length > 0
               ? `Querying ${slashSelectedDocs.length} selected doc(s) — type / to add more`
-              : selectedDocId
-              ? 'Type / to select documents, or ask about the selected document...'
-              : 'Type / to select documents or select one above first'
+              : 'Type / to select document(s) & versions, or ask a general RAG question...'
           }
           value={input}
           onChange={handleInputChange}
@@ -647,12 +475,12 @@ export default function ChatPanel({ sessionId }) {
             }
             if (e.key === 'Enter') handleSend()
           }}
-          disabled={(!selectedDocId && slashSelectedDocs.length === 0 && savedDocs.length === 0)}
+          disabled={isSending}
         />
         <button
           className="btn btn-primary"
           onClick={handleSend}
-          disabled={isSending || !input.trim() || (!selectedDocId && slashSelectedDocs.length === 0)}
+          disabled={isSending || !input.trim()}
         >
           Ask
         </button>

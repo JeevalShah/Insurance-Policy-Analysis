@@ -34,16 +34,27 @@ class GroundedEvalLLM:
     model_name = "grounded-eval-mock"
 
     def predict(self, prompt: str, format: str = None) -> str:
-        # Mode B inter-doc prompt: reflect alignment signals + quoted doc clauses
+        # Mode B inter-doc prompt: reflect structured report highlights, numerical diffs, alignment & quoted clauses
         if "AUTOMATED CLAUSE ALIGNMENT" in prompt:
+            highlights_lines = []
+            num_diff_lines = []
             align_lines = []
-            in_align = False
             doc_a_lines = []
             doc_b_lines = []
+            conclusion_lines = []
             section = None
             for line in prompt.splitlines():
+                if line.startswith("COMPARISON HIGHLIGHTS:"):
+                    section = "highlights"
+                    continue
+                if line.startswith("NUMERICAL & DEADLINE DISCREPANCIES:"):
+                    section = "num_diffs"
+                    continue
                 if line.startswith("AUTOMATED CLAUSE ALIGNMENT"):
                     section = "align"
+                    continue
+                if line.startswith("CONCLUSION:"):
+                    section = "conclusion"
                     continue
                 if line.startswith("DOCUMENT A CLAUSES"):
                     section = "a"
@@ -54,7 +65,13 @@ class GroundedEvalLLM:
                 if line.startswith("VERIFIED COMPLIANCE") or line.startswith("User Query:") or line.startswith("Partial Evidence"):
                     section = None
                     continue
-                if section == "align":
+                if section == "highlights" and line.startswith("- "):
+                    highlights_lines.append(line)
+                elif section == "num_diffs" and line.startswith("- "):
+                    num_diff_lines.append(line)
+                elif section == "conclusion" and line.strip():
+                    conclusion_lines.append(line.strip())
+                elif section == "align":
                     if line.startswith("- "):
                         align_lines.append(line)
                     elif align_lines and line.strip():
@@ -71,12 +88,18 @@ class GroundedEvalLLM:
                         doc_b_lines[-1] += " " + line.strip()
 
             parts = []
+            if highlights_lines:
+                parts.append("Comparison Highlights:\n" + "\n".join(highlights_lines))
+            if num_diff_lines:
+                parts.append("Numerical Differences:\n" + "\n".join(num_diff_lines))
             if align_lines:
                 parts.append("Comparison findings:\n" + "\n".join(align_lines))
             if doc_a_lines:
                 parts.append("Evidence from Document A:\n" + "\n".join(doc_a_lines[:8]))
             if doc_b_lines:
                 parts.append("Evidence from Document B:\n" + "\n".join(doc_b_lines[:8]))
+            if conclusion_lines:
+                parts.append("Conclusion:\n" + " ".join(conclusion_lines))
             if not doc_a_lines or not doc_b_lines:
                 parts.append("Note: Supporting clauses were not retrieved from one of the selected documents.")
             return "\n\n".join(parts) if parts else "I couldn't find sufficient supporting information."
@@ -858,6 +881,86 @@ class TestRAGQualityAndEvaluation(unittest.TestCase):
         self.assertEqual(cov_ver["not_present_verified_count"], 4)  # A.2 + B.1.2, B.1.3, B.1.4
         self.assertEqual(cov_ver["insufficient_evidence_count"], 1)  # A.3 Short Clause (< 20 chars)
         self.assertEqual(cov_ver["no_match_found_count"], 0)
+        self.assertEqual(
+            cov_ver["applicable_clauses"],
+            cov_ver["evaluated_clauses"] + cov_ver["unevaluated_applicable_clauses"],
+        )
+
+    def test_direction_clean_explanations_consistency_general_rag_and_ui_cleanup(self):
+        # 1. Regulatory-to-policy direction even when Policy is listed BEFORE Regulation
+        resp_r2p = self._ask(
+            "Compare Pair 01 Motor Policy V2 with synthetic master insurance regulations.",
+            [
+                {"doc_id": "TEST_MOTOR_001", "version": 2},
+                {"doc_id": "SYNTH_MASTER_REG", "version": 1},
+            ],
+        )
+        self.assertEqual(resp_r2p["status"], "success")
+        ctx_r2p = resp_r2p["context_used"]
+        cov = ctx_r2p["comparison_coverage"]
+        rep = ctx_r2p["comparison_report"]
+        self.assertEqual(cov["comparison_intent"], "regulatory_to_policy")
+        self.assertIn("synthetic_master_insurance_regulations", cov["authoritative_doc"])
+        self.assertIn("pair_01", cov["evaluated_doc"])
+        # Coverage arithmetic invariant
+        self.assertEqual(
+            cov["applicable_clauses"],
+            cov["evaluated_clauses"] + cov["unevaluated_applicable_clauses"],
+        )
+        self.assertEqual(cov["overall_comparison_completeness"], "COMPLETE")
+
+        # 2. Report consistency: numerical discrepancy (5 working days vs 3 working days) MUST appear in
+        # numerical_differences, highlights, conclusion, grounded_evidence_paths, AND final answer
+        self.assertTrue(rep["numerical_differences"])
+        self.assertTrue(any("5 working days" in h and "3 working days" in h for h in rep["highlights"]))
+        self.assertTrue(any(s.get("numerical_differences") for s in rep["grounded_evidence_paths"]))
+        self.assertIn("1 numerical/deadline difference", rep["conclusion"])
+        self.assertIn("5 working days", resp_r2p["answer"])
+        self.assertIn("3 working days", resp_r2p["answer"])
+
+        # 3. Explanations must NOT contain truncated stem fragments (e.g. basi, assess, communicat, addon)
+        bad_stems = re.compile(r"\b(?:basi|communicat|addon)\b", re.IGNORECASE)
+        for item in ctx_r2p["comparison_results"]:
+            self.assertIsNone(bad_stems.search(item.get("summary") or ""), f"Stem artifact in summary: {item['summary']}")
+            for diff in item.get("substantive_differences", []):
+                self.assertIsNone(bad_stems.search(diff), f"Stem artifact in diff: {diff}")
+            if item.get("outcome") in ("MATCHED", "PARTIAL_MATCH"):
+                self.assertIn("semantic_relevance", item)
+                self.assertIn("classification_basis", item)
+
+        # 4. Ambiguous compliance direction between two same-type policies asks clarification instead of guessing
+        resp_ambig = self._ask(
+            "Does this policy comply with the other policy?",
+            [
+                {"doc_id": "TEST_MOTOR_001", "version": 1},
+                {"doc_id": "TEST_HEALTH_002", "version": 1},
+            ],
+        )
+        self.assertTrue(resp_ambig["context_used"].get("clarification_requested"))
+
+        # 5. General RAG works without selected_documents or doc_id
+        from services.rag_guardrails import normalize_number_words
+        resp_gen = self.chat.generate_response(
+            session_id="general_rag_session",
+            query="How quickly must an insurer acknowledge a grievance?",
+            user_id=self.uid_a,
+        )
+        self.assertEqual(resp_gen["status"], "success")
+        self.assertIn("3 working days", normalize_number_words(resp_gen["answer"]))
+        self.assertNotIn("[Grounding Verification Note:", resp_gen["answer"])
+
+        # 6. Frontend verification: deprecated top selectors bar removed; / selector retained
+        chat_panel_path = os.path.abspath("frontend/src/components/ChatPanel.jsx")
+        with open(chat_panel_path, "r", encoding="utf-8") as f:
+            jsx = f.read()
+        self.assertNotIn("Policy / Circular Doc:", jsx)
+        self.assertNotIn("Main Regulatory Document:", jsx)
+        self.assertNotIn("getRegulatoryBaselines", jsx)
+        self.assertNotIn("selectedBaselineId", jsx)
+        self.assertIn("slashSelectedDocs", jsx)
+        self.assertIn("payloadSelectedDocs", jsx)
+        self.assertIn("addSlashDocument", jsx)
+        self.assertIn("removeSlashDocument", jsx)
 
 
 if __name__ == "__main__":
