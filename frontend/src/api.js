@@ -180,7 +180,17 @@ export async function getSessionStatus(sessionId) {
   return data
 }
 
-export async function sendChatMessage(sessionId, message, chatHistory = [], docId = null, policyVersion = null, baselineId = null, conversationId = null, selectedDocuments = null) {
+export async function sendChatMessage(
+  sessionId,
+  message,
+  chatHistory = [],
+  docId = null,
+  policyVersion = null,
+  baselineId = null,
+  conversationId = null,
+  selectedDocuments = null,
+  retryLastUser = false,
+) {
   const payload = { session_id: sessionId, message, chat_history: chatHistory }
   if (docId) payload.doc_id = docId
   if (policyVersion) payload.policy_version = policyVersion
@@ -189,6 +199,7 @@ export async function sendChatMessage(sessionId, message, chatHistory = [], docI
   if (Array.isArray(selectedDocuments) && selectedDocuments.length > 0) {
     payload.selected_documents = selectedDocuments
   }
+  if (retryLastUser) payload.retry_last_user = true
   const { data } = await client.post('/chat', payload)
   return data
 }
@@ -198,13 +209,26 @@ export async function getChatConversations() {
   return data.conversations || []
 }
 
-export async function createChatConversation(docId, policyVersion = null, baselineId = null) {
-  const { data } = await client.post('/chat/conversations', {
-    doc_id: docId,
-    policy_version: policyVersion,
-    baseline_id: baselineId,
-  })
+export async function createChatConversation(docId = null, policyVersion = null, baselineId = null, selectedDocuments = null, title = null) {
+  const payload = {}
+  if (docId) payload.doc_id = docId
+  if (policyVersion) payload.policy_version = policyVersion
+  if (baselineId) payload.baseline_id = baselineId
+  if (Array.isArray(selectedDocuments) && selectedDocuments.length > 0) {
+    payload.selected_documents = selectedDocuments
+  }
+  if (title) payload.title = title
+  const { data } = await client.post('/chat/conversations', payload)
   return data.conversation
+}
+
+export async function saveChatAssistantMessage(conversationId, content, sources = [], metadata = {}) {
+  const { data } = await client.post(`/chat/conversations/${encodeURIComponent(conversationId)}/messages`, {
+    content,
+    sources,
+    metadata,
+  })
+  return data
 }
 
 export async function getChatConversation(conversationId) {

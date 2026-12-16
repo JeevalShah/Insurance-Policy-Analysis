@@ -73,19 +73,31 @@ export default function App() {
         </button>
       </div>
 
-      {/* Main Content Area */}
-      {appMode === 'versioning' ? (
-        <main style={{ padding: '24px 32px', maxWidth: '1200px', margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
-          <VersionConsole user={currentUser} />
-        </main>
-      ) : (
-        <main style={{ padding: '24px 32px', maxWidth: '1000px', margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
-          <ChatPanel
-            key={`${currentUser?.user_id || 'anonymous'}:${sessionId || 'no-session'}`}
-            sessionId={sessionId}
-          />
-        </main>
-      )}
+      {/* Main Content Area: preserve ChatPanel state across tab switches and persist user scope cleanly */}
+      <main style={{
+        display: appMode === 'versioning' ? 'block' : 'none',
+        padding: '24px 32px',
+        maxWidth: '1200px',
+        margin: '0 auto',
+        width: '100%',
+        boxSizing: 'border-box',
+      }}>
+        <VersionConsole user={currentUser} />
+      </main>
+      <main style={{
+        display: appMode === 'chat' ? 'block' : 'none',
+        padding: '24px 32px',
+        maxWidth: '1040px',
+        margin: '0 auto',
+        width: '100%',
+        boxSizing: 'border-box',
+      }}>
+        <ChatPanel
+          key={currentUser?.user_id || 'anonymous'}
+          sessionId={sessionId}
+          userId={currentUser?.user_id || 'anonymous'}
+        />
+      </main>
     </div>
   )
 }

@@ -27,6 +27,7 @@ try:
         classify_rag_query,
         expand_clause_context,
         explain_clause_modification,
+        is_structural_clause,
         resolve_comparison_intent,
         validate_response_grounding,
     )
@@ -40,6 +41,7 @@ except ImportError:
         classify_rag_query,
         expand_clause_context,
         explain_clause_modification,
+        is_structural_clause,
         resolve_comparison_intent,
         validate_response_grounding,
     )
@@ -255,15 +257,22 @@ class ChatService:
             old_label = old_label or f"v{old_num}"
             new_label = new_label or f"v{new_num}"
 
-            # Separate renumbered-only clauses from substantively modified clauses
+            # Separate renumbered-only and metadata-only (preamble/version header) changes from substantive clause modifications
             renumbered_only = []
             substantively_modified = []
+            metadata_only_changes = []
             for item in detection.modified_clauses:
                 old_c = item["old_clause"]
                 new_c = item["new_clause"]
                 mod_info = explain_clause_modification(old_c.text, new_c.text, old_c.clause_id, new_c.clause_id)
                 enriched = dict(item, **mod_info)
-                if not mod_info["substantive_change"]:
+                is_meta_only = (
+                    str(old_c.clause_id).casefold() == "preamble"
+                    and str(new_c.clause_id).casefold() == "preamble"
+                ) or (is_structural_clause(old_c) and is_structural_clause(new_c))
+                if is_meta_only:
+                    metadata_only_changes.append(enriched)
+                elif not mod_info["substantive_change"]:
                     renumbered_only.append(enriched)
                 else:
                     substantively_modified.append(enriched)
@@ -286,6 +295,11 @@ class ChatService:
                     f"{summary['split_count']} SPLIT, {summary['merged_count']} MERGED, "
                     f"and {summary['unchanged_count'] + len(renumbered_only)} UNCHANGED clauses "
                     f"(including {len(renumbered_only)} renumbered without content change)."
+                    + (
+                        f" Excluded {len(metadata_only_changes)} metadata-only preamble/header change(s) from substantive modifications."
+                        if metadata_only_changes
+                        else ""
+                    )
                 )
 
             answer = [header, summary_line]
@@ -510,6 +524,89 @@ class ChatService:
             unchanged_ids = list(manifest.unchanged) + [item["new_clause"].clause_id for item in renumbered_only]
             substantive_modified_ids = [item["new_clause"].clause_id for item in substantively_modified]
 
+            old_text_map = {c.clause_id: c.text for c in old_version.clauses}
+            new_text_map = {c.clause_id: c.text for c in new_version.clauses}
+            version_report = {
+                "old_label": old_label,
+                "new_label": new_label,
+                "old_version": old_num,
+                "new_version": new_num,
+                "is_cross_document": is_cross_document,
+                "summary": summary_line,
+                "counts": {
+                    "modified": len(substantively_modified),
+                    "added": len(detection.added_clauses),
+                    "deleted": len(detection.deleted_clauses),
+                    "unchanged": len(detection.unchanged_clauses) + len(renumbered_only),
+                    "renumbered_unchanged": len(renumbered_only),
+                    "split": len(manifest.splits),
+                    "merged": len(manifest.merges),
+                    "ambiguous": summary["ambiguous_count"],
+                    "metadata_only": len(metadata_only_changes),
+                },
+                "modified_items": [
+                    {
+                        "old_clause_id": item["old_clause"].clause_id,
+                        "new_clause_id": item["new_clause"].clause_id,
+                        "old_text": clip(item["old_clause"].text, 1200),
+                        "new_text": clip(item["new_clause"].text, 1200),
+                        "explanation": item.get("explanation", ""),
+                        "stricter_or_relaxed": item.get("stricter_or_relaxed", "modified"),
+                        "renumbered": item["old_clause"].clause_id != item["new_clause"].clause_id,
+                        "similarity": round(float(item.get("similarity", 0.0)), 3) if item.get("similarity") is not None else None,
+                    }
+                    for item in substantively_modified
+                ],
+                "added_items": [
+                    {"clause_id": c.clause_id, "text": clip(c.text, 900)}
+                    for c in detection.added_clauses
+                ],
+                "deleted_items": [
+                    {"clause_id": c.clause_id, "text": clip(c.text, 900)}
+                    for c in detection.deleted_clauses
+                ],
+                "split_items": [
+                    {
+                        "source_ids": list(ev.source_clause_ids),
+                        "target_ids": list(ev.target_clause_ids),
+                        "previous_snippets": [{"clause_id": cid, "text": clip(old_text_map.get(cid, ""), 500)} for cid in ev.source_clause_ids],
+                        "new_snippets": [{"clause_id": cid, "text": clip(new_text_map.get(cid, ""), 500)} for cid in ev.target_clause_ids],
+                        "notes": ev.notes or "",
+                    }
+                    for ev in manifest.splits
+                ],
+                "merged_items": [
+                    {
+                        "source_ids": list(ev.source_clause_ids),
+                        "target_ids": list(ev.target_clause_ids),
+                        "previous_snippets": [{"clause_id": cid, "text": clip(old_text_map.get(cid, ""), 500)} for cid in ev.source_clause_ids],
+                        "new_snippets": [{"clause_id": cid, "text": clip(new_text_map.get(cid, ""), 500)} for cid in ev.target_clause_ids],
+                        "notes": ev.notes or "",
+                    }
+                    for ev in manifest.merges
+                ],
+                "renumbered_items": [
+                    {
+                        "old_clause_id": item["old_clause"].clause_id,
+                        "new_clause_id": item["new_clause"].clause_id,
+                        "text": clip(item["new_clause"].text, 500),
+                    }
+                    for item in renumbered_only
+                ],
+                "unchanged_items": [
+                    {"clause_id": c.clause_id, "text": clip(c.text, 350)}
+                    for c in detection.unchanged_clauses
+                ],
+                "metadata_only_items": [
+                    {
+                        "old_clause_id": item["old_clause"].clause_id,
+                        "new_clause_id": item["new_clause"].clause_id,
+                        "note": "Document preamble or header metadata difference (excluded from substantive clause changes).",
+                    }
+                    for item in metadata_only_changes
+                ],
+            }
+
             return {
                 "status": "success",
                 "answer": "\n".join(answer),
@@ -522,6 +619,7 @@ class ChatService:
                     "old_version_clauses": old_version.clause_count,
                     "new_version_clauses": new_version.clause_count,
                     "version_diff_records": len(manifest.records),
+                    "version_report": version_report,
                     "version_labels": {
                         "UNCHANGED": unchanged_ids,
                         "MODIFIED": substantive_modified_ids,
@@ -1149,6 +1247,26 @@ class ChatService:
                     "section": c.get("section", ""),
                 })
 
+        structured_answer = {
+            "direct_answer": response_text,
+            "supporting_evidence": [
+                {
+                    "clause_id": c.get("id"),
+                    "doc_id": c.get("doc_id"),
+                    "source_doc": c.get("source_doc") or c.get("doc_id"),
+                    "version": c.get("version", 1),
+                    "section": c.get("section", ""),
+                    "excerpt": (c.get("text") or "")[:450],
+                }
+                for c in vector_context[:8]
+            ],
+            "limitations": (
+                answerability.get("reason")
+                if (final_strength in ("PARTIAL", "INSUFFICIENT") or not validation.get("valid", True))
+                else None
+            ),
+        }
+
         return {
             "status": "success",
             "session_id": session_id,
@@ -1160,6 +1278,7 @@ class ChatService:
                 "grounding_valid": validation.get("valid", True),
                 "ungrounded_citations": validation.get("ungrounded_citations", []),
                 "ungrounded_numbers": validation.get("ungrounded_numbers", []),
+                "structured_answer": structured_answer,
                 "vector_results": len(vector_context),
                 "graph_results": len(graph_context),
                 "explicit_selection": True,

@@ -62,6 +62,7 @@ OUTCOME_NO_MATCH_FOUND = "NO_MATCH_FOUND"
 OUTCOME_NOT_PRESENT_VERIFIED = "NOT_PRESENT_VERIFIED"
 OUTCOME_NOT_APPLICABLE = "NOT_APPLICABLE"
 OUTCOME_INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"
+OUTCOME_UNEVALUATED = "UNEVALUATED"
 
 _PRODUCT_DOMAINS = ("motor", "health", "travel", "personal_accident")
 
@@ -584,20 +585,51 @@ def _subject_tokens(text: str, title: str = "") -> set[str]:
     return expanded
 
 
-def is_structural_clause(clause: Any) -> bool:
-    """Return True for non-operative document headers, preambles, definitions, or testing schedules."""
+_DEFINITION_HEADING_RE = re.compile(
+    r"^\s*(?:clause\s+|section\s+|regulation\s+)?(?:\d+(?:\.\d+)*[.:)\-\s]+)?definitions?\b",
+    re.IGNORECASE,
+)
+_SCOPE_PREAMBLE_HEADING_RE = re.compile(
+    r"^\s*(?:clause\s+|section\s+|regulation\s+)?(?:\d+(?:\.\d+)*[.:)\-\s]+)?"
+    r"(?:short\s+title(?:\s+and\s+commencement)?|application|commencement|preamble|interpretation)\b",
+    re.IGNORECASE,
+)
+_MANDATORY_OBLIGATION_RE = re.compile(
+    r"\b(?:shall\s+not|must\s+not|may\s+not|shall|must|is\s+required\s+to|are\s+required\s+to)\b",
+    re.IGNORECASE,
+)
+_PERMISSIVE_PROVISION_RE = re.compile(
+    r"\b(?:may(?!\s+not)|optional|where\s+(?:[a-z\-]+\s+){0,4}(?:offered|included|applicable))\b",
+    re.IGNORECASE,
+)
+
+
+def classify_provision_role(clause: Any) -> str:
+    """Classify a clause as mandatory_operative, permissive_operative, definition, scope_or_preamble, or structural_metadata."""
     cid = _clause_id_of(clause)
     cid_cf = cid.casefold()
     text = str(_get(clause, "text") or "").strip()
     sec = str(_get(clause, "section") or "").strip()
-    if cid_cf == "preamble" or cid_cf.startswith("annexure:") or cid_cf.startswith("schedule"):
-        return True
     first_line = text.splitlines()[0].strip() if text else ""
+
+    if cid_cf == "preamble" or cid_cf.startswith("annexure:") or cid_cf.startswith("schedule"):
+        return "structural_metadata"
+    if _DEFINITION_HEADING_RE.match(first_line) or (is_definition_clause(text, sec) and "unless the context otherwise requires" in text.casefold()):
+        return "definition"
+    if _SCOPE_PREAMBLE_HEADING_RE.match(first_line):
+        return "scope_or_preamble"
     if _STRUCTURAL_META_HEADINGS_RE.match(first_line):
-        return True
-    if is_definition_clause(text, sec) and "unless the context otherwise requires" in text.casefold():
-        return True
-    return False
+        return "structural_metadata"
+    if _MANDATORY_OBLIGATION_RE.search(text):
+        return "mandatory_operative"
+    if _PERMISSIVE_PROVISION_RE.search(text):
+        return "permissive_operative"
+    return "mandatory_operative"
+
+
+def is_structural_clause(clause: Any) -> bool:
+    """Return True for non-operative document headers, preambles, scope/commencement, definitions, or metadata."""
+    return classify_provision_role(clause) in {"definition", "scope_or_preamble", "structural_metadata"}
 
 
 def extract_domain_range_map(clauses: Sequence[Any]) -> Dict[str, str]:
@@ -1279,6 +1311,7 @@ def build_cross_document_alignment(
             enriched = dict(item)
             enriched["_domain"] = cinfo["domain"]
             enriched["_is_operative"] = cinfo["is_operative"]
+            enriched["_provision_role"] = classify_provision_role(item)
             enriched["_applicable"] = is_app
             enriched["_applicability_reason"] = app_reason
             if is_app:
@@ -1569,6 +1602,7 @@ def build_cross_document_alignment(
             "source_doc_id": na.get("doc_id"),
             "source_clause_id": na.get("id"),
             "source_domain": na.get("_domain"),
+            "provision_role": na.get("_provision_role"),
             "is_operative": na.get("_is_operative"),
             "summary": na.get("_applicability_reason"),
         })
@@ -1580,9 +1614,42 @@ def build_cross_document_alignment(
             "source_doc_id": nb.get("doc_id"),
             "source_clause_id": nb.get("id"),
             "source_domain": nb.get("_domain"),
+            "provision_role": nb.get("_provision_role"),
             "is_operative": nb.get("_is_operative"),
             "summary": nb.get("_applicability_reason"),
         })
+
+    # Record any applicable clauses in full_a / full_b that were not evaluated explicitly as UNEVALUATED
+    eval_a_id_set = {str(c.get("id") or c.get("clause_id") or "").casefold() for c in app_eval_a}
+    eval_b_id_set = {str(c.get("id") or c.get("clause_id") or "").casefold() for c in app_eval_b}
+    if has_full_a:
+        for ua in app_full_a:
+            ucid = str(ua.get("id") or ua.get("clause_id") or "")
+            if ucid.casefold() not in eval_a_id_set:
+                comparison_results.append({
+                    "outcome": OUTCOME_UNEVALUATED,
+                    "relationship": OUTCOME_UNEVALUATED,
+                    "source_doc": name_a,
+                    "source_doc_id": ua.get("doc_id"),
+                    "source_clause_id": ucid,
+                    "source_domain": ua.get("_domain"),
+                    "provision_role": ua.get("_provision_role"),
+                    "summary": f"Applicable clause {ucid} in {name_a} was not included in the evaluated subset.",
+                })
+    if has_full_b:
+        for ub in app_full_b:
+            ucid = str(ub.get("id") or ub.get("clause_id") or "")
+            if ucid.casefold() not in eval_b_id_set:
+                comparison_results.append({
+                    "outcome": OUTCOME_UNEVALUATED,
+                    "relationship": OUTCOME_UNEVALUATED,
+                    "source_doc": name_b,
+                    "source_doc_id": ub.get("doc_id"),
+                    "source_clause_id": ucid,
+                    "source_domain": ub.get("_domain"),
+                    "provision_role": ub.get("_provision_role"),
+                    "summary": f"Applicable clause {ucid} in {name_b} was not included in the evaluated subset.",
+                })
 
     matched_count = sum(1 for p in pairs if p["outcome"] == OUTCOME_MATCHED)
     partial_match_count = sum(1 for p in pairs if p["outcome"] == OUTCOME_PARTIAL_MATCH)
@@ -1619,9 +1686,27 @@ def build_cross_document_alignment(
     evaluated_total = eval_app_a + eval_app_b
     unevaluated_total = uneval_a + uneval_b
 
+    # Authoritative regulatory compliance counts when direction is regulatory_to_policy
+    if direction_info["intent"] == "regulatory_to_policy":
+        if direction_info["authoritative_side"] == "a":
+            reg_app, reg_eval, reg_uneval = app_total_a, eval_app_a, uneval_a
+            reg_only, pol_only = only_a, only_b
+            reg_complete = complete_a_examined and complete_b_examined
+        else:
+            reg_app, reg_eval, reg_uneval = app_total_b, eval_app_b, uneval_b
+            reg_only, pol_only = only_b, only_a
+            reg_complete = complete_a_examined and complete_b_examined
+        reg_missing_verified = sum(1 for item in reg_only if item["_comparison_outcome"] == OUTCOME_NOT_PRESENT_VERIFIED)
+        reg_no_match = sum(1 for item in reg_only if item["_comparison_outcome"] == OUTCOME_NO_MATCH_FOUND)
+        pol_additional = len(pol_only)
+    else:
+        reg_app = reg_eval = reg_uneval = 0
+        reg_missing_verified = reg_no_match = pol_additional = 0
+        reg_complete = complete_a_examined and complete_b_examined
+
     if evaluated_total == 0:
         completeness_status = "INCOMPLETE"
-    elif unevaluated_total == 0 and no_match_found_count == 0 and complete_a_examined and complete_b_examined:
+    elif unevaluated_total == 0 and no_match_found_count == 0 and reg_complete:
         completeness_status = "COMPLETE"
     else:
         completeness_status = "PARTIAL"
@@ -1644,6 +1729,12 @@ def build_cross_document_alignment(
         "unevaluated_clauses_b": uneval_b,
         "unevaluated_clauses": unevaluated_total,
         "unevaluated_applicable_clauses": unevaluated_total,
+        "regulatory_applicable_clauses": reg_app,
+        "regulatory_evaluated_clauses": reg_eval,
+        "regulatory_unevaluated_clauses": reg_uneval,
+        "regulatory_missing_verified_count": reg_missing_verified,
+        "regulatory_no_match_found_count": reg_no_match,
+        "policy_additional_provisions_count": pol_additional,
         "retrieved_candidates_a": ret_a_n,
         "retrieved_candidates_b": ret_b_n,
         "retrieved_candidates": ret_a_n + ret_b_n,
@@ -1730,6 +1821,9 @@ def build_structured_comparison_report(
 
     insufficient_items = [
         r for r in results if r.get("outcome") == OUTCOME_INSUFFICIENT_EVIDENCE
+    ]
+    unevaluated_items = [
+        r for r in results if r.get("outcome") == OUTCOME_UNEVALUATED
     ]
 
     # Group NOT_APPLICABLE items cleanly by document and domain
@@ -1829,6 +1923,7 @@ def build_structured_comparison_report(
         "missing_provisions": missing_provisions,
         "additional_policy_provisions": additional_policy_provisions,
         "insufficient_evidence_items": insufficient_items,
+        "unevaluated_items": unevaluated_items,
         "not_applicable_summary": not_applicable_summary,
         "coverage": cov,
         "conclusion": conclusion,

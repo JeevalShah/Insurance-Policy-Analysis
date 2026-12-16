@@ -44,13 +44,22 @@ class ChatTranscriptStore:
                     conversation_id TEXT PRIMARY KEY,
                     user_id TEXT NOT NULL,
                     title TEXT NOT NULL DEFAULT 'New conversation',
-                    doc_id TEXT NOT NULL,
-                    policy_version INTEGER NOT NULL,
+                    doc_id TEXT NOT NULL DEFAULT '',
+                    policy_version INTEGER NOT NULL DEFAULT 0,
                     baseline_id TEXT,
+                    selected_documents_json TEXT NOT NULL DEFAULT '[]',
                     created_at REAL NOT NULL,
                     updated_at REAL NOT NULL
                 )
             """)
+            conv_cols = {
+                row["name"]
+                for row in conn.execute("PRAGMA table_info(chat_conversations)").fetchall()
+            }
+            if "selected_documents_json" not in conv_cols:
+                conn.execute(
+                    "ALTER TABLE chat_conversations ADD COLUMN selected_documents_json TEXT NOT NULL DEFAULT '[]'"
+                )
             conn.execute("""
                 CREATE INDEX IF NOT EXISTS idx_chat_conversations_user_updated
                 ON chat_conversations(user_id, updated_at DESC)
@@ -63,44 +72,69 @@ class ChatTranscriptStore:
                     role TEXT NOT NULL CHECK(role IN ('user', 'assistant')),
                     content TEXT NOT NULL,
                     sources_json TEXT NOT NULL DEFAULT '[]',
+                    metadata_json TEXT NOT NULL DEFAULT '{}',
                     created_at REAL NOT NULL,
                     FOREIGN KEY(conversation_id) REFERENCES chat_conversations(conversation_id)
                         ON DELETE CASCADE
                 )
             """)
+            msg_cols = {
+                row["name"]
+                for row in conn.execute("PRAGMA table_info(chat_messages)").fetchall()
+            }
+            if "metadata_json" not in msg_cols:
+                conn.execute(
+                    "ALTER TABLE chat_messages ADD COLUMN metadata_json TEXT NOT NULL DEFAULT '{}'"
+                )
             conn.execute("""
                 CREATE INDEX IF NOT EXISTS idx_chat_messages_conversation
                 ON chat_messages(user_id, conversation_id, message_id)
             """)
 
     @staticmethod
-    def _conversation_dict(row: sqlite3.Row) -> Dict[str, Any]:
+    def _parse_json(raw: Optional[str], fallback: Any):
+        if not raw:
+            return fallback
+        try:
+            return json.loads(raw)
+        except Exception:
+            return fallback
+
+    @classmethod
+    def _conversation_dict(cls, row: sqlite3.Row) -> Dict[str, Any]:
+        keys = row.keys()
+        sel_docs = cls._parse_json(row["selected_documents_json"], []) if "selected_documents_json" in keys else []
         return {
             "conversation_id": row["conversation_id"],
             "title": row["title"],
             "doc_id": row["doc_id"],
             "policy_version": row["policy_version"],
             "baseline_id": row["baseline_id"],
+            "selected_documents": sel_docs if isinstance(sel_docs, list) else [],
             "created_at": row["created_at"],
             "updated_at": row["updated_at"],
-            **({"message_count": row["message_count"]} if "message_count" in row.keys() else {}),
+            **({"message_count": row["message_count"]} if "message_count" in keys else {}),
         }
 
     def create_conversation(
         self,
         user_id: str,
-        doc_id: str,
-        policy_version: int,
-        baseline_id: Optional[str],
+        doc_id: str = "",
+        policy_version: int = 0,
+        baseline_id: Optional[str] = None,
+        selected_documents: Optional[List[Dict[str, Any]]] = None,
+        title: Optional[str] = None,
     ) -> Dict[str, Any]:
         now = time.time()
         conversation_id = str(uuid.uuid4())
+        clean_title = (title or "").strip()[:100] or "New conversation"
+        sel_json = json.dumps(selected_documents or [], ensure_ascii=False)
         with self._connection() as conn:
             conn.execute("""
                 INSERT INTO chat_conversations
-                    (conversation_id, user_id, title, doc_id, policy_version, baseline_id, created_at, updated_at)
-                VALUES (?, ?, 'New conversation', ?, ?, ?, ?, ?)
-            """, (conversation_id, user_id, doc_id, int(policy_version), baseline_id, now, now))
+                    (conversation_id, user_id, title, doc_id, policy_version, baseline_id, selected_documents_json, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (conversation_id, user_id, clean_title, doc_id or "", int(policy_version or 0), baseline_id, sel_json, now, now))
             row = conn.execute(
                 "SELECT * FROM chat_conversations WHERE conversation_id = ? AND user_id = ?",
                 (conversation_id, user_id),
@@ -130,16 +164,18 @@ class ChatTranscriptStore:
                 return None
             conversation = self._conversation_dict(row)
             messages = conn.execute("""
-                SELECT role, content, sources_json, created_at
+                SELECT message_id, role, content, sources_json, metadata_json, created_at
                 FROM chat_messages
                 WHERE conversation_id = ? AND user_id = ?
                 ORDER BY message_id ASC
             """, (conversation_id, user_id)).fetchall()
         conversation["messages"] = [
             {
+                "message_id": message["message_id"],
                 "role": message["role"],
                 "content": message["content"],
-                "sources": json.loads(message["sources_json"] or "[]"),
+                "sources": self._parse_json(message["sources_json"], []),
+                "metadata": self._parse_json(message["metadata_json"] if "metadata_json" in message.keys() else "{}", {}),
                 "created_at": message["created_at"],
             }
             for message in messages
@@ -152,8 +188,10 @@ class ChatTranscriptStore:
         conversation_id: str,
         user_message: str,
         history_limit: int,
+        selected_documents: Optional[List[Dict[str, Any]]] = None,
+        retry_existing: bool = False,
     ) -> Optional[tuple[Dict[str, Any], List[Dict[str, str]]]]:
-        """Atomically load bounded context and persist the user's new message."""
+        """Atomically load bounded context and persist the user's new message (idempotent on retry)."""
         now = time.time()
         with self._connection() as conn:
             row = conn.execute(
@@ -167,23 +205,44 @@ class ChatTranscriptStore:
                 SELECT role, content FROM chat_messages
                 WHERE conversation_id = ? AND user_id = ?
                 ORDER BY message_id DESC LIMIT ?
-            """, (conversation_id, user_id, max(0, int(history_limit)))).fetchall()
-            history = [{"role": item["role"], "content": item["content"]} for item in reversed(recent_rows)]
+            """, (conversation_id, user_id, max(0, int(history_limit)) + 1)).fetchall()
+            ordered_recent = list(reversed(recent_rows))
+
+            skip_insert = (
+                retry_existing
+                and len(ordered_recent) > 0
+                and ordered_recent[-1]["role"] == "user"
+                and ordered_recent[-1]["content"] == user_message
+            )
+            if skip_insert:
+                history_rows = ordered_recent[:-1]
+            else:
+                history_rows = ordered_recent
+                conn.execute("""
+                    INSERT INTO chat_messages (conversation_id, user_id, role, content, created_at)
+                    VALUES (?, ?, 'user', ?, ?)
+                """, (conversation_id, user_id, user_message, now))
+
+            history = [{"role": item["role"], "content": item["content"]} for item in history_rows[-max(0, int(history_limit)):]]
 
             title = row["title"]
             if title == "New conversation":
                 title = " ".join(user_message.split())[:100] or "New conversation"
+            sel_json = (
+                json.dumps(selected_documents, ensure_ascii=False)
+                if selected_documents is not None
+                else (row["selected_documents_json"] if "selected_documents_json" in row.keys() else "[]")
+            )
             conn.execute("""
-                INSERT INTO chat_messages (conversation_id, user_id, role, content, created_at)
-                VALUES (?, ?, 'user', ?, ?)
-            """, (conversation_id, user_id, user_message, now))
-            conn.execute("""
-                UPDATE chat_conversations SET title = ?, updated_at = ?
+                UPDATE chat_conversations
+                SET title = ?, selected_documents_json = ?, updated_at = ?
                 WHERE conversation_id = ? AND user_id = ?
-            """, (title, now, conversation_id, user_id))
-            conversation = dict(row)
-            conversation["title"] = title
-        return self._conversation_dict_from_mapping(conversation), history
+            """, (title, sel_json, now, conversation_id, user_id))
+            updated_row = conn.execute(
+                "SELECT * FROM chat_conversations WHERE conversation_id = ? AND user_id = ?",
+                (conversation_id, user_id),
+            ).fetchone()
+        return self._conversation_dict(updated_row), history
 
     def add_assistant_message(
         self,
@@ -191,6 +250,7 @@ class ChatTranscriptStore:
         conversation_id: str,
         content: str,
         sources: Optional[List[Dict[str, Any]]] = None,
+        metadata: Optional[Dict[str, Any]] = None,
     ) -> bool:
         now = time.time()
         with self._connection() as conn:
@@ -202,9 +262,16 @@ class ChatTranscriptStore:
                 return False
             conn.execute("""
                 INSERT INTO chat_messages
-                    (conversation_id, user_id, role, content, sources_json, created_at)
-                VALUES (?, ?, 'assistant', ?, ?, ?)
-            """, (conversation_id, user_id, content, json.dumps(sources or [], ensure_ascii=False), now))
+                    (conversation_id, user_id, role, content, sources_json, metadata_json, created_at)
+                VALUES (?, ?, 'assistant', ?, ?, ?, ?)
+            """, (
+                conversation_id,
+                user_id,
+                content,
+                json.dumps(sources or [], ensure_ascii=False),
+                json.dumps(metadata or {}, ensure_ascii=False),
+                now,
+            ))
             conn.execute("""
                 UPDATE chat_conversations SET updated_at = ?
                 WHERE conversation_id = ? AND user_id = ?
@@ -218,15 +285,3 @@ class ChatTranscriptStore:
                 (conversation_id, user_id),
             )
             return cursor.rowcount > 0
-
-    @staticmethod
-    def _conversation_dict_from_mapping(row: Dict[str, Any]) -> Dict[str, Any]:
-        return {
-            "conversation_id": row["conversation_id"],
-            "title": row["title"],
-            "doc_id": row["doc_id"],
-            "policy_version": row["policy_version"],
-            "baseline_id": row["baseline_id"],
-            "created_at": row["created_at"],
-            "updated_at": row["updated_at"],
-        }

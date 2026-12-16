@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react'
 import {
   sendChatMessage,
+  saveChatAssistantMessage,
   getChatConversations,
+  createChatConversation,
   getChatConversation,
   deleteChatConversation,
   getUserDocuments,
@@ -12,12 +14,446 @@ function displayDocType(docType) {
   return docType === 'regulatory' ? 'Main Regulatory Document' : 'Policy / Master Circular'
 }
 
-export default function ChatPanel({ sessionId }) {
+function outcomeBadgeClass(outcome, relationship) {
+  const val = (relationship || outcome || '').toUpperCase()
+  if (val === 'CONTRADICTION' || val === 'CONFLICTS_WITH' || val === 'DELETED') return 'conflict'
+  if (val === 'MATCHED' || val === 'EQUIVALENT' || val === 'COMPLIES_WITH' || val === 'WORDING_DIFF_NO_MATERIAL_CHANGE' || val === 'ADDED') return 'matched'
+  if (val === 'PARTIAL_MATCH' || val === 'PARTIAL_COVERAGE' || val === 'NUMERICAL_OR_DEADLINE_DIFF' || val === 'DIFFERENT_CONDITIONS' || val === 'MODIFIED' || val === 'SPLIT' || val === 'MERGED') return 'partial'
+  if (val === 'NOT_PRESENT_VERIFIED' || val === 'NO_MATCH_FOUND' || val === 'INSUFFICIENT_EVIDENCE') return 'missing'
+  return 'neutral'
+}
+
+function OutcomeBadge({ outcome, relationship }) {
+  const label = relationship && relationship !== outcome ? `${outcome} (${relationship})` : (outcome || relationship || 'INFO')
+  return <span className={`rag-badge ${outcomeBadgeClass(outcome, relationship)}`}>{label}</span>
+}
+
+function MarkdownFallback({ text }) {
+  if (!text) return null
+  const lines = String(text).split('\n')
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+      {lines.map((line, idx) => {
+        const trimmed = line.trim()
+        if (!trimmed) return <div key={idx} style={{ height: '6px' }} />
+        if (trimmed.startsWith('### ')) {
+          return <h4 key={idx} style={{ margin: '8px 0 2px', fontSize: '0.9rem', fontWeight: 600 }}>{trimmed.slice(4)}</h4>
+        }
+        if (trimmed.startsWith('## ')) {
+          return <h3 key={idx} style={{ margin: '10px 0 4px', fontSize: '0.96rem', fontWeight: 600 }}>{trimmed.slice(3)}</h3>
+        }
+        if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+          return (
+            <div key={idx} style={{ paddingLeft: '14px', position: 'relative' }}>
+              <span style={{ position: 'absolute', left: '2px' }}>•</span>
+              <span>{trimmed.slice(2)}</span>
+            </div>
+          )
+        }
+        return <p key={idx} style={{ margin: 0 }}>{line}</p>
+      })}
+    </div>
+  )
+}
+
+function ModeAResponse({ message }) {
+  const sa = message.structuredAnswer
+  if (!sa) {
+    return <MarkdownFallback text={message.content} />
+  }
+  return (
+    <div>
+      <div className="rag-section">
+        <div className="rag-heading">Direct Answer</div>
+        <MarkdownFallback text={sa.direct_answer || message.content} />
+      </div>
+
+      {sa.limitations && (
+        <div className="rag-callout warning" style={{ marginTop: '10px' }}>
+          <div className="rag-heading" style={{ marginBottom: '2px' }}>Limitations &amp; Evidence Note</div>
+          <div style={{ fontSize: '0.83rem' }}>{sa.limitations}</div>
+        </div>
+      )}
+
+      {Array.isArray(sa.supporting_evidence) && sa.supporting_evidence.length > 0 && (
+        <details className="rag-details">
+          <summary>Supporting Evidence ({sa.supporting_evidence.length} clause{sa.supporting_evidence.length === 1 ? '' : 's'})</summary>
+          <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            {sa.supporting_evidence.map((ev, i) => (
+              <div key={i} className="rag-callout" style={{ marginBottom: 0 }}>
+                <div style={{ fontSize: '0.76rem', fontWeight: 600, marginBottom: '3px' }}>
+                  {ev.source_doc || ev.doc_id} (v{ev.version || 1}) · Clause {ev.clause_id}
+                  {ev.section ? ` · ${ev.section}` : ''}
+                </div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--ink-soft)' }}>{ev.excerpt}</div>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
+  )
+}
+
+function ModeBResponse({ message }) {
+  const rep = message.comparisonReport
+  if (!rep) {
+    return <MarkdownFallback text={message.content} />
+  }
+  const cov = rep.coverage || message.comparisonCoverage || {}
+  const dir = rep.direction || {}
+  const missingVerified = (rep.missing_provisions || []).filter((m) => m.outcome === 'NOT_PRESENT_VERIFIED')
+  const retrievalMisses = (rep.missing_provisions || []).filter((m) => m.outcome === 'NO_MATCH_FOUND')
+  const unevalItems = rep.unevaluated_items || []
+  const notAppSummary = rep.not_applicable_summary || []
+
+  return (
+    <div>
+      <div className="rag-section">
+        <div className="rag-heading">
+          {dir.intent === 'regulatory_to_policy'
+            ? `Regulatory Coverage Evaluation (${dir.authoritative_doc} → ${dir.evaluated_doc})`
+            : 'Inter-Document Comparison Overview'}
+        </div>
+        {rep.conclusion && <div className="rag-callout" style={{ fontSize: '0.84rem' }}>{rep.conclusion}</div>}
+
+        <div className="rag-metrics-grid">
+          <div className="rag-metric-card">
+            <div className="rag-metric-label">Applicable</div>
+            <div className="rag-metric-val">{cov.applicable_clauses ?? 0}</div>
+          </div>
+          <div className="rag-metric-card">
+            <div className="rag-metric-label">Evaluated</div>
+            <div className="rag-metric-val">{cov.evaluated_clauses ?? 0}</div>
+          </div>
+          <div className="rag-metric-card">
+            <div className="rag-metric-label">Matched</div>
+            <div className="rag-metric-val">{cov.matched_count ?? 0}</div>
+          </div>
+          <div className="rag-metric-card">
+            <div className="rag-metric-label">Partial Match</div>
+            <div className="rag-metric-val">{cov.partial_match_count ?? 0}</div>
+          </div>
+          <div className="rag-metric-card">
+            <div className="rag-metric-label">Verified Missing</div>
+            <div className="rag-metric-val">{cov.not_present_verified_count ?? 0}</div>
+          </div>
+          <div className="rag-metric-card">
+            <div className="rag-metric-label">Retrieval Miss</div>
+            <div className="rag-metric-val">{cov.no_match_found_count ?? 0}</div>
+          </div>
+          <div className="rag-metric-card">
+            <div className="rag-metric-label">Not Applicable</div>
+            <div className="rag-metric-val">{cov.not_applicable_count ?? 0}</div>
+          </div>
+          <div className="rag-metric-card">
+            <div className="rag-metric-label">Unevaluated</div>
+            <div className="rag-metric-val">{cov.unevaluated_applicable_clauses ?? cov.unevaluated_clauses ?? 0}</div>
+          </div>
+          <div className="rag-metric-card">
+            <div className="rag-metric-label">Completeness</div>
+            <div className="rag-metric-val">{cov.overall_comparison_completeness || 'PARTIAL'}</div>
+          </div>
+        </div>
+        <div style={{ fontSize: '0.75rem', color: 'var(--ink-soft)' }}>
+          Retrieved candidates: {cov.retrieved_candidates ?? 0} (distinct from {cov.evaluated_clauses ?? 0} evaluated clauses). {cov.verification_scope}
+        </div>
+      </div>
+
+      {((rep.highlights && rep.highlights.length > 0) || (rep.numerical_differences && rep.numerical_differences.length > 0) || (rep.contradictions && rep.contradictions.length > 0)) && (
+        <div className="rag-section">
+          <div className="rag-heading">Key Findings, Numerical Differences &amp; Conflicts</div>
+          {rep.contradictions && rep.contradictions.length > 0 && (
+            <div className="rag-callout danger">
+              <strong>Contradictions ({rep.contradictions.length}):</strong>
+              {rep.contradictions.map((c, i) => (
+                <div key={i} style={{ marginTop: '4px', fontSize: '0.82rem' }}>
+                  • {c.source_doc} Clause {c.source_clause_id} vs {c.counterpart_doc} Clause {c.counterpart_clause_id}: {c.summary}
+                </div>
+              ))}
+            </div>
+          )}
+          {rep.numerical_differences && rep.numerical_differences.length > 0 && (
+            <div className="rag-callout warning">
+              <strong>Numerical &amp; Deadline Discrepancies ({rep.numerical_differences.length}):</strong>
+              {rep.numerical_differences.map((nd, i) => (
+                <div key={i} style={{ marginTop: '4px', fontSize: '0.82rem' }}>
+                  • {nd.source_doc} Clause {nd.source_clause_id} vs {nd.counterpart_doc} Clause {nd.counterpart_clause_id}:{' '}
+                  <strong>{(nd.numerical_differences || []).join('; ')}</strong>
+                </div>
+              ))}
+            </div>
+          )}
+          {rep.highlights && rep.highlights.length > 0 && (
+            <ul style={{ margin: '4px 0', paddingLeft: '18px', fontSize: '0.83rem' }}>
+              {rep.highlights.slice(0, 8).map((h, i) => <li key={i}>{h}</li>)}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {rep.specific_comparisons && rep.specific_comparisons.length > 0 && (
+        <div className="rag-section">
+          <div className="rag-heading">Clause-Level Comparison ({rep.specific_comparisons.length})</div>
+          <div className="rag-table-wrap">
+            <table className="rag-table">
+              <thead>
+                <tr>
+                  <th>Source / Requirement</th>
+                  <th>Counterpart</th>
+                  <th>Outcome</th>
+                  <th>Explanation &amp; Unsatisfied Scope</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rep.specific_comparisons.map((sp, i) => (
+                  <tr key={i}>
+                    <td>
+                      <strong>Clause {sp.source_clause_id}</strong>
+                      <div style={{ fontSize: '0.73rem', color: 'var(--ink-soft)' }}>{sp.source_doc}</div>
+                    </td>
+                    <td>
+                      <strong>Clause {sp.counterpart_clause_id}</strong>
+                      <div style={{ fontSize: '0.73rem', color: 'var(--ink-soft)' }}>{sp.counterpart_doc}</div>
+                    </td>
+                    <td><OutcomeBadge outcome={sp.outcome} relationship={sp.relationship} /></td>
+                    <td>
+                      <div>{sp.summary}</div>
+                      {Array.isArray(sp.substantive_differences) && sp.substantive_differences.length > 0 && (
+                        <ul style={{ margin: '4px 0 0', paddingLeft: '16px', fontSize: '0.78rem', color: 'var(--ink-soft)' }}>
+                          {sp.substantive_differences.map((d, j) => <li key={j}>{d}</li>)}
+                        </ul>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {missingVerified.length > 0 && (
+        <details className="rag-details" open={missingVerified.length <= 6}>
+          <summary>Verified Missing Requirements — NOT_PRESENT_VERIFIED ({missingVerified.length})</summary>
+          <div style={{ marginTop: '6px', fontSize: '0.82rem' }}>
+            {missingVerified.map((m, i) => (
+              <div key={i} style={{ marginBottom: '4px' }}>
+                • <strong>{m.source_doc} Clause {m.source_clause_id}</strong>: {m.summary}
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+
+      {retrievalMisses.length > 0 && (
+        <div className="rag-callout warning" style={{ marginTop: '8px' }}>
+          <div className="rag-heading" style={{ marginBottom: '4px' }}>Unverified Retrieval Misses — NO_MATCH_FOUND ({retrievalMisses.length})</div>
+          <div style={{ fontSize: '0.82rem' }}>
+            Retrieval did not locate counterparts for these clauses and full verification could not complete:
+            {retrievalMisses.map((m, i) => (
+              <div key={i} style={{ marginTop: '3px' }}>• {m.source_doc} Clause {m.source_clause_id}: {m.summary}</div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {rep.additional_policy_provisions && rep.additional_policy_provisions.length > 0 && (
+        <details className="rag-details">
+          <summary>Policy-Only Additional Provisions ({rep.additional_policy_provisions.length} — Not Regulatory Compliance Gaps)</summary>
+          <div style={{ marginTop: '6px', fontSize: '0.82rem' }}>
+            {rep.additional_policy_provisions.map((p, i) => (
+              <div key={i} style={{ marginBottom: '4px' }}>
+                • <strong>{p.source_doc} Clause {p.source_clause_id}</strong>: {p.summary}
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+
+      {(notAppSummary.length > 0 || unevalItems.length > 0) && (
+        <details className="rag-details">
+          <summary>
+            Inapplicable ({cov.not_applicable_count ?? 0}) &amp; Unevaluated ({unevalItems.length}) Clauses
+          </summary>
+          <div style={{ marginTop: '6px', fontSize: '0.81rem' }}>
+            {notAppSummary.map((row, i) => (
+              <div key={i} style={{ marginBottom: '4px' }}>
+                • <strong>NOT_APPLICABLE</strong> ({row.doc} · {row.domain}): Clauses {row.clause_ids.join(', ')} ({row.count})
+              </div>
+            ))}
+            {unevalItems.map((u, i) => (
+              <div key={`u-${i}`} style={{ marginBottom: '4px' }}>
+                • <strong>UNEVALUATED</strong> ({u.source_doc} Clause {u.source_clause_id}): {u.summary}
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+
+      <details className="rag-details">
+        <summary>Full Narrative Summary</summary>
+        <div style={{ marginTop: '6px', fontSize: '0.82rem' }}>
+          <MarkdownFallback text={message.content} />
+        </div>
+      </details>
+    </div>
+  )
+}
+
+function ModeCResponse({ message }) {
+  const vr = message.versionReport
+  if (!vr) {
+    return <MarkdownFallback text={message.content} />
+  }
+  const counts = vr.counts || {}
+  return (
+    <div>
+      <div className="rag-section">
+        <div className="rag-heading">
+          Version Comparison Overview ({vr.old_label} v{vr.old_version} → {vr.new_label} v{vr.new_version})
+        </div>
+        <div style={{ fontSize: '0.84rem', marginBottom: '8px' }}>{vr.summary}</div>
+        <div className="rag-metrics-grid">
+          <div className="rag-metric-card"><div className="rag-metric-label">Modified</div><div className="rag-metric-val">{counts.modified ?? 0}</div></div>
+          <div className="rag-metric-card"><div className="rag-metric-label">Added</div><div className="rag-metric-val">{counts.added ?? 0}</div></div>
+          <div className="rag-metric-card"><div className="rag-metric-label">Deleted</div><div className="rag-metric-val">{counts.deleted ?? 0}</div></div>
+          <div className="rag-metric-card"><div className="rag-metric-label">Unchanged</div><div className="rag-metric-val">{counts.unchanged ?? 0}</div></div>
+          <div className="rag-metric-card"><div className="rag-metric-label">Split</div><div className="rag-metric-val">{counts.split ?? 0}</div></div>
+          <div className="rag-metric-card"><div className="rag-metric-label">Merged</div><div className="rag-metric-val">{counts.merged ?? 0}</div></div>
+        </div>
+        {counts.metadata_only > 0 && (
+          <div style={{ fontSize: '0.75rem', color: 'var(--ink-soft)' }}>
+            Note: {counts.metadata_only} metadata-only preamble/header difference(s) excluded from substantive MODIFIED counts.
+          </div>
+        )}
+      </div>
+
+      {vr.modified_items && vr.modified_items.length > 0 && (
+        <div className="rag-section">
+          <div className="rag-heading">Modified Clauses — Side-by-Side Comparison ({vr.modified_items.length})</div>
+          {vr.modified_items.map((item, i) => (
+            <div key={i} className="rag-callout" style={{ marginBottom: '10px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', marginBottom: '4px' }}>
+                <strong>
+                  Clause {item.old_clause_id} → Clause {item.new_clause_id}
+                  {item.renumbered ? ' (Renumbered & Modified)' : ''}
+                </strong>
+                <OutcomeBadge outcome="MODIFIED" relationship={item.stricter_or_relaxed ? `MODIFIED (${item.stricter_or_relaxed})` : 'MODIFIED'} />
+              </div>
+              <div style={{ fontSize: '0.82rem', fontWeight: 500, marginBottom: '4px' }}>
+                Change highlight: {item.explanation}
+              </div>
+              <div className="rag-diff-grid">
+                <div className="rag-diff-pane old">
+                  <div className="rag-heading" style={{ marginBottom: '3px' }}>Previous (v{vr.old_version} · {item.old_clause_id})</div>
+                  <div>{item.old_text}</div>
+                </div>
+                <div className="rag-diff-pane new">
+                  <div className="rag-heading" style={{ marginBottom: '3px' }}>New (v{vr.new_version} · {item.new_clause_id})</div>
+                  <div>{item.new_text}</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {vr.split_items && vr.split_items.length > 0 && (
+        <div className="rag-section">
+          <div className="rag-heading">Split Clauses ({vr.split_items.length})</div>
+          {vr.split_items.map((sp, i) => (
+            <div key={i} className="rag-callout">
+              <OutcomeBadge outcome="SPLIT" /> <strong>{(sp.source_ids || []).join(', ')} → {(sp.target_ids || []).join(', ')}</strong>
+              {sp.notes && <div style={{ fontSize: '0.8rem', marginTop: '4px' }}>{sp.notes}</div>}
+              <div className="rag-diff-grid">
+                <div className="rag-diff-pane old">
+                  {(sp.previous_snippets || []).map((s, j) => <div key={j}><strong>{s.clause_id}:</strong> {s.text}</div>)}
+                </div>
+                <div className="rag-diff-pane new">
+                  {(sp.new_snippets || []).map((s, j) => <div key={j}><strong>{s.clause_id}:</strong> {s.text}</div>)}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {vr.merged_items && vr.merged_items.length > 0 && (
+        <div className="rag-section">
+          <div className="rag-heading">Merged Clauses ({vr.merged_items.length})</div>
+          {vr.merged_items.map((mg, i) => (
+            <div key={i} className="rag-callout">
+              <OutcomeBadge outcome="MERGED" /> <strong>{(mg.source_ids || []).join(', ')} → {(mg.target_ids || []).join(', ')}</strong>
+              {mg.notes && <div style={{ fontSize: '0.8rem', marginTop: '4px' }}>{mg.notes}</div>}
+              <div className="rag-diff-grid">
+                <div className="rag-diff-pane old">
+                  {(mg.previous_snippets || []).map((s, j) => <div key={j}><strong>{s.clause_id}:</strong> {s.text}</div>)}
+                </div>
+                <div className="rag-diff-pane new">
+                  {(mg.new_snippets || []).map((s, j) => <div key={j}><strong>{s.clause_id}:</strong> {s.text}</div>)}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {vr.added_items && vr.added_items.length > 0 && (
+        <div className="rag-section">
+          <div className="rag-heading">Added Clauses ({vr.added_items.length})</div>
+          {vr.added_items.map((a, i) => (
+            <div key={i} className="rag-callout">
+              <OutcomeBadge outcome="ADDED" /> <strong>Clause {a.clause_id}</strong>: {a.text}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {vr.deleted_items && vr.deleted_items.length > 0 && (
+        <div className="rag-section">
+          <div className="rag-heading">Deleted Clauses ({vr.deleted_items.length})</div>
+          {vr.deleted_items.map((d, i) => (
+            <div key={i} className="rag-callout danger">
+              <OutcomeBadge outcome="DELETED" /> <strong>Clause {d.clause_id}</strong>: {d.text}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {((vr.unchanged_items && vr.unchanged_items.length > 0) || (vr.renumbered_items && vr.renumbered_items.length > 0)) && (
+        <details className="rag-details">
+          <summary>
+            Unchanged Clauses ({(vr.unchanged_items?.length || 0) + (vr.renumbered_items?.length || 0)}
+            {vr.renumbered_items?.length ? ` · ${vr.renumbered_items.length} renumbered without content change` : ''})
+          </summary>
+          <div style={{ marginTop: '6px', fontSize: '0.81rem' }}>
+            {(vr.renumbered_items || []).map((r, i) => (
+              <div key={`ren-${i}`} style={{ marginBottom: '4px' }}>
+                • <OutcomeBadge outcome="UNCHANGED" /> <strong>{r.old_clause_id} → {r.new_clause_id}</strong> (Renumbered): {r.text}
+              </div>
+            ))}
+            {(vr.unchanged_items || []).map((u, i) => (
+              <div key={`unc-${i}`} style={{ marginBottom: '4px' }}>
+                • <OutcomeBadge outcome="UNCHANGED" /> <strong>Clause {u.clause_id}</strong>: {u.text}
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
+  )
+}
+
+export default function ChatPanel({ sessionId, userId = 'anonymous' }) {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState(null)
+  const [failedTurn, setFailedTurn] = useState(null)
   const logRef = useRef(null)
+  const loadSeqRef = useRef(0)
+
   const [conversations, setConversations] = useState([])
   const [currentConversationId, setCurrentConversationId] = useState(null)
   const [activeSavedContext, setActiveSavedContext] = useState(null)
@@ -33,8 +469,41 @@ export default function ChatPanel({ sessionId }) {
   const [slashFilter, setSlashFilter] = useState('')
   const inputRef = useRef(null)
 
-  // Fetch uploaded documents (with versions) and saved conversations on mount
+  const activeStorageKey = `sentra_active_conversation_${userId || 'anonymous'}`
+
+  function setActiveConversationPersisted(convId) {
+    setCurrentConversationId(convId || null)
+    try {
+      if (convId) {
+        localStorage.setItem(activeStorageKey, convId)
+      } else {
+        localStorage.removeItem(activeStorageKey)
+      }
+    } catch (_) {
+      // Ignore storage errors in restricted environments
+    }
+  }
+
+  function mapStoredMessage(item) {
+    const meta = item.metadata || {}
+    return {
+      role: item.role,
+      content: item.content,
+      sources: item.sources || [],
+      evidenceStrength: meta.evidence_strength || null,
+      mode: meta.mode || null,
+      comparisonReport: meta.comparison_report || null,
+      comparisonCoverage: meta.comparison_coverage || null,
+      versionReport: meta.version_report || null,
+      structuredAnswer: meta.structured_answer || null,
+      savePending: false,
+    }
+  }
+
+  // Fetch uploaded documents (with versions) and restore active conversation on mount / refresh
   useEffect(() => {
+    let cancelled = false
+    const seq = ++loadSeqRef.current
     async function loadMetadata() {
       setLoadingDocs(true)
       try {
@@ -42,20 +511,31 @@ export default function ChatPanel({ sessionId }) {
           getUserDocuments(null, true),
           getChatConversations(),
         ])
+        if (cancelled || seq !== loadSeqRef.current) return
         setSavedDocs(docs)
         setConversations(savedConversations)
 
-        if (savedConversations.length > 0) {
-          await openConversation(savedConversations[0].conversation_id)
+        let preferredId = null
+        try {
+          preferredId = localStorage.getItem(activeStorageKey)
+        } catch (_) {
+          preferredId = null
+        }
+        const targetId = savedConversations.some((c) => c.conversation_id === preferredId)
+          ? preferredId
+          : (savedConversations[0]?.conversation_id || null)
+        if (targetId) {
+          await openConversation(targetId)
         }
       } catch (e) {
-        console.warn('Failed to load chat metadata:', e)
+        if (!cancelled) console.warn('Failed to load chat metadata:', e)
       } finally {
-        setLoadingDocs(false)
+        if (!cancelled) setLoadingDocs(false)
       }
     }
     loadMetadata()
-  }, [])
+    return () => { cancelled = true }
+  }, [userId])
 
   useEffect(() => {
     if (logRef.current) {
@@ -72,10 +552,13 @@ export default function ChatPanel({ sessionId }) {
   }
 
   function startNewConversation() {
-    setCurrentConversationId(null)
+    loadSeqRef.current += 1
+    setActiveConversationPersisted(null)
     setActiveSavedContext(null)
+    setSlashSelectedDocs([])
     setMessages([])
     setError(null)
+    setFailedTurn(null)
   }
 
   async function openConversation(conversationId) {
@@ -83,26 +566,34 @@ export default function ChatPanel({ sessionId }) {
       startNewConversation()
       return
     }
+    const seq = ++loadSeqRef.current
     setIsLoadingConversation(true)
     setError(null)
+    setFailedTurn(null)
     try {
       const conversation = await getChatConversation(conversationId)
-      setCurrentConversationId(conversation.conversation_id)
-      setActiveSavedContext({
-        doc_id: conversation.doc_id || null,
-        policy_version: conversation.policy_version || null,
-        baseline_id: conversation.baseline_id || null,
-      })
-      setSlashSelectedDocs([])
-      setMessages((conversation.messages || []).map((item) => ({
-        role: item.role,
-        content: item.content,
-        sources: item.sources || [],
-      })))
+      if (seq !== loadSeqRef.current) return
+      setActiveConversationPersisted(conversation.conversation_id)
+      const savedSelDocs = Array.isArray(conversation.selected_documents) ? conversation.selected_documents : []
+      setSlashSelectedDocs(savedSelDocs)
+      setActiveSavedContext(
+        savedSelDocs.length === 0 && conversation.doc_id
+          ? {
+              doc_id: conversation.doc_id || null,
+              policy_version: conversation.policy_version || null,
+              baseline_id: conversation.baseline_id || null,
+            }
+          : null,
+      )
+      setMessages((conversation.messages || []).map(mapStoredMessage))
     } catch (err) {
-      setError(extractErrorMessage(err))
+      if (seq === loadSeqRef.current) {
+        setError(extractErrorMessage(err))
+      }
     } finally {
-      setIsLoadingConversation(false)
+      if (seq === loadSeqRef.current) {
+        setIsLoadingConversation(false)
+      }
     }
   }
 
@@ -137,7 +628,6 @@ export default function ChatPanel({ sessionId }) {
 
   function addSlashDocument(doc, versionNum) {
     const ver = versionNum ?? doc.current_version ?? 1
-    setCurrentConversationId(null)
     setActiveSavedContext(null)
     setSlashSelectedDocs((prev) => {
       if (prev.some((d) => d.doc_id === doc.doc_id && d.version === ver)) {
@@ -167,58 +657,122 @@ export default function ChatPanel({ sessionId }) {
     setSlashSelectedDocs((prev) => (prev.length === 2 ? [prev[1], prev[0]] : prev))
   }
 
-  async function handleSend() {
-    const message = input.trim()
+  async function retrySaveMessage(msgIndex) {
+    const target = messages[msgIndex]
+    if (!target || !currentConversationId) return
+    setError(null)
+    try {
+      await saveChatAssistantMessage(
+        currentConversationId,
+        target.content,
+        target.sources || [],
+        {
+          mode: target.mode,
+          evidence_strength: target.evidenceStrength,
+          comparison_report: target.comparisonReport,
+          comparison_coverage: target.comparisonCoverage,
+          version_report: target.versionReport,
+          structured_answer: target.structuredAnswer,
+        },
+      )
+      setMessages((prev) => prev.map((m, idx) => (idx === msgIndex ? { ...m, savePending: false } : m)))
+      await refreshConversations()
+    } catch (err) {
+      setError(`Retry save failed: ${extractErrorMessage(err)}`)
+    }
+  }
+
+  async function handleSend(retryPayload = null) {
+    const isRetry = Boolean(retryPayload)
+    const message = (isRetry ? retryPayload.message : input).trim()
     if (!message || isSending) return
 
-    const hasExplicitSlashSelection = slashSelectedDocs.length > 0
-    const useSavedContext = !hasExplicitSlashSelection && Boolean(currentConversationId && activeSavedContext?.doc_id)
+    const docsSnapshot = isRetry ? (retryPayload.slashDocs || []) : slashSelectedDocs
+    const hasExplicitSlashSelection = docsSnapshot.length > 0
+    const savedCtxSnapshot = isRetry ? retryPayload.savedContext : activeSavedContext
+    const useLegacySavedContext = !hasExplicitSlashSelection && Boolean(savedCtxSnapshot?.doc_id)
 
-    setMessages((prev) => [...prev, { role: 'user', content: message }])
-    setInput('')
+    if (!isRetry) {
+      setMessages((prev) => [...prev, { role: 'user', content: message }])
+      setInput('')
+    }
     setSlashOpen(false)
     setSlashFilter('')
     setIsSending(true)
     setError(null)
+    setFailedTurn(null)
 
     const isSameDocTwoVersions = (
-      slashSelectedDocs.length === 2
-      && slashSelectedDocs[0].doc_id === slashSelectedDocs[1].doc_id
+      docsSnapshot.length === 2
+      && docsSnapshot[0].doc_id === docsSnapshot[1].doc_id
     )
     const payloadSelectedDocs = hasExplicitSlashSelection
-      ? slashSelectedDocs.map((d, idx) => ({
+      ? docsSnapshot.map((d, idx) => ({
           doc_id: d.doc_id,
           version: d.version,
+          filename: d.filename,
+          doc_type: d.doc_type,
           ...(isSameDocTwoVersions ? { role: idx === 0 ? 'previous' : 'new' } : {}),
         }))
       : null
 
-    const activeConversationId = useSavedContext ? currentConversationId : null
+    let activeConversationId = isRetry ? (retryPayload.conversationId || currentConversationId) : currentConversationId
+    let createdFresh = false
     try {
+      if (!activeConversationId) {
+        const created = await createChatConversation(
+          useLegacySavedContext ? savedCtxSnapshot.doc_id : null,
+          useLegacySavedContext ? savedCtxSnapshot.policy_version : null,
+          useLegacySavedContext ? savedCtxSnapshot.baseline_id : null,
+          payloadSelectedDocs,
+          message.slice(0, 100),
+        )
+        activeConversationId = created.conversation_id
+        createdFresh = true
+        setActiveConversationPersisted(activeConversationId)
+        setConversations((prev) => [created, ...prev.filter((c) => c.conversation_id !== activeConversationId)])
+      }
+
       const data = await sendChatMessage(
         sessionId,
         message,
-        !useSavedContext ? messages.slice(-6).map((m) => ({ role: m.role, content: m.content })) : [],
-        useSavedContext ? activeSavedContext.doc_id : null,
-        useSavedContext ? activeSavedContext.policy_version : null,
-        useSavedContext ? activeSavedContext.baseline_id : null,
+        messages.slice(-6).map((m) => ({ role: m.role, content: m.content })),
+        useLegacySavedContext ? savedCtxSnapshot.doc_id : null,
+        useLegacySavedContext ? savedCtxSnapshot.policy_version : null,
+        useLegacySavedContext ? savedCtxSnapshot.baseline_id : null,
         activeConversationId,
         payloadSelectedDocs,
+        Boolean(isRetry && !createdFresh),
       )
+
+      const ctx = data?.context_used || {}
+      const persistedOk = data.persisted !== false
       setMessages((prev) => [...prev, {
         role: 'assistant',
         content: data.answer,
         sources: data.sources || [],
-        evidenceStrength: data?.context_used?.evidence_strength || null,
-        mode: data?.context_used?.mode || null,
+        evidenceStrength: ctx.evidence_strength || null,
+        mode: ctx.mode || null,
+        comparisonReport: ctx.comparison_report || null,
+        comparisonCoverage: ctx.comparison_coverage || null,
+        versionReport: ctx.version_report || null,
+        structuredAnswer: ctx.structured_answer || null,
+        savePending: !persistedOk,
       }])
-      if (useSavedContext) {
-        refreshConversations()
+      if (!persistedOk) {
+        setError('Assistant response generated, but saving to conversation history failed. Use "Retry Save" on the message below.')
       }
+      await refreshConversations()
     } catch (err) {
-      setError(extractErrorMessage(err))
-      if (useSavedContext) {
-        refreshConversations()
+      setError(`Message could not be completed or saved: ${extractErrorMessage(err)}`)
+      setFailedTurn({
+        message,
+        slashDocs: docsSnapshot,
+        savedContext: savedCtxSnapshot,
+        conversationId: activeConversationId,
+      })
+      if (activeConversationId) {
+        await refreshConversations()
       }
     } finally {
       setIsSending(false)
@@ -284,7 +838,22 @@ export default function ChatPanel({ sessionId }) {
         {isLoadingConversation && <span style={{ fontSize: '12px', color: 'var(--muted)' }}>Loading…</span>}
       </div>
 
-      {error && <div className="error-banner">{error}</div>}
+      {error && (
+        <div className="error-banner" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <span>{error}</span>
+          {failedTurn && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              style={{ padding: '4px 10px', fontSize: '12px' }}
+              onClick={() => handleSend(failedTurn)}
+              disabled={isSending}
+            >
+              Retry Send
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="chat-log" ref={logRef}>
         {messages.length === 0 && (
@@ -301,44 +870,57 @@ export default function ChatPanel({ sessionId }) {
         {messages.map((m, i) => (
           <div className={`chat-bubble ${m.role}`} key={i}>
             {m.role === 'assistant' && m.evidenceStrength && (
-              <div style={{ marginBottom: '6px', fontSize: '11px', fontWeight: 600, color: m.evidenceStrength === 'INSUFFICIENT' ? '#b91c1c' : m.evidenceStrength === 'PARTIAL' ? '#b45309' : '#047857' }}>
-                Evidence: {m.evidenceStrength}{m.mode ? ` · ${m.mode.replace(/_/g, ' ').toUpperCase()}` : ''}
+              <div style={{ marginBottom: '8px', fontSize: '11px', fontWeight: 600, color: m.evidenceStrength === 'INSUFFICIENT' ? '#b91c1c' : m.evidenceStrength === 'PARTIAL' ? '#b45309' : '#047857', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <span>
+                  Evidence: {m.evidenceStrength}{m.mode ? ` · ${m.mode.replace(/_/g, ' ').toUpperCase()}` : ''}
+                </span>
+                {m.savePending && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    style={{ padding: '2px 8px', fontSize: '11px' }}
+                    onClick={() => retrySaveMessage(i)}
+                  >
+                    Retry Save
+                  </button>
+                )}
               </div>
             )}
-            <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.5' }}>{m.content}</div>
+            {m.role === 'user' ? (
+              <div style={{ whiteSpace: 'pre-wrap' }}>{m.content}</div>
+            ) : m.mode === 'mode_b_inter_doc' && m.comparisonReport ? (
+              <ModeBResponse message={m} />
+            ) : m.mode === 'mode_c_inter_version' && m.versionReport ? (
+              <ModeCResponse message={m} />
+            ) : m.mode === 'mode_a_single_doc' && m.structuredAnswer ? (
+              <ModeAResponse message={m} />
+            ) : (
+              <MarkdownFallback text={m.content} />
+            )}
+
             {m.role === 'assistant' && m.sources && m.sources.length > 0 && (
-              <div style={{
-                marginTop: '10px',
-                paddingTop: '8px',
-                borderTop: '1px solid rgba(0,0,0,0.1)',
-                fontSize: '11px'
-              }}>
-                <div style={{ fontWeight: 600, color: 'var(--ink)', marginBottom: '4px' }}>
-                  Grounded Evidence Paths:
-                </div>
-                {m.sources.map((s, idx) => (
-                  <div key={idx} style={{
-                    marginBottom: '4px',
-                    padding: '4px 8px',
-                    backgroundColor: 'rgba(0,0,0,0.03)',
-                    borderRadius: '3px'
-                  }}>
-                    <strong>{s.policy_id || s.source_doc}</strong> &rarr;{' '}
-                    <span style={{
-                      fontWeight: 600,
-                      color: s.relationship === 'CONFLICTS_WITH' || s.relationship === 'CONTRADICTION' ? '#c0392b' : s.relationship === 'COMPLIES_WITH' || s.relationship === 'EQUIVALENT' ? '#27ae60' : '#2980b9'
+              <details className="rag-details" style={{ marginTop: '10px' }}>
+                <summary>Grounded Evidence Paths ({m.sources.length})</summary>
+                <div style={{ marginTop: '6px', fontSize: '11px' }}>
+                  {m.sources.map((s, idx) => (
+                    <div key={idx} style={{
+                      marginBottom: '4px',
+                      padding: '5px 8px',
+                      backgroundColor: 'rgba(0,0,0,0.03)',
+                      borderRadius: '3px',
                     }}>
-                      [{s.relationship}]
-                    </span>{' '}
-                    &rarr; {s.regulatory_id || s.source_doc}
-                    {s.reasoning && <div style={{ color: 'var(--muted)', marginTop: '2px' }}>{s.reasoning}</div>}
-                  </div>
-                ))}
-              </div>
+                      <strong>{s.policy_id || s.source_doc}</strong> &rarr;{' '}
+                      <OutcomeBadge outcome={s.outcome} relationship={s.relationship} />{' '}
+                      &rarr; {s.regulatory_id || s.source_doc}
+                      {s.reasoning && <div style={{ color: 'var(--ink-soft)', marginTop: '2px' }}>{s.reasoning}</div>}
+                    </div>
+                  ))}
+                </div>
+              </details>
             )}
           </div>
         ))}
-        {isSending && <div className="chat-typing">Reasoning against knowledge graph & clauses…</div>}
+        {isSending && <div className="chat-typing">Reasoning against knowledge graph &amp; clauses…</div>}
       </div>
 
       {/* Slash-command selected documents bar */}
@@ -420,7 +1002,7 @@ export default function ChatPanel({ sessionId }) {
           boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
         }}>
           <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted)', marginBottom: '4px' }}>
-            Select document & version (isolated scope):
+            Select document &amp; version (isolated scope):
           </div>
           {savedDocs
             .filter((doc) => {
@@ -479,7 +1061,7 @@ export default function ChatPanel({ sessionId }) {
         />
         <button
           className="btn btn-primary"
-          onClick={handleSend}
+          onClick={() => handleSend()}
           disabled={isSending || !input.trim()}
         >
           Ask
