@@ -1,0 +1,83 @@
+# === Version control & Docker metadata ===
+.git
+.gitignore
+.gitattributes
+.dockerignore
+Dockerfile*
+docker-compose*.yml
+compose*.yaml
+
+# === Secrets & local environment files ===
+.env
+.env.*
+backend/.env
+backend/.env.*
+
+# === Python virtual environments, caches & test artifacts ===
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.egg-info/
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.log
+
+# === Frontend dependencies & build outputs ===
+# Keep frontend/index.html, frontend/package.json, and lockfiles for Docker builds
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# === Runtime databases, indexes, uploads & caches ===
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.bin
+*.pkl
+backend/data/
+data/
+backend/uploads/
+
+# === Local LLM weights / caches ===
+models/
+.ollama/
+*.gguf
+*.safetensors
+
+# === Experiments, benchmarks, fixtures & scripts ===
+experiments/
+sentra_pdf_benchmark/
+benchmarks/
+scripts/
+sample_documents/
+test_documents/
+
+# === Documentation & generated reports/manuals ===
+README*.md
+ARCHITECTURE_AND_PIPELINE_WALKTHROUGH.txt
+/*.pdf
+/*.html
+backend/policy_relationship_graph.html
+generate_audit_pdf.py
+
+# === Tests ===
+backend/tests/
+backend/versioning/tests/
+
+# === OS & IDE files ===
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
