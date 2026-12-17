@@ -1,0 +1,1178 @@
+{
+  "doc_id": "p3",
+  "version_num": 1,
+  "content_fingerprint": "0eece8840437c8067c75d4406275826b37bfa2b1edbbaee0b5fd19539a6c906c",
+  "upload_timestamp": 1797531670.3003087,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "regulatory",
+  "status": "active",
+  "clause_count": 59,
+  "clauses": [
+    {
+      "stable_clause_id": "p3::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "THE SYNTHETIC INSURANCE POLICYHOLDER PROTECTION AND GENERAL INSURANCE OPERATIONS REGULATIONS, 2026\n(Fictional consolidated master instrument for incremental-versioning tests)\nIn exercise of the powers notionally assumed for this fictional testing instrument, the following provisions are set out to provide a common regulatory source document covering motor, health, travel and personal accident insurance. All names, obligations, time limits and requirements in this document are invented for testing and have no legal effect.\nCHAPTER I — PRELIMINARY",
+      "text_fingerprint": "99ea544141df2054f26ac057e45017869e5315509fce0ef2bf0ef983d6e32f8c",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::2::none::1#1",
+      "clause_id": "1",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "1. Short title and commencement\nThese Regulations may be called the Synthetic Insurance Policyholder Protection and General Insurance Operations Regulations, 2026. They shall be treated as effective from 1 April 2026 solely for the purposes of this test dataset.",
+      "text_fingerprint": "a0f3482b0849f8f15942e9a2b3c74207a9280943a549923f012ebf45a126bd29",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::3::none::2#2",
+      "clause_id": "2",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "2. Application\nThese Regulations apply, for testing purposes, to fictional general insurance products comprising motor insurance, individual and group health insurance, domestic and international travel insurance, and personal accident insurance.",
+      "text_fingerprint": "7a8a9de71183092d58bdbdc0d500e2667a87d09870bf6e0f60e0cc4e68e8550a",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::4::none::3#3",
+      "clause_id": "3",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "3. Definitions\nIn these Regulations, unless the context otherwise requires: (a) “Authority” means the fictional regulator described in this instrument; (b) “insurer” means an entity issuing a policy covered by these Regulations; (c) “policyholder” means a person in whose name a policy is issued; (d) “claimant” means a policyholder, insured person, nominee or other person entitled to submit a claim; (e) “working day” excludes Sundays and public holidays; and (f) “electronic communication” includes email, SMS and communication through an authenticated insurer portal.",
+      "text_fingerprint": "666449f99c167f86de070faf58a6b5ae06da7d85446fea45dbc50c1360313f78",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::5::none::4#4",
+      "clause_id": "4",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "4. General policy disclosure\nAn insurer shall provide the policyholder with a policy schedule, wording, applicable endorsements, exclusions, deductibles, sub-limits and a description of material conditions in clear language before or at the time of policy issuance.",
+      "text_fingerprint": "9200f0c6afb11f6d61970b9e08ed4b6d6ac3bef5a6c929a1a39e9cbd1dea1362",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::6::none::5#5",
+      "clause_id": "5",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "5. Proposal-stage disclosures\nAn insurer shall provide the proposer with an opportunity to review material information recorded in the proposal form and shall communicate any material discrepancy requiring clarification before accepting the proposal.",
+      "text_fingerprint": "91a363fca33f678fca3bd1af805e8d180688b9c43ff636244568baff544f7b55",
+      "section": "6",
+      "parent_id": null,
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::7::none::6#6",
+      "clause_id": "6",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "6. Policy issuance and record retention\nAn insurer shall maintain an accessible electronic record of each issued policy, its schedule, endorsements, premium receipt and subsequent alterations. Such records shall be retrievable by policy number and stable internal document identifier.",
+      "text_fingerprint": "8f783aef30a05bdf874560bc2c4bf79283a464cc3bcbc62ccaa01b23f98f6a8c",
+      "section": "7",
+      "parent_id": null,
+      "ordinal": 6,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::8::none::7#7",
+      "clause_id": "7",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "7. Communication of changes\nAny alteration to policy terms during the policy period shall be communicated to the policyholder through an authenticated channel. The communication shall identify the affected clause, the effective date and whether the alteration requires the policyholder's consent.",
+      "text_fingerprint": "e768eb3e33d1fc2729e36305c36b1f9463df66c8e76b378d18f26f2cf07d2eee",
+      "section": "8",
+      "parent_id": null,
+      "ordinal": 7,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::9::none::8#8",
+      "clause_id": "8",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "8. Customer support and grievance acknowledgement\nAn insurer shall acknowledge a grievance within three working days of receipt and provide a tracking reference. A substantive response shall ordinarily be issued within fifteen working days, unless the insurer communicates reasons for an extension.",
+      "text_fingerprint": "7360365455d9e2a5e2bbfe7b4e2247117bd5caa8ec0a2b2d67ccd04ce090d916",
+      "section": "9",
+      "parent_id": null,
+      "ordinal": 8,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::10::none::9#9",
+      "clause_id": "9",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "9. Grievance escalation\nWhere a grievance remains unresolved after the insurer's internal review, the insurer shall inform the complainant of the available external escalation mechanism and provide the relevant contact details.",
+      "text_fingerprint": "009cea0c60f790c88bb8f163325eb2e83f9cf47abe0b1a2c18c6f8451f2176b1",
+      "section": "10",
+      "parent_id": null,
+      "ordinal": 9,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::11::none::10#10",
+      "clause_id": "10",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "10. Electronic records and audit trail\nAn insurer shall preserve an audit trail of policy issuance, endorsements, claim decisions, grievance communications and material changes to customer records. Each recorded action shall include a timestamp and an identifiable system or user reference.\nCHAPTER II — COMMON CLAIMS AND SETTLEMENT REQUIREMENTS",
+      "text_fingerprint": "cc43fbebae92eb056a73229e9af0140b6b48a9182c7c183f5d5f468770053eeb",
+      "section": "11",
+      "parent_id": null,
+      "ordinal": 10,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::12::none::11#11",
+      "clause_id": "11",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "11. Claim registration\nAn insurer shall provide an electronic and non-electronic method for registering claims. A claim reference number shall be communicated to the claimant promptly after registration.",
+      "text_fingerprint": "96a538a29e022c5e4bad695705dc39f601450f0b59c36cc53e6fd693abee8338",
+      "section": "12",
+      "parent_id": null,
+      "ordinal": 11,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::13::none::12#12",
+      "clause_id": "12",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "12. Acknowledgement and document requirements\nUpon claim registration, the insurer shall provide a consolidated list of documents reasonably required for assessment. Further documents may be requested only where their relevance to the claim is explained.",
+      "text_fingerprint": "c5e6334bb8e9002232cae72228762dae10e2662e92c06f26e5a307106feadfe2",
+      "section": "13",
+      "parent_id": null,
+      "ordinal": 12,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::14::none::13#13",
+      "clause_id": "13",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "13. No rejection solely for a curable omission\nA claim shall not be rejected solely because of a minor or curable documentary omission without first giving the claimant a reasonable opportunity to supply the missing information, unless the omission makes verification legally or practically impossible under the applicable policy terms.",
+      "text_fingerprint": "2a1c6d945a07b7d66c7192f1eb901279c2d83cb2d1767763f12414705e42753d",
+      "section": "14",
+      "parent_id": null,
+      "ordinal": 13,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::15::none::14#14",
+      "clause_id": "14",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "14. Reasoned claim decision\nEvery repudiation or partial settlement shall state the material facts considered, the policy provisions relied upon, the documents reviewed and the reasons for the decision.",
+      "text_fingerprint": "d05b637fe4567d18f8633980b73805f4292a12a9e25e2e44417e2212cf340f7f",
+      "section": "15",
+      "parent_id": null,
+      "ordinal": 14,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::16::none::15#15",
+      "clause_id": "15",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "15. Claim status updates\nAn insurer shall provide a claimant with a means to obtain the current status of a claim and shall communicate material delays, pending requirements and the next expected action.",
+      "text_fingerprint": "0811412f0285ee6cb6fad7fe1fddff833dfc4555ffc2e28cc061987b57b84a67",
+      "section": "16",
+      "parent_id": null,
+      "ordinal": 15,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::17::none::16#16",
+      "clause_id": "16",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "16. Payment and discharge\nUpon approval of a claim, the insurer shall communicate the approved amount, deductions, applicable limits and proposed payment method before or with settlement.",
+      "text_fingerprint": "4807e0696b266c675c70fa589e2195b12f1fcaab4beb796d32866d59cd53d0d8",
+      "section": "17",
+      "parent_id": null,
+      "ordinal": 16,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::18::none::17#17",
+      "clause_id": "17",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "17. Fraud indicators and fair review\nAn insurer may investigate material inconsistencies or suspected fraud, but shall record the grounds for investigation and provide an opportunity to respond before making an adverse decision, subject to lawful investigation requirements.",
+      "text_fingerprint": "e2b188fdc9940489f1af5f9b54e552dd136401cdbc4ee53922f5e3bfa30ac74b",
+      "section": "18",
+      "parent_id": null,
+      "ordinal": 17,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::19::none::18#18",
+      "clause_id": "18",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "18. Data confidentiality\nAn insurer shall restrict access to policyholder and claimant information to personnel and service providers requiring such access for underwriting, servicing, claims, audit or legal obligations.\nCHAPTER III — MOTOR INSURANCE",
+      "text_fingerprint": "1268fe0bb9320ff5d8f91e4cdcd6e4e4daf2ce5de4a5efeb9a9f7f39045ac366",
+      "section": "19",
+      "parent_id": null,
+      "ordinal": 18,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::20::none::19#19",
+      "clause_id": "19",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "19. Motor policy schedule\nA motor policy schedule shall identify the insured vehicle, registration number, insured declared value where applicable, period of cover, selected add-ons, deductibles and the persons or classes of persons covered.",
+      "text_fingerprint": "e3d3b2a21b065cc586e7898a37e5f67a6d2247698f58f70b1d987c9089e578f5",
+      "section": "20",
+      "parent_id": null,
+      "ordinal": 19,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::21::none::20#20",
+      "clause_id": "20",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "20. Accidental damage claims\nFor a claim involving accidental physical loss of or damage to an insured vehicle, the insurer shall assess the loss against the policy wording, applicable exclusions, deductibles and limits and shall communicate the assessment basis to the policyholder.",
+      "text_fingerprint": "d83d49e2d5853bc904e411797b8bb8d2f62e3040397681bfe7dde78177febfb5",
+      "section": "21",
+      "parent_id": null,
+      "ordinal": 20,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::22::none::21#21",
+      "clause_id": "21",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "21. Theft claims\nFor a theft claim, the insurer may require a police report, vehicle keys where available, registration and ownership records, and other documents reasonably necessary to verify the loss. The insurer shall not require a document that cannot reasonably be obtained without explaining an acceptable alternative.",
+      "text_fingerprint": "7fe6f4bc8c585091d94296f9b293f60577664eb563ad9b1d48ccd2b75985381f",
+      "section": "22",
+      "parent_id": null,
+      "ordinal": 21,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::23::none::22#22",
+      "clause_id": "22",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "22. Survey and inspection\nWhere a surveyor or loss assessor is appointed, the insurer shall communicate the appointment and provide the claimant with a means to submit relevant evidence. The assessment shall distinguish observed damage from items not considered admissible.",
+      "text_fingerprint": "cac8ea73b53870215b7604976bd1e289a5ed620bf3a325e63cc78581bcc74c5f",
+      "section": "23",
+      "parent_id": null,
+      "ordinal": 22,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::24::none::23#23",
+      "clause_id": "23",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "23. Cashless repair facilities\nWhere a cashless repair facility is offered, the insurer shall disclose the network conditions, approval process, applicable deductibles and any amount payable directly by the policyholder.",
+      "text_fingerprint": "4dc74e56a4c76013f79b452b3017e90fe3bc6e8f90a462dd5c42a056f232d7fb",
+      "section": "24",
+      "parent_id": null,
+      "ordinal": 23,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::25::none::24#24",
+      "clause_id": "24",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "24. Salvage and total-loss assessment\nWhere a vehicle is assessed as a total loss or constructive total loss under the policy, the insurer shall provide the calculation, valuation basis and treatment of salvage in the settlement communication.",
+      "text_fingerprint": "0196d0f2eb4307ce2fbb6c93e2caf7495f7fdc92f7d9c6325808712cfc7ac9d9",
+      "section": "25",
+      "parent_id": null,
+      "ordinal": 24,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::26::none::25#25",
+      "clause_id": "25",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "25. Roadside assistance add-on\nWhere roadside assistance is included in the schedule, the insurer shall disclose the assistance provider, service availability, geographical limits, response process and maximum number of service events.",
+      "text_fingerprint": "2955f48d287c10fa867563e52f82bf3d2ff9563e2d48fff44798cddc5031e20a",
+      "section": "26",
+      "parent_id": null,
+      "ordinal": 25,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::27::none::26#26",
+      "clause_id": "26",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "26. Change in vehicle particulars\nThe policyholder shall notify the insurer of a material change in vehicle particulars or ownership. The insurer shall record the request and communicate whether an endorsement or fresh policy documentation is required.\nCHAPTER IV — HEALTH INSURANCE",
+      "text_fingerprint": "ff04ea35a046d7dd0448b88ce211f6a2d3c02faa3cd22544de5c1e6dce4ba517",
+      "section": "27",
+      "parent_id": null,
+      "ordinal": 26,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::28::none::27#27",
+      "clause_id": "27",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "27. Health policy coverage summary\nA health policy shall provide a summary of covered hospitalisation, pre- and post-hospitalisation expenses, day-care procedures, waiting periods, exclusions, co-payments, room eligibility and applicable sub-limits.",
+      "text_fingerprint": "07909c9d15f7a25edc9a23f351c6a79bb9331f1b5515a61fa00f851c98f5c7d3",
+      "section": "28",
+      "parent_id": null,
+      "ordinal": 27,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::29::none::28#28",
+      "clause_id": "28",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "28. Cashless pre-authorisation\nFor planned hospitalisation, the insurer or its authorised administrator shall provide a pre-authorisation channel and communicate approval, partial approval or denial with reasons within the time stated in the policy service standards.",
+      "text_fingerprint": "770b161f11f994c842d85355b0bf80e51005417df4bf79083b60e3901b4a87fe",
+      "section": "29",
+      "parent_id": null,
+      "ordinal": 28,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::30::none::29#29",
+      "clause_id": "29",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "29. Emergency admission\nFor emergency admission, the insured or representative may submit a cashless request as soon as reasonably practicable after admission. The insurer shall not treat the inability to obtain prior approval during an emergency as an automatic ground for rejection.",
+      "text_fingerprint": "ee2a89bf31ac7a227621198e59923ac84452c9140620ea478b25dc0c667b3514",
+      "section": "30",
+      "parent_id": null,
+      "ordinal": 29,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::31::none::30#30",
+      "clause_id": "30",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "30. Hospital network information\nAn insurer shall maintain an accessible list of network hospitals and shall provide a process for confirming whether a hospital is included in the network on the date of treatment.",
+      "text_fingerprint": "eec8ac54a5c689f57c105f66d84e7a4c5657aa59cc384facfe20a1460cb7beca",
+      "section": "31",
+      "parent_id": null,
+      "ordinal": 30,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::32::none::31#31",
+      "clause_id": "31",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "31. Reimbursement claims\nFor reimbursement claims, the insurer shall specify the required bills, discharge summary, prescriptions, investigation reports and payment evidence. The insurer shall communicate any shortfall in the submitted documents with sufficient particulars.",
+      "text_fingerprint": "4fe671ffe0241f4ac00ed555a6e37c8d995f36c55ca7d08192d02f9078915315",
+      "section": "32",
+      "parent_id": null,
+      "ordinal": 31,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::33::none::32#32",
+      "clause_id": "32",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "32. Continuity and renewal information\nAt renewal, the insurer shall communicate the applicable premium, accumulated continuity benefits where relevant, changes in terms and any action required from the policyholder.",
+      "text_fingerprint": "eb5f24edbe43f7fae7ec51c88809a24132684d98c1c83df968c72418713b61c2",
+      "section": "33",
+      "parent_id": null,
+      "ordinal": 32,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::34::none::33#33",
+      "clause_id": "33",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "33. Medical necessity assessment\nWhere a claim is questioned on grounds of medical necessity or treatment eligibility, the insurer shall identify the relevant policy provision and the clinical or documentary basis for its assessment.",
+      "text_fingerprint": "b6b80f7d39ae4ea57c5a04a9fa9c7334698c10437f823c6aa27e552cd3393e34",
+      "section": "34",
+      "parent_id": null,
+      "ordinal": 33,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::35::none::34#34",
+      "clause_id": "34",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "34. Pre-existing condition disclosures\nAn insurer shall explain the effect of disclosed pre-existing conditions, applicable waiting periods and relevant exclusions in the policy schedule or an accompanying customer-facing summary.\nCHAPTER V — TRAVEL INSURANCE",
+      "text_fingerprint": "36acf42b1eb625105c6c7a5a8e08f263cdb59b379efee0a80b0266fb50c20a4b",
+      "section": "35",
+      "parent_id": null,
+      "ordinal": 34,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::36::none::35#35",
+      "clause_id": "35",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "35. Territorial and journey scope\nA travel policy shall identify the geographical area of cover, journey commencement and end conditions, maximum trip duration and any destination-specific restrictions.",
+      "text_fingerprint": "2dec9c5482233c8c5060f23360acae182078afb6466adbc02363df0af829d0c5",
+      "section": "36",
+      "parent_id": null,
+      "ordinal": 35,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::37::none::36#36",
+      "clause_id": "36",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "36. Emergency medical expenses abroad\nA travel insurer shall disclose the process for obtaining emergency medical assistance abroad, including the assistance contact channel, eligible expenses, sum insured and applicable sub-limits.",
+      "text_fingerprint": "7fb8c31fba3985a31478a03bc3fb362afe8004b13d8f9e345de4d02a15751fa3",
+      "section": "37",
+      "parent_id": null,
+      "ordinal": 36,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::38::none::37#37",
+      "clause_id": "37",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "37. Emergency assistance coordination\nWhere an assistance provider is appointed, the insurer shall communicate the provider's contact details and the circumstances in which the insured should contact the provider before incurring substantial expenses, where practicable.",
+      "text_fingerprint": "6819929380637da9442390e5b57bdbecadeccd5616c6a5409589b0179dc08085",
+      "section": "38",
+      "parent_id": null,
+      "ordinal": 37,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::39::none::38#38",
+      "clause_id": "38",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "38. Baggage loss or delay\nA baggage claim shall be assessed against the policy limits and the evidence reasonably available, which may include a carrier's property irregularity report, proof of ownership and receipts. The insurer shall distinguish loss, damage and delay benefits.",
+      "text_fingerprint": "f6e5c46c8543522f8b6407fa59496bb3cf55796feed5d235e19d431660c16271",
+      "section": "39",
+      "parent_id": null,
+      "ordinal": 38,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::40::none::39#39",
+      "clause_id": "39",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "39. Trip cancellation and interruption\nA trip cancellation or interruption claim shall identify the covered event relied upon, the non-refundable prepaid costs claimed and any recoveries or refunds received from carriers or accommodation providers.",
+      "text_fingerprint": "68b340bc40e9d2c987e270f03b3acc1761e070572f53d4b63e4af7eb42a179cf",
+      "section": "40",
+      "parent_id": null,
+      "ordinal": 39,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::41::none::40#40",
+      "clause_id": "40",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "40. Travel document assistance\nWhere the policy includes travel-document assistance, the insurer shall disclose the scope of assistance for lost passports or other essential travel documents and clarify whether fees and replacement costs are covered.",
+      "text_fingerprint": "0cf9176993029ff0895e7be026f317bdcb612e1d191829f6cba4fa519232e600",
+      "section": "41",
+      "parent_id": null,
+      "ordinal": 40,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::42::none::41#41",
+      "clause_id": "41",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "41. Delay and missed connection benefits\nWhere delay or missed-connection benefits are included, the policy shall specify the minimum delay period, evidence required from the carrier and the maximum payable amount.\nCHAPTER VI — PERSONAL ACCIDENT INSURANCE",
+      "text_fingerprint": "ba54b259c039bf70e53b562ea0dde5733ecc00c38cfa29281d98bc0cc6bc602c",
+      "section": "42",
+      "parent_id": null,
+      "ordinal": 41,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::43::none::42#42",
+      "clause_id": "42",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "42. Personal accident benefit schedule\nA personal accident policy shall specify the sum insured and the benefit payable for accidental death, permanent total disability and each covered category of permanent partial disability.",
+      "text_fingerprint": "87d92ddbdc377230454710bc599b38f2c75788686fe03d5d551b901bd2b7b161",
+      "section": "43",
+      "parent_id": null,
+      "ordinal": 42,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::44::none::43#43",
+      "clause_id": "43",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "43. Accidental death claim\nA claimant seeking an accidental death benefit may be required to provide proof of death, identity and nominee or legal-heir status, together with records reasonably relevant to establishing the accidental cause of death.",
+      "text_fingerprint": "3fbb69a08047023e2ebca208eb506f995e96a4441d73a288718ba3e4c4460be4",
+      "section": "44",
+      "parent_id": null,
+      "ordinal": 43,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::45::none::44#44",
+      "clause_id": "44",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "44. Disability assessment\nA disability claim shall be assessed using the policy's stated definition and benefit schedule. The insurer shall explain the medical evidence relied upon and the percentage or category applied.",
+      "text_fingerprint": "0e3b443b4ea56ee68ee9fd300edaaf271dedea5bb8b12834e047ca05e7534d23",
+      "section": "45",
+      "parent_id": null,
+      "ordinal": 44,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::46::none::45#45",
+      "clause_id": "45",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "45. Temporary total disability\nWhere temporary total disability is covered, the policy shall state the waiting period, benefit calculation, maximum payment duration and evidence required to establish inability to work.",
+      "text_fingerprint": "17ec14ab16860122e8a4d43a7a3623350be681cb5cc25d5ff12e967b76ccc3e0",
+      "section": "46",
+      "parent_id": null,
+      "ordinal": 45,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::47::none::46#46",
+      "clause_id": "46",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "46. Nominee and beneficiary records\nThe insurer shall provide a process for recording and updating nominee or beneficiary details and shall communicate the effect of any change on claim payment.",
+      "text_fingerprint": "bb1645fb133020eddc85a9fbb59671f92df454c61be5888be077232e6b302abb",
+      "section": "47",
+      "parent_id": null,
+      "ordinal": 46,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::48::none::47#47",
+      "clause_id": "47",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "47. Occupational and activity disclosures\nWhere premium or eligibility depends on occupation or specified activities, the insurer shall identify the relevant categories and explain the effect of a material change in occupation or activity.\nCHAPTER VII — IMPLEMENTATION, REPORTING AND MISCELLANEOUS",
+      "text_fingerprint": "9e9fcb5e6f3c0854ce13d3e795da6160d39f42222bb53976036e33f060663d14",
+      "section": "48",
+      "parent_id": null,
+      "ordinal": 47,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::49::none::48#48",
+      "clause_id": "48",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "48. Outsourced service providers\nAn insurer remains responsible for policyholder-facing obligations performed by an outsourced administrator, surveyor, repair network, hospital network or travel assistance provider acting on its behalf.",
+      "text_fingerprint": "c1bf82beabf1d7abe1202dbe82f823ba899e803971b8e24f0ddb6103517316ec",
+      "section": "49",
+      "parent_id": null,
+      "ordinal": 48,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::50::none::49#49",
+      "clause_id": "49",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "49. Business continuity\nAn insurer shall maintain reasonable continuity arrangements for policy servicing and claim registration during planned maintenance, system outages or disruption of a service provider.",
+      "text_fingerprint": "8025146b8e8f0b6ce65d7bf9b1742477a2af16b082c64d564400a8bae8a0a2aa",
+      "section": "50",
+      "parent_id": null,
+      "ordinal": 49,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::51::none::50#50",
+      "clause_id": "50",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "50. Accessibility and language\nCustomer-facing policy summaries, claim instructions and grievance information shall be presented in a clear and accessible format. Where the insurer offers a regional-language version, it shall maintain consistency between the versions and identify the controlling policy wording.",
+      "text_fingerprint": "8ae5ee2a77c72ea06291855a0396aff890a26284c261cfdb551fa8421a57554b",
+      "section": "51",
+      "parent_id": null,
+      "ordinal": 50,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::52::none::51#51",
+      "clause_id": "51",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "51. Periodic internal review\nAn insurer shall periodically review claim delays, grievance categories, repudiation reasons and service-provider performance to identify recurring customer-impact issues.",
+      "text_fingerprint": "f876d50d4ce6a7a3a0cf322693791c5826aa427bc73abe1a43c4e7d7c3c14d40",
+      "section": "52",
+      "parent_id": null,
+      "ordinal": 51,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::53::none::52#52",
+      "clause_id": "52",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "52. Regulatory information requests\nFor this fictional instrument, an insurer shall maintain records in a form that permits retrieval of policy, endorsement, claim and grievance information for a defined reporting period.",
+      "text_fingerprint": "0b3c58a122fd5fcddeee78907566e18562ecb8209b40ec9c21a6647a8a9bd5ea",
+      "section": "53",
+      "parent_id": null,
+      "ordinal": 52,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::54::none::53#53",
+      "clause_id": "53",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "53. Corrective action\nWhere an internal review identifies a recurring process failure affecting policyholders, the insurer shall document corrective action, the responsible function and the target completion date.",
+      "text_fingerprint": "7ce285581b66bd504fad334f1ea65ffcb2448bcd0476d2aa708672d6bdf26a99",
+      "section": "54",
+      "parent_id": null,
+      "ordinal": 53,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::55::none::54#54",
+      "clause_id": "54",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "54. Transitional treatment\nFor testing purposes, policies issued before the effective date may continue under their recorded terms, while new business and renewals may be tested against the provisions designated as applicable in the relevant version of this instrument.",
+      "text_fingerprint": "10cdcc76905bc01adc1c9e4c5ed8b03c45ee521790d888bc0629f2efade207a3",
+      "section": "55",
+      "parent_id": null,
+      "ordinal": 54,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::56::none::55#55",
+      "clause_id": "55",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "55. Severability\nIf any provision of these fictional Regulations is treated as invalid for a test case, the remaining provisions shall continue to be used for the purposes of the test dataset.",
+      "text_fingerprint": "52a41e0c42c300fcb673690bd9afe9e491a063bdfacd087ac915ecd5690504c1",
+      "section": "56",
+      "parent_id": null,
+      "ordinal": 55,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p3::56::none::56#56",
+      "clause_id": "56",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "56. Version and amendment record\nEvery published version of this instrument shall carry a stable document identifier, version number, publication date and effective date. An amendment record shall identify clauses inserted, substituted, omitted or renumbered and shall preserve the previous version for audit and comparison.",
+      "text_fingerprint": "515139750e56b394a0a4527049ac3def0212f82e3cc482d0455663642e47c7c5",
+      "section": "56",
+      "parent_id": null,
+      "ordinal": 56,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": "SCHEDULE I — DOMAIN COVERAGE INDEX"
+      }
+    },
+    {
+      "stable_clause_id": "p3::ANNEXURE_I::56::ANNEXURE_I#57",
+      "clause_id": "ANNEXURE:I",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "SCHEDULE I — DOMAIN COVERAGE INDEX",
+      "text_fingerprint": "1b2fc8e73fe8e8fca7ba94b87ef20e7a4c3878d79c2b39fd8c8b3a2b48748381",
+      "section": "ANNEXURE:I",
+      "parent_id": "56",
+      "ordinal": 57,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": "SCHEDULE II — TESTING NOTES"
+      }
+    },
+    {
+      "stable_clause_id": "p3::ANNEXURE_II::ANNEXURE_I::ANNEXURE_II#58",
+      "clause_id": "ANNEXURE:II",
+      "doc_id": "p3",
+      "version_num": 1,
+      "text": "SCHEDULE II — TESTING NOTES\nThis master document is intended to act as a single parent regulatory-style source for synthetic testing. It can be paired with separate synthetic policy documents in motor, health, travel and personal accident domains. For versioning tests, create a later version of this master instrument by selectively substituting, inserting, omitting, splitting, merging or renumbering clauses. Keep the document identifier stable across versions. Do not treat semantic similarity alone as proof that a regulatory clause changes a policy clause; determine whether the later text changes an obligation, scope, threshold, time limit, evidence requirement or benefit.\nSubject | Clause range\nCommon policyholder protection and claims | Clauses 1–18\nMotor insurance | Clauses 19–26\nHealth insurance | Clauses 27–34\nTravel insurance | Clauses 35–41\nPersonal accident insurance | Clauses 42–47\nCross-domain operations and version control | Clauses 48–56",
+      "text_fingerprint": "1e518b948895c4ace4d800061b4ab7f51c15ade6761b18d8d727c947c7d3aeba",
+      "section": "ANNEXURE:II",
+      "parent_id": "ANNEXURE:I",
+      "ordinal": 58,
+      "metadata": {
+        "source_doc": "synthetic_master_insurance_regulations.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": "SCHEDULE II — TESTING NOTES"
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "synthetic_master_insurance_regulations.docx",
+    "source": "upload",
+    "user_id": "user_e1d14b952961cb9a96662458",
+    "family_id": "p3",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "THE SYNTHETIC INSURANCE POLICYHOLDER PROTECTION AND GENERAL INSURANCE OPERATIONS REGULATIONS, 2026",
+      "document_type": "gazette_regulation",
+      "declared_type": "regulatory",
+      "issuer": null,
+      "identifiers": [],
+      "primary_identifier": null,
+      "cited_identifiers": [],
+      "issue_dates": [
+        "1 April 2026"
+      ],
+      "effective_dates": [
+        "1 April 2026 solely for the purposes of this test dataset",
+        "and whether the alteration requires the policyholder's conse"
+      ],
+      "clause_references": [
+        "CHAPTER I",
+        "CHAPTER II",
+        "CHAPTER III",
+        "CHAPTER IV",
+        "CHAPTER V",
+        "CHAPTER VI",
+        "CHAPTER VII",
+        "SCHEDULE I",
+        "SCHEDULE II",
+        "clause c"
+      ],
+      "warnings": [
+        "Issuing authority could not be identified from extracted English text."
+      ],
+      "relationship_evidence": [],
+      "filename": "synthetic_master_insurance_regulations.docx",
+      "page_count": 1,
+      "tables": [
+        {
+          "table_index": 1,
+          "row_index": 1,
+          "cells": [
+            "Subject",
+            "Clause range"
+          ]
+        },
+        {
+          "table_index": 1,
+          "row_index": 2,
+          "cells": [
+            "Common policyholder protection and claims",
+            "Clauses 1–18"
+          ]
+        },
+        {
+          "table_index": 1,
+          "row_index": 3,
+          "cells": [
+            "Motor insurance",
+            "Clauses 19–26"
+          ]
+        },
+        {
+          "table_index": 1,
+          "row_index": 4,
+          "cells": [
+            "Health insurance",
+            "Clauses 27–34"
+          ]
+        },
+        {
+          "table_index": 1,
+          "row_index": 5,
+          "cells": [
+            "Travel insurance",
+            "Clauses 35–41"
+          ]
+        },
+        {
+          "table_index": 1,
+          "row_index": 6,
+          "cells": [
+            "Personal accident insurance",
+            "Clauses 42–47"
+          ]
+        },
+        {
+          "table_index": 1,
+          "row_index": 7,
+          "cells": [
+            "Cross-domain operations and version control",
+            "Clauses 48–56"
+          ]
+        }
+      ],
+      "source_file": "data/source_documents/706e67aebdc6fa68c10d/43bb00d0ce7790a53b91256b/v1_synthetic_master_insurance_regulations.docx",
+      "extraction_sidecar": "data/source_documents/706e67aebdc6fa68c10d/43bb00d0ce7790a53b91256b/v1_synthetic_master_insurance_regulations.docx.extraction.json"
+    },
+    "source_file": "data/source_documents/706e67aebdc6fa68c10d/43bb00d0ce7790a53b91256b/v1_synthetic_master_insurance_regulations.docx"
+  }
+}

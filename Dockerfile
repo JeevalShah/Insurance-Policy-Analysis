@@ -4,7 +4,7 @@ WORKDIR /app/frontend
 
 COPY frontend/package*.json ./
 # Skip Windows-only optional native bindings (e.g. @rolldown/binding-win32-x64-msvc) on Linux
-RUN npm install --omit=optional
+RUN npm install 
 
 COPY frontend/ ./
 RUN npm run build

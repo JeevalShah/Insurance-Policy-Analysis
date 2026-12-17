@@ -1,0 +1,252 @@
+{
+  "doc_id": "mv1",
+  "version_num": 1,
+  "content_fingerprint": "b6227671f6f131d7a56d6c4fec409010132ed0eade13ec94ebcdc68e90330ce7",
+  "upload_timestamp": 1797397641.2892632,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "policy",
+  "status": "archived",
+  "clause_count": 11,
+  "clauses": [
+    {
+      "stable_clause_id": "mv1::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "mv1",
+      "version_num": 1,
+      "text": "Synthetic Motor Insurance Policy\nMotor policy | v1\nDocument type: Policy    Domain: Motor    Version: v1    Status: Synthetic test instrument\nNOTICE: This document is fictional and created exclusively for testing document retrieval, clause alignment, relationship classification, version comparison and evidence-grounded RAG. It is not a real insurance contract, circular or regulation.",
+      "text_fingerprint": "e673cfb6cc3e54c79e2ab14bd12a9535f8dec1b676f8f12fa3f8f703b33d9586",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "01_motor_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mv1::1::1::1.1#1",
+      "clause_id": "1.1",
+      "doc_id": "mv1",
+      "version_num": 1,
+      "text": "1.1 Third-party liability\nThe policy provides third-party liability cover for the insured vehicle category during the policy period, subject to the limits and terms stated in the schedule.",
+      "text_fingerprint": "df0f772d1e0eb6dc0d9e41e970c894daa235b12223ca388c659dc38243a9799c",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "01_motor_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mv1::1::1::1.2#2",
+      "clause_id": "1.2",
+      "doc_id": "mv1",
+      "version_num": 1,
+      "text": "1.2 Own-damage claims\nThe insurer will inspect the damaged vehicle, review repair estimates and assess the claim under the policy. The assessment decision will be sent to the claimant.",
+      "text_fingerprint": "8b2576437ea781377921d0600ef72a60b575e75fc595bd34f5bee74b8bfa875c",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "01_motor_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mv1::1::1::1.3#3",
+      "clause_id": "1.3",
+      "doc_id": "mv1",
+      "version_num": 1,
+      "text": "1.3 Cashless garages\nCashless repairs are available only at listed network garages. The current network list and cashless authorisation process are available through the insurer's portal.",
+      "text_fingerprint": "22a5b376b9a656535018377e49c7024a58541f9ff66ad8fee2bfdf2af2fc83bf",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "01_motor_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mv1::1::1::1.4#4",
+      "clause_id": "1.4",
+      "doc_id": "mv1",
+      "version_num": 1,
+      "text": "1.4 Total loss\nFor a total-loss claim, the settlement amount will be based on the insured declared value shown in the schedule, less disclosed applicable deductions.",
+      "text_fingerprint": "a5e3cf35086bb4ea0768727e3e9a08f8436809cb3266c37bdb0f87d09843fc46",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "01_motor_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mv1::1::1::1.5#5",
+      "clause_id": "1.5",
+      "doc_id": "mv1",
+      "version_num": 1,
+      "text": "1.5 Optional add-ons\nEvery selected add-on is listed separately in the schedule with its premium, coverage description, limit and exclusions.",
+      "text_fingerprint": "90c89dce4fdf32b349c9e791c9b0a89ebc6cf45c3486db45d6b557e1e2517599",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "01_motor_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mv1::1::1::1.6#6",
+      "clause_id": "1.6",
+      "doc_id": "mv1",
+      "version_num": 1,
+      "text": "1.6 Claim acknowledgement\nWe will acknowledge a complete claim within two working days and tell you which additional documents, if any, are reasonably needed.",
+      "text_fingerprint": "2135be1aa23b1e017b37c9e5bdfaaaaadbc058987ae1382acf9246dd8c08eb2e",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 6,
+      "metadata": {
+        "source_doc": "01_motor_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mv1::1::1::1.7#7",
+      "clause_id": "1.7",
+      "doc_id": "mv1",
+      "version_num": 1,
+      "text": "1.7 Grievance response\nWe acknowledge grievances within five working days and aim to provide a final response within twenty working days.",
+      "text_fingerprint": "ff188a3f757e56cd63ad0d1355e880a4eee0af005097df17428027358c9477c5",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 7,
+      "metadata": {
+        "source_doc": "01_motor_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mv1::1::1::1.8#8",
+      "clause_id": "1.8",
+      "doc_id": "mv1",
+      "version_num": 1,
+      "text": "1.8 Premium receipt\nA receipt will show the policy number, premium paid, date and payment method.",
+      "text_fingerprint": "f2eea37acacde35a2e20c9c4d46e0856de6c0cbcaf4474a3df9a1fdbd665ad81",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 8,
+      "metadata": {
+        "source_doc": "01_motor_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mv1::1::1::1.9#9",
+      "clause_id": "1.9",
+      "doc_id": "mv1",
+      "version_num": 1,
+      "text": "1.9 Travel baggage benefit\nThe policy pays for lost checked baggage during an overseas holiday, subject to a per-bag limit.",
+      "text_fingerprint": "faed15ef9806c907da7b4a556f29aa883ef745ca54ce708cc7a2e8ebabee379e",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 9,
+      "metadata": {
+        "source_doc": "01_motor_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "mv1::1::1::1.10#10",
+      "clause_id": "1.10",
+      "doc_id": "mv1",
+      "version_num": 1,
+      "text": "1.10 Fraud review\nIf we suspect a fraudulent claim, we will tell the policyholder the specific concern and allow a reasonable response before a final adverse decision.",
+      "text_fingerprint": "55d305921461e0bb3f22db6f74170b97627f9dad9318feb2b2d6299a0c022312",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 10,
+      "metadata": {
+        "source_doc": "01_motor_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "01_motor_policy_v1.docx",
+    "source": "upload",
+    "user_id": "user_e1d14b952961cb9a96662458",
+    "family_id": "mv1",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "NOTICE: This document is fictional and created exclusively for testing document retrieval, clause alignment, relationship classification, version comparison and evidence-grounded RAG. It is not a real insurance contract, circular or regulation.",
+      "document_type": "circular",
+      "declared_type": "policy",
+      "issuer": null,
+      "identifiers": [],
+      "primary_identifier": null,
+      "cited_identifiers": [],
+      "issue_dates": [],
+      "effective_dates": [],
+      "clause_references": [
+        "Clause 1.1",
+        "Clause 1.2",
+        "Clause 1.3",
+        "Clause 1.4",
+        "Clause 1.5",
+        "Clause 1.6",
+        "Clause 1.7",
+        "Clause 1.8",
+        "Clause 1.9",
+        "Clause 1.10"
+      ],
+      "warnings": [
+        "Issuing authority could not be identified from extracted English text."
+      ],
+      "relationship_evidence": [],
+      "filename": "01_motor_policy_v1.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\706e67aebdc6fa68c10d\\3f48553fae48e9db816f71f0\\v1_01_motor_policy_v1.docx",
+      "extraction_sidecar": "data\\source_documents\\706e67aebdc6fa68c10d\\3f48553fae48e9db816f71f0\\v1_01_motor_policy_v1.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\706e67aebdc6fa68c10d\\3f48553fae48e9db816f71f0\\v1_01_motor_policy_v1.docx"
+  }
+}

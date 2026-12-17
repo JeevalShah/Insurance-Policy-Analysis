@@ -1,0 +1,749 @@
+{
+  "doc_id": "doc_2",
+  "version_num": 1,
+  "content_fingerprint": "e4b787bb330c0a74fd7737df02c4e4ff2e6bacb0418b94201365cc1e04f3a55a",
+  "upload_timestamp": 1797397403.7638054,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "regulatory",
+  "status": "active",
+  "clause_count": 37,
+  "clauses": [
+    {
+      "stable_clause_id": "doc_2::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "Synthetic Insurance Policyholder Protection and General Insurance Operations Regulations\nMaster regulatory instrument | Test version 1 | Effective 1 January 2027\nDocument type: Regulation    Domain: Multi-domain    Version: v1    Status: Synthetic test instrument\nNOTICE: This document is fictional and created exclusively for testing document retrieval, clause alignment, relationship classification, version comparison and evidence-grounded RAG. It is not a real insurance contract, circular or regulation.",
+      "text_fingerprint": "34b2fd139c6bd3a709bbbab36e6615fae78eeb6b4fbef419d358c3312452ad77",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::2::none::1#1",
+      "clause_id": "1",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "1 Purpose and scope\nThese fictional Regulations establish minimum policyholder-protection and claims-handling requirements for the insurance products expressly identified in each operative clause.",
+      "text_fingerprint": "d5282ea13c2af5cd7bd94922c2daabefe00e50bc70d3f26815bd9f6e5c00c40e",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::3::none::2#2",
+      "clause_id": "2",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "2 Definitions\nA working day means a day other than a Saturday, Sunday or public holiday. A business day has the same meaning unless a clause expressly states otherwise. A claim acknowledgement is a written confirmation that a claim has been received.",
+      "text_fingerprint": "5dc29d0ba65cd1ddb3c448c8ee97237955e60336335c835c05813bf932594881",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::4::none::3#3",
+      "clause_id": "3",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "3 Clear policy disclosure\nBefore cover begins, an insurer shall provide the policyholder with the schedule, applicable wording, exclusions, deductibles, sub-limits and material conditions in clear and accessible language.",
+      "text_fingerprint": "fc071b682effa4253d46c53739bb90a7e0f0e050ca337f87ad5a082e0ec9fae8",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::5::none::4#4",
+      "clause_id": "4",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "4 Claim acknowledgement\nAn insurer shall acknowledge receipt of a complete claim submission within two working days and identify any documents reasonably required to assess it.",
+      "text_fingerprint": "186a977e6ad05133801548e2051fc505512ce81d504fb7ea1dd5e0854879d53a",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::6::none::5#5",
+      "clause_id": "5",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "5 Claim decision communication\nThe insurer shall communicate a reasoned claim decision in writing and identify the policy provision relied upon. Where a claim is rejected in whole or part, the communication shall explain the material grounds.",
+      "text_fingerprint": "cfc648c4b7d5bc802f52b6ad2209d136ebe066a297a8dede13bd3d75f7f528d9",
+      "section": "6",
+      "parent_id": null,
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::7::none::6#6",
+      "clause_id": "6",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "6 Electronic and non-electronic access\nAn insurer may provide documents electronically where the policyholder has consented. A non-electronic copy shall be made available on request without an additional document-delivery fee.",
+      "text_fingerprint": "ff748aa40f14dbbb6abef667037dcd86b8c938425cebdcd406dd72c9f7a8c686",
+      "section": "7",
+      "parent_id": null,
+      "ordinal": 6,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::8::none::7#7",
+      "clause_id": "7",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "7 Grievance handling\nAn insurer shall acknowledge a policyholder grievance within three working days and provide a substantive response within fifteen working days.",
+      "text_fingerprint": "0a59373d00c8a1cac8737e0069a74d07682de45c01fd772811cfcecfbe4e913e",
+      "section": "8",
+      "parent_id": null,
+      "ordinal": 7,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::9::none::8#8",
+      "clause_id": "8",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "8 Record retention\nClaim records and material communications shall be retained for at least seven years after claim closure, subject to any longer period required by applicable law.",
+      "text_fingerprint": "7b4d0760f542ec0657884fcabcc32b01b63309bc5248a4f1de2c0610407e93d8",
+      "section": "9",
+      "parent_id": null,
+      "ordinal": 8,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::10::none::9#9",
+      "clause_id": "9",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "9 Fair interpretation\nAn insurer shall not rely on an ambiguous exclusion to defeat a reasonable interpretation of the coverage wording without explaining the interpretation and its factual basis.",
+      "text_fingerprint": "d2f4d76d100afe0424899f84ee993e338191939939675c174bf25d166649eade",
+      "section": "10",
+      "parent_id": null,
+      "ordinal": 9,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::11::none::10#10",
+      "clause_id": "10",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "10 No waiver by delay\nAn insurer shall not reject a claim solely because of a reporting delay where the policyholder establishes that the delay was caused by circumstances beyond reasonable control and the insurer's ability to investigate was not materially prejudiced.",
+      "text_fingerprint": "cb7e6851c1155d8608134a3ed547818578d42a871dec078db7ee8bca6c3f960f",
+      "section": "11",
+      "parent_id": null,
+      "ordinal": 10,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::12::none::11#11",
+      "clause_id": "11",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "11 Motor third-party liability\nA motor policy shall provide the third-party liability cover required for the insured vehicle category throughout the stated period of insurance.",
+      "text_fingerprint": "f482ea69fa3bc1458432a864f0c677801173f24039359a86118690a94bc76aa8",
+      "section": "12",
+      "parent_id": null,
+      "ordinal": 11,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::13::none::12#12",
+      "clause_id": "12",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "12 Motor own-damage assessment\nFor motor own-damage claims, the insurer shall assess the loss using relevant inspection evidence, repair estimates and policy terms, and shall communicate the assessment basis to the claimant.",
+      "text_fingerprint": "9c5720363292ed038ef32e4f24a369a902a7eae092cd53afce4e45585ef3f547",
+      "section": "13",
+      "parent_id": null,
+      "ordinal": 12,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::14::none::13#13",
+      "clause_id": "13",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "13 Motor cashless repair network\nWhere a cashless repair facility is offered, the insurer shall disclose the network access process and shall not represent a non-network workshop as a cashless facility.",
+      "text_fingerprint": "cb6abf1e191cc5ba30050f4e8f1d5f31d7c36c3cc35566e987f1a31e1688447e",
+      "section": "14",
+      "parent_id": null,
+      "ordinal": 13,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::15::none::14#14",
+      "clause_id": "14",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "14 Motor total-loss settlement\nWhere a vehicle is determined to be a total loss, settlement shall use the insured declared value or another valuation basis expressly stated in the policy, subject to applicable deductions disclosed in advance.",
+      "text_fingerprint": "6b080321ddbef78a10c668b0a1dd9c90bc20c27dd6d11e2672341aa3090e1eed",
+      "section": "15",
+      "parent_id": null,
+      "ordinal": 14,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::16::none::15#15",
+      "clause_id": "15",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "15 Motor add-on disclosure\nEach optional motor add-on shall be separately identified, with its additional premium, scope, exclusions and applicable limits.",
+      "text_fingerprint": "d27cd9205f9afb44eb4dbf8f73d60821e625aed22f684c1173ebffa432f92af4",
+      "section": "16",
+      "parent_id": null,
+      "ordinal": 15,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::17::none::16#16",
+      "clause_id": "16",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "16 Health hospitalisation cover\nA health policy shall state the covered hospitalisation expenses, room-category limits, co-payments, deductibles and disease-specific sub-limits, if any.",
+      "text_fingerprint": "cc6a3dd6b0ad07d5ce3825022c0cc6d4e2df19608f22aced1446041ae47bac38",
+      "section": "17",
+      "parent_id": null,
+      "ordinal": 16,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::18::none::17#17",
+      "clause_id": "17",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "17 Health pre-authorisation\nFor planned hospitalisation, the insurer shall communicate a pre-authorisation decision within four hours after receiving the complete request and required medical information.",
+      "text_fingerprint": "e72e03b13295de543d8e9a93e500bfc0051af8c75e0bea6d97e84fc5f3d774d7",
+      "section": "18",
+      "parent_id": null,
+      "ordinal": 17,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::19::none::18#18",
+      "clause_id": "18",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "18 Health emergency admission\nFor emergency admission, the insurer shall accept notification after admission and shall not make prior authorisation a condition that is impossible to satisfy before emergency treatment.",
+      "text_fingerprint": "12fcef6a612a3147916c10c957bf6789cfd6658b5cdaa31c2c269ded2264f49f",
+      "section": "19",
+      "parent_id": null,
+      "ordinal": 18,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::20::none::19#19",
+      "clause_id": "19",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "19 Health waiting periods\nAll waiting periods shall be stated in the policy schedule or wording in a prominent and intelligible manner, including the conditions to which each period applies.",
+      "text_fingerprint": "b038e79deff8ad72400d42c7c024c7a830887cc106016d60971e746074b85802",
+      "section": "20",
+      "parent_id": null,
+      "ordinal": 19,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::21::none::20#20",
+      "clause_id": "20",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "20 Health renewal\nA health policy shall state the renewal process and shall not refuse renewal solely because the policyholder made a claim during the expiring policy period, subject to lawful product-specific conditions.",
+      "text_fingerprint": "677e5f2b6dc4d93fbac12a15192b99a39a0d5e63ecbabc74d862801c2143a1a2",
+      "section": "21",
+      "parent_id": null,
+      "ordinal": 20,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::22::none::21#21",
+      "clause_id": "21",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "21 Travel emergency assistance\nA travel policy shall specify the emergency assistance contact method and the process for arranging medically necessary assistance while the insured person is abroad.",
+      "text_fingerprint": "48e61305a0eec6c50fa6c596a8f315e46a02a9bd9c524a7faeb69c0b97d740d5",
+      "section": "22",
+      "parent_id": null,
+      "ordinal": 21,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::23::none::22#22",
+      "clause_id": "22",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "22 Travel baggage loss\nA travel policy covering baggage loss shall state the per-item limit, aggregate limit, required proof of loss and applicable exclusions.",
+      "text_fingerprint": "581e8773b331380d5f939a737e2b29d8d2698a410ddb04f0f665c9fe72e9344f",
+      "section": "23",
+      "parent_id": null,
+      "ordinal": 22,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::24::none::23#23",
+      "clause_id": "23",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "23 Travel trip cancellation\nA travel policy covering trip cancellation shall identify covered cancellation reasons, required evidence and the maximum reimbursable amount.",
+      "text_fingerprint": "aa05e92feaa42873e9dad954050ae575bec300df67fe790f2bd40dea7321d75e",
+      "section": "24",
+      "parent_id": null,
+      "ordinal": 23,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::25::none::24#24",
+      "clause_id": "24",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "24 Personal accident disability benefit\nA personal accident policy shall specify the benefit payable for each covered category of permanent disability and the method used to determine the percentage payable.",
+      "text_fingerprint": "b001fa0a99ef57306c54c0e60fadd84f8cb77c02972b1930298fa4fd0cb068d2",
+      "section": "25",
+      "parent_id": null,
+      "ordinal": 24,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::26::none::25#25",
+      "clause_id": "25",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "25 Personal accident death benefit\nA personal accident policy shall state the death benefit amount, eligible beneficiary process and documents required to establish the claim.",
+      "text_fingerprint": "820b6af284c6ddd0bff1a1c50b04b207c2bcaf40a00b4e4578c04dc53b2e3fb5",
+      "section": "26",
+      "parent_id": null,
+      "ordinal": 25,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::27::none::26#26",
+      "clause_id": "26",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "26 Personal accident exclusions\nPersonal accident exclusions shall be stated clearly and shall identify any relevant conduct, activity or circumstance excluded from cover.",
+      "text_fingerprint": "5cad5c933df2a7102bdb9d39218e062bf60e15096da588eb10a54c32c6fa8f3d",
+      "section": "27",
+      "parent_id": null,
+      "ordinal": 26,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::28::none::27#27",
+      "clause_id": "27",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "27 Additional consumer protection\nAn insurer may provide benefits or procedural protections more favourable to the policyholder than the minimum requirements in these Regulations, provided that the additional protection does not reduce another stated benefit.",
+      "text_fingerprint": "fc5b9f856f8bf9f0ad75b58994a2ccae4f7fb8fb86d19720681ecaf3da656a94",
+      "section": "28",
+      "parent_id": null,
+      "ordinal": 27,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::29::none::28#28",
+      "clause_id": "28",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "28 Policy wording consistency\nWhere the schedule and policy wording conflict, the policy shall state a clear order of precedence and explain how the conflict will be resolved.",
+      "text_fingerprint": "726d653e827c4de36a9d1785183dee82b586e2ffe399a71c066edec2090b7457",
+      "section": "29",
+      "parent_id": null,
+      "ordinal": 28,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::30::none::29#29",
+      "clause_id": "29",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "29 No unrelated product substitution\nA provision applicable only to one insurance product category shall not be treated as a requirement for a different product category merely because both products are issued by the same insurer.",
+      "text_fingerprint": "91879102c2807a2114fed2218bcd720e40f3b4538c89f7a4c257c641d5888676",
+      "section": "30",
+      "parent_id": null,
+      "ordinal": 29,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::31::none::30#30",
+      "clause_id": "30",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "30 Version identification\nEach policy wording shall display a stable document identifier, version number, issue date and effective date.",
+      "text_fingerprint": "fe13a235e02c9646d1eefd45ebd5744d3a901d909e03e555ceb07129aee06d35",
+      "section": "31",
+      "parent_id": null,
+      "ordinal": 30,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::32::none::31#31",
+      "clause_id": "31",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "31 Material amendment notice\nAn insurer shall notify an affected policyholder of a material mid-term change before that change takes effect, except where the change is required by law and immediate implementation is expressly permitted.",
+      "text_fingerprint": "f56f455a797f425a9e59c45b849b6b6c8961965fe2716c3369a488879ea2df7d",
+      "section": "32",
+      "parent_id": null,
+      "ordinal": 31,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::33::none::32#32",
+      "clause_id": "32",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "32 Premium receipt\nThe insurer shall issue a dated premium receipt identifying the policy, amount received, payment date and payment method.",
+      "text_fingerprint": "c79a2d919ff0c99b3d37b420dae3d1825cb183daeb01822d09863ddd20b56dc2",
+      "section": "33",
+      "parent_id": null,
+      "ordinal": 32,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::34::none::33#33",
+      "clause_id": "33",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "33 Fraud investigation safeguards\nWhere an insurer investigates suspected fraud, it shall identify the specific facts under investigation and provide the policyholder a reasonable opportunity to respond before making an adverse final decision, except where disclosure is prohibited by law.",
+      "text_fingerprint": "71558bc592309baec0acfc34f19e5ab6207bf2ddda2abb164caf6dcbfa0288a2",
+      "section": "34",
+      "parent_id": null,
+      "ordinal": 33,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::35::none::34#34",
+      "clause_id": "34",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "34 Policyholder data correction\nA policyholder shall be able to request correction of inaccurate contact or identity details, and the insurer shall provide a channel for submitting the request.",
+      "text_fingerprint": "9992e975918bc292c6507e4fa9e58fb08e145928a46986911ad8bcfefeb588b0",
+      "section": "35",
+      "parent_id": null,
+      "ordinal": 34,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::36::none::35#35",
+      "clause_id": "35",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "35 No unrelated investment guarantee\nThese Regulations do not require a general insurance policy to guarantee investment returns or capital appreciation.",
+      "text_fingerprint": "d2cae599a1508ca050a4283f6c485c297357cf34e5dce4fd08cbc40e3ff4fa58",
+      "section": "36",
+      "parent_id": null,
+      "ordinal": 35,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc_2::36::none::36#36",
+      "clause_id": "36",
+      "doc_id": "doc_2",
+      "version_num": 1,
+      "text": "36 Commencement\nThese fictional Regulations are deemed effective on 1 January 2027 for the purposes of this test suite.",
+      "text_fingerprint": "8226c4ef3c7793d034fdab9f9a13a7143c9f8d3e62e41729726347a2cb4cc9d0",
+      "section": "36",
+      "parent_id": null,
+      "ordinal": 36,
+      "metadata": {
+        "source_doc": "00_synthetic_master_regulations_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "00_synthetic_master_regulations_v1.docx",
+    "source": "upload",
+    "user_id": "user_e1d14b952961cb9a96662458",
+    "family_id": "doc_2",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "Synthetic Insurance Policyholder Protection and General Insurance Operations Regulations",
+      "document_type": "circular",
+      "declared_type": "regulatory",
+      "issuer": null,
+      "identifiers": [],
+      "primary_identifier": null,
+      "cited_identifiers": [],
+      "issue_dates": [
+        "1 January 2027"
+      ],
+      "effective_dates": [],
+      "clause_references": [
+        "Regulation D",
+        "Clause 1",
+        "Clause 2",
+        "Clause 3",
+        "Clause 4",
+        "Clause 5",
+        "Clause 6",
+        "Clause 7",
+        "Clause 8",
+        "Clause 9",
+        "Clause 10",
+        "Clause 11",
+        "Clause 12",
+        "Clause 13",
+        "Clause 14",
+        "Clause 15",
+        "Clause 16",
+        "Clause 17",
+        "Clause 18",
+        "Clause 19",
+        "Clause 20",
+        "Clause 21",
+        "Clause 22",
+        "Clause 23",
+        "Clause 24",
+        "Clause 25",
+        "Clause 26",
+        "Clause 27",
+        "Clause 28",
+        "Clause 29",
+        "Clause 30",
+        "Clause 31",
+        "Clause 32",
+        "Clause 33",
+        "Clause 34",
+        "Clause 35",
+        "Clause 36"
+      ],
+      "warnings": [
+        "Issuing authority could not be identified from extracted English text."
+      ],
+      "relationship_evidence": [],
+      "filename": "00_synthetic_master_regulations_v1.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\706e67aebdc6fa68c10d\\5add3636c6410facecec670b\\v1_00_synthetic_master_regulations_v1.docx",
+      "extraction_sidecar": "data\\source_documents\\706e67aebdc6fa68c10d\\5add3636c6410facecec670b\\v1_00_synthetic_master_regulations_v1.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\706e67aebdc6fa68c10d\\5add3636c6410facecec670b\\v1_00_synthetic_master_regulations_v1.docx"
+  }
+}
