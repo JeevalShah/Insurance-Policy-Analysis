@@ -1,0 +1,141 @@
+{
+  "doc_id": "reg_1.1",
+  "version_num": 1,
+  "content_fingerprint": "37781861d2fdc6157a7cf8100ba22f353c879743db9c0ec616875d3a7b94f014",
+  "upload_timestamp": 1797943980.51952,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "regulatory",
+  "status": "active",
+  "clause_count": 5,
+  "clauses": [
+    {
+      "stable_clause_id": "reg_1_1::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "reg_1.1",
+      "version_num": 1,
+      "text": "IRDAI/HLT/REG/2026 — Health Insurance Master Regulation\nIssuer: Insurance Regulatory and Development Authority of India (IRDAI)\nRef: IRDAI/HLT/REG/2026 | Effective Date: 1 January 2026",
+      "text_fingerprint": "ee46aa5efb09fc75ac8a5eb902a91b344e079cd8d28894ac472b231fcbad5552",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "demo_01_irdai_master_regulation.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "reg_1_1::2::none::1#1",
+      "clause_id": "1",
+      "doc_id": "reg_1.1",
+      "version_num": 1,
+      "text": "1. Claim Settlement Timeline: Every insurer shall settle or reject a health insurance claim within 15 days of receiving complete documents.",
+      "text_fingerprint": "4a4f9e4826cc5a4cff2c8b48f0cffe2634ce45b19558ec1960d17ce3b19cb985",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "demo_01_irdai_master_regulation.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "reg_1_1::3::none::2#2",
+      "clause_id": "2",
+      "doc_id": "reg_1.1",
+      "version_num": 1,
+      "text": "2. AYUSH Treatment Coverage: Every health policy shall cover AYUSH inpatient treatments up to 100% of the sum insured without any sub-limit.",
+      "text_fingerprint": "c87f0ebbe7c8466c1551948cf7e060592466dc478f9e89c523298c4d4f121be7",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "demo_01_irdai_master_regulation.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "reg_1_1::4::none::3#3",
+      "clause_id": "3",
+      "doc_id": "reg_1.1",
+      "version_num": 1,
+      "text": "3. Free-Look Period: Every insurer must provide a 30-day free-look period from the date of receipt of the policy document.",
+      "text_fingerprint": "2ef1da2de6a5bc7b9b22b439fd1bd5731603e82bb79f04b28616c68149f2445b",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "demo_01_irdai_master_regulation.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "reg_1_1::4::none::4#4",
+      "clause_id": "4",
+      "doc_id": "reg_1.1",
+      "version_num": 1,
+      "text": "4. Digital Grievance Redressal: Every insurer shall provide an online portal for policyholders to submit and track grievances.",
+      "text_fingerprint": "001e5ece2b9d2c855c22b9816cdb723769046feca69a53b9ef1e4f5c14d694d3",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "demo_01_irdai_master_regulation.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "demo_01_irdai_master_regulation.docx",
+    "source": "upload",
+    "user_id": "user_e8774ef3bbd450c9942b6ec0",
+    "family_id": "reg_1.1",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "IRDAI/HLT/REG/2026 — Health Insurance Master Regulation",
+      "document_type": "gazette_regulation",
+      "declared_type": "regulatory",
+      "issuer": "IRDAI",
+      "identifiers": [
+        "IRDAI/HLT/REG/2026"
+      ],
+      "primary_identifier": "IRDAI/HLT/REG/2026",
+      "cited_identifiers": [
+        "IRDAI/HLT/REG/2026"
+      ],
+      "issue_dates": [
+        "1 January 2026"
+      ],
+      "effective_dates": [
+        "1 January 2026"
+      ],
+      "clause_references": [
+        "Regulation I"
+      ],
+      "warnings": [],
+      "relationship_evidence": [],
+      "filename": "demo_01_irdai_master_regulation.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\20be8e2d23170fb45639\\84f3c7ac94a6560b5f52a068\\v1_demo_01_irdai_master_regulation.docx",
+      "extraction_sidecar": "data\\source_documents\\20be8e2d23170fb45639\\84f3c7ac94a6560b5f52a068\\v1_demo_01_irdai_master_regulation.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\20be8e2d23170fb45639\\84f3c7ac94a6560b5f52a068\\v1_demo_01_irdai_master_regulation.docx"
+  }
+}

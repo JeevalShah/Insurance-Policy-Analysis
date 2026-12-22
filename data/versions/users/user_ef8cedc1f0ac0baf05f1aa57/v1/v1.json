@@ -1,0 +1,155 @@
+{
+  "doc_id": "v1",
+  "version_num": 1,
+  "content_fingerprint": "8919fde5f66e99e415a697d9150a96305379d2a7963cae7b1d06578f33be514c",
+  "upload_timestamp": 1797948432.592551,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "policy",
+  "status": "active",
+  "clause_count": 6,
+  "clauses": [
+    {
+      "stable_clause_id": "v1::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "v1",
+      "version_num": 1,
+      "text": "ShieldCare Health Policy — Version 1.0",
+      "text_fingerprint": "115211be831c2ec9611e344e37ac569a7bc638159f87492194bdd31e5d96924a",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "demo_02_shieldcare_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "v1::2::none::1#1",
+      "clause_id": "1",
+      "doc_id": "v1",
+      "version_num": 1,
+      "text": "1. Claim Settlement Timeline: The Company shall settle reimbursement claims within 45 days of receiving all documents, subject to audit under Clause 5.",
+      "text_fingerprint": "312fff4f5e8e897b7612d507d1a5c31638273d6d0b9caf05462818ad2d140326",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "demo_02_shieldcare_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "v1::3::none::2#2",
+      "clause_id": "2",
+      "doc_id": "v1",
+      "version_num": 1,
+      "text": "2. AYUSH Treatment Exclusion: The Company shall not cover any AYUSH inpatient treatments under this policy.",
+      "text_fingerprint": "471eba470d1c7f020a7dd66d071f883f64657bc880f6c40af8a0fe4583d93fb8",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "demo_02_shieldcare_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "v1::4::none::3#3",
+      "clause_id": "3",
+      "doc_id": "v1",
+      "version_num": 1,
+      "text": "3. Free-Look Cancellation: The policyholder is entitled to a 30-day free-look period from the date of receiving the policy document.",
+      "text_fingerprint": "fe53c40b040500ba2c0e25ebfd810dc7d238fa54c3ee2c1559f54da7d4c43ede",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "demo_02_shieldcare_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "v1::5::none::4#4",
+      "clause_id": "4",
+      "doc_id": "v1",
+      "version_num": 1,
+      "text": "4. Online Grievance Portal: Policyholders can submit, escalate, and track complaints 24/7 via the ShieldCare online portal and mobile app.",
+      "text_fingerprint": "5125db1714c1eadf0fe8b827a696173757470727c2404b0a6265500aa961a01e",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "demo_02_shieldcare_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "v1::5::none::5#5",
+      "clause_id": "5",
+      "doc_id": "v1",
+      "version_num": 1,
+      "text": "5. Claim Audit and Verification: All payouts follow the settlement window in Clause 1, and policyholders have a 30-day free-look period from policy receipt.",
+      "text_fingerprint": "73c20a7bc6f9ae72efe6c05d6c4b6a2780e269a2f408eb976c3b8d060ec96457",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "demo_02_shieldcare_policy_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "demo_02_shieldcare_policy_v1.docx",
+    "source": "upload",
+    "user_id": "user_ef8cedc1f0ac0baf05f1aa57",
+    "family_id": "v1",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "ShieldCare Health Policy — Version 1.0",
+      "document_type": "policy",
+      "declared_type": "policy",
+      "issuer": null,
+      "identifiers": [],
+      "primary_identifier": null,
+      "cited_identifiers": [],
+      "issue_dates": [],
+      "effective_dates": [],
+      "clause_references": [
+        "Clause 5",
+        "Clause 1"
+      ],
+      "warnings": [
+        "Document category could not be identified from extracted English text.",
+        "Issuing authority could not be identified from extracted English text."
+      ],
+      "relationship_evidence": [],
+      "filename": "demo_02_shieldcare_policy_v1.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\9aa280674d233436058f\\3bfc269594ef649228e9a74b\\v1_demo_02_shieldcare_policy_v1.docx",
+      "extraction_sidecar": "data\\source_documents\\9aa280674d233436058f\\3bfc269594ef649228e9a74b\\v1_demo_02_shieldcare_policy_v1.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\9aa280674d233436058f\\3bfc269594ef649228e9a74b\\v1_demo_02_shieldcare_policy_v1.docx"
+  }
+}

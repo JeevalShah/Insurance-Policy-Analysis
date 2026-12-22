@@ -397,19 +397,6 @@ class VersionPipelineService:
 
         active_ver = vm.get_active_version(resolved_doc_id)
 
-        # Rebind existing nodes created by earlier time-based upload sessions so
-        # incremental updates and rollback can find the document's prior graph.
-        if driver and active_ver:
-            try:
-                with driver.session() as graph_session:
-                    graph_session.run(
-                        "MATCH (n {doc_id: $doc_id, user_id: $user_id}) "
-                        "SET n.session_id = $session_id",
-                        {"doc_id": resolved_doc_id, "user_id": user_id, "session_id": session_id},
-                    )
-            except Exception as neo_exc:
-                logger.warning(f"Neo4j session rebind skipped for {resolved_doc_id}: {neo_exc}")
-
         # Pre-compute clauses and content fingerprint
         next_ver_num = 1 if not active_ver else (active_ver.version_num + 1)
         temp_versioned_clauses = vm.create_versioned_clauses(resolved_doc_id, next_ver_num, raw_clauses)
@@ -765,6 +752,20 @@ class VersionPipelineService:
         # -------------------------------------------------------------
         # SCENARIO C: MODIFIED document update (Targeted Incremental)
         # -------------------------------------------------------------
+        # Rebind existing nodes created by earlier time-based upload sessions so
+        # incremental updates and rollback can find the document's prior graph.
+        if driver and active_ver:
+            try:
+                with driver.session() as graph_session:
+                    graph_session.run(
+                        "MATCH (n {doc_id: $doc_id, user_id: $user_id}) "
+                        "WHERE n.session_id IS NULL OR n.session_id <> $session_id "
+                        "SET n.session_id = $session_id",
+                        {"doc_id": resolved_doc_id, "user_id": user_id, "session_id": session_id},
+                    )
+            except Exception as neo_exc:
+                logger.warning(f"Neo4j session rebind skipped for {resolved_doc_id}: {neo_exc}")
+
         new_version_num = active_ver.version_num + 1
         stored_metadata = dict(document_metadata)
         extraction_pages = stored_metadata.pop("_page_extractions", None)
@@ -848,13 +849,15 @@ class VersionPipelineService:
                 active_ver.status = VersionStatus.ACTIVE
                 vm._persist_version(active_ver)
                 raise RuntimeError("Regulatory graph reprocessing failed: " + "; ".join(reprocess_report.errors))
-            for policy_version in active_policies:
-                policy_key = hashlib.sha256(policy_version.doc_id.encode("utf-8")).hexdigest()[:20]
-                policy_session_id = f"version_{user_id}_{policy_key}"
-                self.sync_vector_store_for_graph(
-                    user_id, updated_reg_clauses, policy_version.clauses,
-                    policy_session_id, policy_version.doc_id, updated_base["baseline_id"]
-                )
+            changed_ids = set(manifest.added) | set(manifest.modified)
+            changed_regs = [
+                clause for clause in updated_reg_clauses
+                if clause.get("doc_id") == resolved_doc_id
+                and (clause.get("clause_id") or clause.get("id")) in changed_ids
+            ]
+            self.sync_vector_store_for_graph(
+                user_id, changed_regs, [], session_id, resolved_doc_id, updated_base["baseline_id"]
+            )
             self.registry.update_document_version(
                 user_id=user_id,
                 doc_id=resolved_doc_id,
@@ -941,7 +944,11 @@ class VersionPipelineService:
         )
         self.registry.update_document_metadata(user_id, resolved_doc_id, stored_metadata)
 
-        self.sync_vector_store_for_graph(user_id, effective_reg_clauses, new_ver.clauses, session_id, resolved_doc_id, base_id)
+        changed_ids = set(manifest.added) | set(manifest.modified)
+        self.sync_vector_store_for_graph(
+            user_id, [], [clause for clause in new_ver.clauses if clause.clause_id in changed_ids],
+            session_id, resolved_doc_id, base_id,
+        )
 
         elapsed = time.perf_counter() - t0
         logger.info(

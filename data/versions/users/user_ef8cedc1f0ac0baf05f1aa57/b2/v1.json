@@ -1,0 +1,188 @@
+{
+  "doc_id": "b2",
+  "version_num": 1,
+  "content_fingerprint": "7237824c069534760dce8ba3508ce7c06b1524cf53a8cf9f0203ec3233e0b3f6",
+  "upload_timestamp": 1797965196.0172853,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "regulatory",
+  "status": "active",
+  "clause_count": 8,
+  "clauses": [
+    {
+      "stable_clause_id": "b2::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "b2",
+      "version_num": 1,
+      "text": "IRDAI Health Master Regulation 2026",
+      "text_fingerprint": "6710186dfa9f68d4d05a7f70af8784bf33cc091a82b96b1507e22fcc23619a54",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "doc_01_irdai_health_master_regulation_2026.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "b2::2::1::1.1#1",
+      "clause_id": "1.1",
+      "doc_id": "b2",
+      "version_num": 1,
+      "text": "1.1 SCOPE_AND_APPLICABILITY\nThese regulations govern all registered general and health insurance companies operating within the Republic of India. Every health insurance indemnity contract issued or renewed must strictly comply with the minimum standards set forth herein.",
+      "text_fingerprint": "6f59070dade099bf54131018cf7ba7eed15badb90d7cf0eb4cf90891ec08cb4b",
+      "section": "2",
+      "parent_id": "1",
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "doc_01_irdai_health_master_regulation_2026.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "b2::3::2::2.1#2",
+      "clause_id": "2.1",
+      "doc_id": "b2",
+      "version_num": 1,
+      "text": "2.1 PRE_EXISTING_CONDITIONS\nPre-existing diseases and medical conditions declared by the policyholder shall be subject to a mandatory waiting period not exceeding twenty-four (24) months from the date of policy inception. Any policy clause imposing a waiting period greater than 24 months is illegal and void.",
+      "text_fingerprint": "3990e166dacf7d2fcb0eed1bf18f2f3f77151c0c8fb92acbe85c27ec48b12bb2",
+      "section": "3",
+      "parent_id": "2",
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "doc_01_irdai_health_master_regulation_2026.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "b2::3::3::3.1#3",
+      "clause_id": "3.1",
+      "doc_id": "b2",
+      "version_num": 1,
+      "text": "3.1 CLAIMS_INTIMATION\nInsurers and their Third Party Administrators (TPAs) must acknowledge all cashless and reimbursement claim intimations in writing within 24 hours of receipt.",
+      "text_fingerprint": "6fb544bdaf5d96470a2a15a44170a32b203a0dae12e894f7976fafe9f9f9596b",
+      "section": "3",
+      "parent_id": "3",
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "doc_01_irdai_health_master_regulation_2026.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "b2::4::3::3.2#4",
+      "clause_id": "3.2",
+      "doc_id": "b2",
+      "version_num": 1,
+      "text": "3.2 GRACE_PERIOD\nA mandatory grace period of not less than thirty (30) consecutive calendar days shall be allowed for payment of renewal premiums across all retail health policies.",
+      "text_fingerprint": "09b261c3056e0716d379b0e00630324427a29b0c92e7a4c413e86fac41785d34",
+      "section": "4",
+      "parent_id": "3",
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "doc_01_irdai_health_master_regulation_2026.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "b2::5::4::4.1#5",
+      "clause_id": "4.1",
+      "doc_id": "b2",
+      "version_num": 1,
+      "text": "4.1 AYUSH_TREATMENTS\nAll indemnity health insurance policies shall provide equal coverage for in-patient medical hospitalization incurred under recognized AYUSH (Ayurveda, Yoga, Naturopathy, Unani, Siddha, and Homeopathy) systems in government or accredited hospitals.",
+      "text_fingerprint": "d60fb44968357c0aa6e08826f8e8ee97bbd53e97c5d6d5292717abfeee807bd4",
+      "section": "5",
+      "parent_id": "4",
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "doc_01_irdai_health_master_regulation_2026.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "b2::6::5::5.1#6",
+      "clause_id": "5.1",
+      "doc_id": "b2",
+      "version_num": 1,
+      "text": "5.1 GRIEVANCE_RESOLUTION\nThe insurer must resolve policyholder complaints and claims disputes within a statutory maximum turnaround time of thirty (30) days from receipt of grievance.",
+      "text_fingerprint": "adad64858124c5041b30637c54b72405eb70a7d7c5e333c182443b4cd1ee6dd8",
+      "section": "6",
+      "parent_id": "5",
+      "ordinal": 6,
+      "metadata": {
+        "source_doc": "doc_01_irdai_health_master_regulation_2026.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "b2::6::6::6.1#7",
+      "clause_id": "6.1",
+      "doc_id": "b2",
+      "version_num": 1,
+      "text": "6.1 SUICIDE_EXCLUSION\nExclusion for death or hospitalization resulting from attempted suicide or intentional self-inflicted injury shall be strictly limited to twelve (12) months from the commencement date of the initial policy.",
+      "text_fingerprint": "ebe0f6c7af9cc882baee80ce9ef106185fb72dba556db3a35d9787653e1972d6",
+      "section": "6",
+      "parent_id": "6",
+      "ordinal": 7,
+      "metadata": {
+        "source_doc": "doc_01_irdai_health_master_regulation_2026.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "doc_01_irdai_health_master_regulation_2026.docx",
+    "source": "upload",
+    "user_id": "user_ef8cedc1f0ac0baf05f1aa57",
+    "family_id": "b2",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "IRDAI Health Master Regulation 2026",
+      "document_type": "gazette_regulation",
+      "declared_type": "regulatory",
+      "issuer": "IRDAI",
+      "identifiers": [],
+      "primary_identifier": null,
+      "cited_identifiers": [],
+      "issue_dates": [],
+      "effective_dates": [],
+      "clause_references": [
+        "Regulation 2026",
+        "clause im"
+      ],
+      "warnings": [],
+      "relationship_evidence": [],
+      "filename": "doc_01_irdai_health_master_regulation_2026.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\9aa280674d233436058f\\4814d92093ac8a0f4a2163ab\\v1_doc_01_irdai_health_master_regulation_2026.docx",
+      "extraction_sidecar": "data\\source_documents\\9aa280674d233436058f\\4814d92093ac8a0f4a2163ab\\v1_doc_01_irdai_health_master_regulation_2026.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\9aa280674d233436058f\\4814d92093ac8a0f4a2163ab\\v1_doc_01_irdai_health_master_regulation_2026.docx"
+  }
+}

@@ -209,7 +209,7 @@ class HybridQueryPlanner:
         q_info = dict(query_info or {})
         unique_doc_ids = {d.get("doc_id") for d in docs if d.get("doc_id")}
         doc_scope = "multi_document" if len(unique_doc_ids) > 1 else "single_document"
-        sub_questions = split_sub_questions(q)
+        sub_questions = [q] if q_info.get("is_broad_overview") else split_sub_questions(q)
 
         intent = "FACTUAL"
         answer_type = "DIRECT_ANSWER"
@@ -584,6 +584,8 @@ def consolidate_scoped_evidence(
     scoped_docs: Sequence[Dict[str, Any]],
     query: str,
     plan: Optional[Dict[str, Any]] = None,
+    *,
+    is_broad_overview: bool = False,
 ) -> Dict[str, Any]:
     """Classify, deduplicate, preserve provenance, detect conflicts, and separate generation vs display evidence."""
     cls_start = time.perf_counter()
@@ -596,12 +598,15 @@ def consolidate_scoped_evidence(
         key = (c.get("doc_id") or "", int(c.get("version") or 1))
         clauses_by_doc.setdefault(key, []).append(c)
 
-    query_subject = set(_tokens(query)) - _GENERIC_INSURANCE_TERMS
-    query_facets = _extract_process_facets(query)
+    query_subject = set() if is_broad_overview else set(_tokens(query)) - _GENERIC_INSURANCE_TERMS
+    query_facets = set() if is_broad_overview else _extract_process_facets(query)
     is_broad_summary = bool(
-        (plan or {}).get("intent") in ("SUMMARIZATION", "CROSS_DOCUMENT_SYNTHESIS")
-        and not query_facets
-        and len(query_subject) <= 1
+        is_broad_overview
+        or (
+            (plan or {}).get("intent") in ("SUMMARIZATION", "CROSS_DOCUMENT_SYNTHESIS")
+            and not query_facets
+            and len(query_subject) <= 1
+        )
     )
 
     # First identify relevant candidates to avoid wasting conflict scans on unrelated noise
@@ -667,6 +672,9 @@ def consolidate_scoped_evidence(
         active_hits = direct_or_conflict if (query_facets or query_subject) else non_irrel
         if not active_hits and non_irrel and len(docs_by_key) == 1:
             active_hits = non_irrel
+
+        if not active_hits and non_irrel:
+            active_hits = [c for c in non_irrel if (c.get("_retrieval_signals") or {}).get("distance") is not None]
 
         if active_hits:
             relevant_doc_keys.add(key)
@@ -761,7 +769,17 @@ def consolidate_scoped_evidence(
             lines.append(f"Selected documents with NO relevant evidence retrieved for this query: {', '.join(missing_names)}")
         lines.append("")
 
-    for item in grouped[:12]:
+    # Keep at least one high-ranked passage for every contributing document.
+    prioritized = []
+    covered_docs = set()
+    for item in grouped:
+        item_docs = {(source["doc_id"], source["version"]) for source in item["sources"]}
+        if (item_docs & relevant_doc_keys) - covered_docs:
+            prioritized.append(item)
+            covered_docs.update(item_docs)
+    prioritized_ids = {id(item) for item in prioritized}
+    prompt_items = (prioritized + [item for item in grouped if id(item) not in prioritized_ids])[:max(12, len(prioritized))]
+    for item in prompt_items:
         src_labels = [
             f"{s['source_doc']} v{s['version']} | Clause {s['clause_id']}"
             + (f" | {s['section']}" if s.get("section") else "")
@@ -898,7 +916,7 @@ SCOPE & GROUNDING RULES:
 1. {scope_rule}
 2. Use ONLY the retrieved evidence below. Never invent clause numbers, numerical limits, deadlines, or obligations.
 3. Preserve exact numerical amounts, percentages, and deadlines from the source text.
-4. If the retrieved clauses do not contain enough evidence to answer part or all of the question, state that clearly.
+4. Give a direct answer for every part the evidence supports. For the rest, state which detail or document lacks enough evidence, without inferring that the provision is absent.
 
 RESPONSE STRUCTURE ({intent} -> {answer_type}):
 {guidance}

@@ -44,6 +44,7 @@ from clause_extraction.clause_split import split_pages_into_clauses
 from parsing.regulatory_structure import extract_document_metadata, extract_relationship_evidence
 from versioning.version_routes import version_bp, init_version_services, version_pipeline
 from services.auth_routes import auth_bp
+from services.review_routes import review_bp
 from services.user_document_registry import document_registry
 from services.auth_service import require_auth
 
@@ -58,6 +59,7 @@ app.config["MAX_CONTENT_LENGTH"] = MAX_CONTENT_LENGTH
 # Register blueprints
 app.register_blueprint(version_bp, url_prefix="/api/version")
 app.register_blueprint(auth_bp, url_prefix="/api/auth")
+app.register_blueprint(review_bp, url_prefix="/api/reviews")
 class LocalOllamaClient:
     def __init__(self, model_name):
         self.model_name = model_name

@@ -1,0 +1,66 @@
+{
+  "document_id": "v1",
+  "record_count": 2,
+  "records": [
+    {
+      "update_id": "5e26094b-a460-4d9d-b17d-53ea9267e31c",
+      "document_id": "v1",
+      "session_id": "version_user_ef8cedc1f0ac0baf05f1aa57_3bfc269594ef649228e9",
+      "old_version": 1,
+      "new_version": 2,
+      "timestamp": 1797949111.7509873,
+      "status": "success",
+      "added_count": 1,
+      "modified_count": 4,
+      "deleted_count": 0,
+      "unchanged_count": 2,
+      "nodes_created": 1,
+      "nodes_updated": 4,
+      "nodes_deactivated": 0,
+      "relationships_deactivated": 19,
+      "relationships_created": 0,
+      "duration_seconds": 3.3572,
+      "errors": [],
+      "manifest_id": null,
+      "manifest_summary": {
+        "added_count": 1,
+        "modified_count": 4,
+        "deleted_count": 0,
+        "unchanged_count": 2,
+        "split_count": 0,
+        "merged_count": 0,
+        "ambiguous_count": 0,
+        "total_changes": 5
+      },
+      "details": {}
+    },
+    {
+      "update_id": "1c336666-1d89-4141-bf3e-6a06108aaf2a",
+      "document_id": "v1",
+      "session_id": "version_user_ef8cedc1f0ac0baf05f1aa57_3bfc269594ef649228e9",
+      "old_version": 2,
+      "new_version": 1,
+      "timestamp": 1797966887.6287978,
+      "status": "rollback_success",
+      "added_count": 0,
+      "modified_count": 0,
+      "deleted_count": 0,
+      "unchanged_count": 0,
+      "nodes_created": 0,
+      "nodes_updated": 0,
+      "nodes_deactivated": 0,
+      "relationships_deactivated": 0,
+      "relationships_created": 0,
+      "duration_seconds": 1.8665,
+      "errors": [],
+      "manifest_id": null,
+      "manifest_summary": {},
+      "details": {
+        "rollback_id": "d0230ad1-db42-4663-a4aa-e26095136f03",
+        "clauses_restored": 4,
+        "clauses_deactivated": 1,
+        "clauses_reactivated": 0
+      }
+    }
+  ]
+}

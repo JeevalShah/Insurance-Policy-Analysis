@@ -1,0 +1,116 @@
+{
+  "doc_id": "p6",
+  "version_num": 1,
+  "content_fingerprint": "8d2ec3430471bf0c9106119611f5827726df23d51e78bd013903da03828101b4",
+  "upload_timestamp": 1797964002.5505285,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "policy",
+  "status": "active",
+  "clause_count": 4,
+  "clauses": [
+    {
+      "stable_clause_id": "p6::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "p6",
+      "version_num": 1,
+      "text": "Rival Shield Health Policy 2026",
+      "text_fingerprint": "c87fdec04899cb04d64e3ab469b908b453eea376fc4d93fd860c3c8678fb228e",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "doc_06_rival_shield_health_policy_userb.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p6::2::1::1.1#1",
+      "clause_id": "1.1",
+      "doc_id": "p6",
+      "version_num": 1,
+      "text": "1.1 PROPRIETARY_AGREEMENT\nThis is a proprietary health indemnity policy issued exclusively by Rival General Insurance Company for corporate employee groups.",
+      "text_fingerprint": "7424b7d3233df816dcc07227c60dc5d45a8ccb507044acb962e5d93a5997e0dd",
+      "section": "2",
+      "parent_id": "1",
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "doc_06_rival_shield_health_policy_userb.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p6::3::2::2.1#2",
+      "clause_id": "2.1",
+      "doc_id": "p6",
+      "version_num": 1,
+      "text": "2.1 WAITING_PERIOD_CORPORATE\nPre-existing diseases are covered after a reduced twelve (12) months corporate waiting period.",
+      "text_fingerprint": "f6087e174ecdc222cef1e35c1430fb49dfb1d84471c6b6aeab9c3ad52b676b50",
+      "section": "3",
+      "parent_id": "2",
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "doc_06_rival_shield_health_policy_userb.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "p6::3::3::3.1#3",
+      "clause_id": "3.1",
+      "doc_id": "p6",
+      "version_num": 1,
+      "text": "3.1 CLAIMS_SUBMISSION\nClaims must be intimated through the mobile portal within forty-eight (48) hours of discharge.",
+      "text_fingerprint": "5ed316d692d3954c00dcc1447a05cf62b613efe2941fd758e0317477fdf8c305",
+      "section": "3",
+      "parent_id": "3",
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "doc_06_rival_shield_health_policy_userb.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "doc_06_rival_shield_health_policy_userb.docx",
+    "source": "upload",
+    "user_id": "user_ef8cedc1f0ac0baf05f1aa57",
+    "family_id": "p6",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "Rival Shield Health Policy 2026",
+      "document_type": "policy",
+      "declared_type": "policy",
+      "issuer": null,
+      "identifiers": [],
+      "primary_identifier": null,
+      "cited_identifiers": [],
+      "issue_dates": [],
+      "effective_dates": [],
+      "clause_references": [],
+      "warnings": [
+        "Document category could not be identified from extracted English text.",
+        "Issuing authority could not be identified from extracted English text."
+      ],
+      "relationship_evidence": [],
+      "filename": "doc_06_rival_shield_health_policy_userb.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\9aa280674d233436058f\\7d087a2e212c110e851c7b6f\\v1_doc_06_rival_shield_health_policy_userb.docx",
+      "extraction_sidecar": "data\\source_documents\\9aa280674d233436058f\\7d087a2e212c110e851c7b6f\\v1_doc_06_rival_shield_health_policy_userb.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\9aa280674d233436058f\\7d087a2e212c110e851c7b6f\\v1_doc_06_rival_shield_health_policy_userb.docx"
+  }
+}

@@ -11,6 +11,7 @@ import {
   getRegulatoryBaselines,
   getActiveRegulatoryBaseline,
   setActiveRegulatoryBaseline,
+  flagForReview,
   extractErrorMessage,
 } from '../api.js'
 
@@ -18,7 +19,7 @@ function displayDocType(docType) {
   return docType === 'regulatory' ? 'Main Regulatory Document' : 'Policy / Master Circular'
 }
 
-export default function VersionConsole({ user }) {
+export default function VersionConsole({ user, onReviewFlagged }) {
   const [activeTab, setActiveTab] = useState('documents') // 'documents' | 'upload' | 'diff' | 'graph'
   const [documents, setDocuments] = useState([])
   const [selectedDocId, setSelectedDocId] = useState(null)
@@ -32,6 +33,40 @@ export default function VersionConsole({ user }) {
   // Regulatory Baselines State
   const [baselines, setBaselines] = useState([])
   const [selectedBaselineId, setSelectedBaselineId] = useState(null)
+
+  // Isolated Review Flagging State
+  const [flagNote, setFlagNote] = useState('')
+  const [flagging, setFlagging] = useState(false)
+  const [flagFeedback, setFlagFeedback] = useState(null)
+
+  const handleFlagReview = async ({ graphId, clauseId = null, titleSummary, changeType = 'FLAGGED', severity = 'MEDIUM', note = '' }) => {
+    setFlagging(true)
+    setFlagFeedback(null)
+    try {
+      const res = await flagForReview({
+        graph_id: graphId,
+        clause_id: clauseId,
+        title_summary: titleSummary,
+        change_type: changeType,
+        severity,
+        comment: note,
+        actor_name: user?.username || '',
+      })
+      setFlagFeedback({
+        ok: true,
+        text: res.already_flagged ? 'Already in Reviews queue (note logged).' : 'Flagged for Review.',
+      })
+      setFlagNote('')
+      if (onReviewFlagged) onReviewFlagged()
+    } catch (err) {
+      setFlagFeedback({
+        ok: false,
+        text: `Could not flag: ${extractErrorMessage(err)}`,
+      })
+    } finally {
+      setFlagging(false)
+    }
+  }
 
   // Upload Form State
   const [uploadMode, setUploadMode] = useState('new') // 'new' | 'update'
@@ -57,6 +92,10 @@ export default function VersionConsole({ user }) {
   const [selectedGraphVersion, setSelectedGraphVersion] = useState(null)
   const [selectedGraphElement, setSelectedGraphElement] = useState(null)
   const [selectedBase, setSelectedBase] = useState(null);
+
+  useEffect(() => {
+    setFlagFeedback(null)
+  }, [selectedGraphElement, uploadResult])
 
   // Load user documents and baselines on mount or user change
   useEffect(() => {
@@ -808,6 +847,37 @@ export default function VersionConsole({ user }) {
                   </div>
                 </div>
               )}
+
+              {/* Lightweight Flag for Review Action */}
+              <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid #cbd5e1', display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+                <input
+                  type="text"
+                  value={flagNote}
+                  onChange={(e) => setFlagNote(e.target.value)}
+                  placeholder="Optional review note (e.g. Check Clause 4.2 conflict)"
+                  style={{ flex: '1 1 220px', padding: '6px 10px', fontSize: '12px', border: '1px solid var(--line)', borderRadius: '4px' }}
+                />
+                <button
+                  type="button"
+                  disabled={flagging}
+                  className="btn btn-secondary"
+                  style={{ padding: '6px 12px', fontSize: '12px', whiteSpace: 'nowrap' }}
+                  onClick={() => handleFlagReview({
+                    graphId: uploadResult.graph_id || `${uploadResult.doc_id}:v${uploadResult.version_num || uploadResult.new_version || 1}`,
+                    titleSummary: `${uploadResult.doc_id || 'Document'} v${uploadResult.version_num || uploadResult.new_version || 1}`,
+                    changeType: uploadResult.processing_mode === 'incremental' ? 'INCREMENTAL_UPDATE' : 'SCAN_RESULT',
+                    severity: (uploadResult.potential_conflicts_held || 0) > 0 ? 'HIGH' : 'MEDIUM',
+                    note: flagNote,
+                  })}
+                >
+                  {flagging ? 'Flagging…' : '🚩 Flag for Review'}
+                </button>
+                {flagFeedback && (
+                  <span style={{ fontSize: '12px', color: flagFeedback.ok ? '#166534' : '#b45309', fontWeight: 500 }}>
+                    {flagFeedback.text}
+                  </span>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -1132,6 +1202,46 @@ export default function VersionConsole({ user }) {
                   )}
                 </div>
               )}
+
+              <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  disabled={flagging}
+                  className="btn btn-secondary"
+                  style={{ padding: '5px 12px', fontSize: '12px' }}
+                  onClick={() => {
+                    const isNode = selectedGraphElement.type === 'node'
+                    const rawCid = isNode
+                      ? (selectedGraphElement.data?.clause_id || selectedGraphElement.data?.id)
+                      : (typeof selectedGraphElement.data?.target === 'object'
+                        ? (selectedGraphElement.data?.target?.clause_id || selectedGraphElement.data?.target?.id)
+                        : selectedGraphElement.data?.target)
+                    const groupPrefix = isNode && selectedGraphElement.data?.group
+                      ? `${selectedGraphElement.data.group}:`
+                      : ''
+                    const cid = rawCid ? `${groupPrefix}${rawCid}` : null
+                    const label = isNode
+                      ? `Clause ${rawCid} (${selectedGraphElement.data?.group || 'clause'})`
+                      : `${selectedGraphElement.data?.label || 'Relationship'} on ${rawCid}`
+                    const isConflict = !isNode && selectedGraphElement.data?.label === 'CONFLICTS_WITH'
+                    handleFlagReview({
+                      graphId: `${selectedGraphDocId || 'graph'}:v${selectedGraphVersion || 1}`,
+                      clauseId: cid,
+                      titleSummary: label,
+                      changeType: isNode ? 'CLAUSE_INSPECTION' : (selectedGraphElement.data?.label || 'RELATIONSHIP'),
+                      severity: isConflict ? 'HIGH' : 'MEDIUM',
+                      note: !isNode && selectedGraphElement.data?.reasoning ? selectedGraphElement.data.reasoning : '',
+                    })
+                  }}
+                >
+                  {flagging ? 'Flagging…' : '🚩 Flag for Review'}
+                </button>
+                {flagFeedback && (
+                  <span style={{ fontSize: '12px', color: flagFeedback.ok ? '#166534' : '#b45309', fontWeight: 500 }}>
+                    {flagFeedback.text}
+                  </span>
+                )}
+              </div>
             </div>
           )}
         </div>

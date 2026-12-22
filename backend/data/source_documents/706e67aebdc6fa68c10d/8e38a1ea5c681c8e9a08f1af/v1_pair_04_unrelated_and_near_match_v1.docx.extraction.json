@@ -1,0 +1,13 @@
+{
+  "filename": "pair_04_unrelated_and_near_match_v1.docx",
+  "pages": [
+    {
+      "page": 1,
+      "text": "Synthetic Personal Accident Policy — Relevance Controls (Version 1)\nDocument ID: TEST-PA-004 | Version: 1.0 | Status: Synthetic test fixture\nIMPORTANT: This is a fictional test document created solely for software testing. It is not an actual insurance contract and must not be relied upon.\nClause 6.1: Accidental Death Benefit\nThe insurer will pay the stated benefit to the nominee if the insured dies solely due to an accident during the policy period.\nClause 6.2: Permanent Disability\nThe insurer will pay the applicable percentage of the sum insured for a covered permanent disability caused by an accident.\nClause 6.3: Document Submission\nThe claimant must submit the claim form, identity proof and supporting medical records.\nClause 7.1: Contact Details\nThe policyholder must keep the correspondence address and contact number up to date.",
+      "original_text": "Synthetic Personal Accident Policy — Relevance Controls (Version 1)\nDocument ID: TEST-PA-004 | Version: 1.0 | Status: Synthetic test fixture\nIMPORTANT: This is a fictional test document created solely for software testing. It is not an actual insurance contract and must not be relied upon.\nClause 6.1: Accidental Death Benefit\nThe insurer will pay the stated benefit to the nominee if the insured dies solely due to an accident during the policy period.\nClause 6.2: Permanent Disability\nThe insurer will pay the applicable percentage of the sum insured for a covered permanent disability caused by an accident.\nClause 6.3: Document Submission\nThe claimant must submit the claim form, identity proof and supporting medical records.\nClause 7.1: Contact Details\nThe policyholder must keep the correspondence address and contact number up to date.",
+      "tables": [],
+      "warnings": [],
+      "extraction_method": "docx_english_filter"
+    }
+  ]
+}

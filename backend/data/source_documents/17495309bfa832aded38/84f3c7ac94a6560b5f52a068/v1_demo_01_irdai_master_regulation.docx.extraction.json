@@ -1,0 +1,13 @@
+{
+  "filename": "demo_01_irdai_master_regulation.docx",
+  "pages": [
+    {
+      "page": 1,
+      "text": "IRDAI/HLT/REG/2026 — Health Insurance Master Regulation\nIssuer: Insurance Regulatory and Development Authority of India (IRDAI)\nRef: IRDAI/HLT/REG/2026 | Effective Date: 1 January 2026\n1. Claim Settlement Timeline: Every insurer shall settle or reject a health insurance claim within 15 days of receiving complete documents.\n2. AYUSH Treatment Coverage: Every health policy shall cover AYUSH inpatient treatments up to 100% of the sum insured without any sub-limit.\n3. Free-Look Period: Every insurer must provide a 30-day free-look period from the date of receipt of the policy document.\n4. Digital Grievance Redressal: Every insurer shall provide an online portal for policyholders to submit and track grievances.",
+      "original_text": "IRDAI/HLT/REG/2026 — Health Insurance Master Regulation\nIssuer: Insurance Regulatory and Development Authority of India (IRDAI)\nRef: IRDAI/HLT/REG/2026 | Effective Date: 1 January 2026\n1. Claim Settlement Timeline: Every insurer shall settle or reject a health insurance claim within 15 days of receiving complete documents.\n2. AYUSH Treatment Coverage: Every health policy shall cover AYUSH inpatient treatments up to 100% of the sum insured without any sub-limit.\n3. Free-Look Period: Every insurer must provide a 30-day free-look period from the date of receipt of the policy document.\n4. Digital Grievance Redressal: Every insurer shall provide an online portal for policyholders to submit and track grievances.",
+      "tables": [],
+      "warnings": [],
+      "extraction_method": "docx_english_filter"
+    }
+  ]
+}

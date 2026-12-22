@@ -1,0 +1,13 @@
+{
+  "filename": "demo_02_shieldcare_policy_v1.docx",
+  "pages": [
+    {
+      "page": 1,
+      "text": "ShieldCare Health Policy — Version 1.0\n1. Claim Settlement Timeline: The Company shall settle reimbursement claims within 45 days of receiving all documents, subject to audit under Clause 5.\n2. AYUSH Treatment Exclusion: The Company shall not cover any AYUSH inpatient treatments under this policy.\n3. Free-Look Cancellation: The policyholder is entitled to a 30-day free-look period from the date of receiving the policy document.\n4. Online Grievance Portal: Policyholders can submit, escalate, and track complaints 24/7 via the ShieldCare online portal and mobile app.\n5. Claim Audit and Verification: All payouts follow the settlement window in Clause 1, and policyholders have a 30-day free-look period from policy receipt.",
+      "original_text": "ShieldCare Health Policy — Version 1.0\n1. Claim Settlement Timeline: The Company shall settle reimbursement claims within 45 days of receiving all documents, subject to audit under Clause 5.\n2. AYUSH Treatment Exclusion: The Company shall not cover any AYUSH inpatient treatments under this policy.\n3. Free-Look Cancellation: The policyholder is entitled to a 30-day free-look period from the date of receiving the policy document.\n4. Online Grievance Portal: Policyholders can submit, escalate, and track complaints 24/7 via the ShieldCare online portal and mobile app.\n5. Claim Audit and Verification: All payouts follow the settlement window in Clause 1, and policyholders have a 30-day free-look period from policy receipt.",
+      "tables": [],
+      "warnings": [],
+      "extraction_method": "docx_english_filter"
+    }
+  ]
+}

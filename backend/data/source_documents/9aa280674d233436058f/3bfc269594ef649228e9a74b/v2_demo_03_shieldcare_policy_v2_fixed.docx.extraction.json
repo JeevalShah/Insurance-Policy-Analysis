@@ -1,0 +1,13 @@
+{
+  "filename": "demo_03_shieldcare_policy_v2_fixed.docx",
+  "pages": [
+    {
+      "page": 1,
+      "text": "ShieldCare Health Policy — Version 2.0\n1. Claim Settlement Timeline: The Company shall settle reimbursement claims within 15 days of receiving all documents, subject to audit under Clause 5.\n2. AYUSH Treatment Coverage: The Company shall cover AYUSH inpatient treatments up to 100% of the sum insured without any sub-limit.\n3. Free-Look Cancellation: The policyholder is entitled to a 30-day free-look period from the date of receiving the policy document.\n4. Online Grievance Portal: Policyholders can submit, escalate, and track complaints 24/7 via the ShieldCare online portal and mobile app.\n5. Claim Audit and Verification: All payouts follow the settlement window in Clause 1.\n6. Telemedicine Consultations: Virtual doctor consultations are covered up to Rs. 5,000 per policy year.",
+      "original_text": "ShieldCare Health Policy — Version 2.0\n1. Claim Settlement Timeline: The Company shall settle reimbursement claims within 15 days of receiving all documents, subject to audit under Clause 5.\n2. AYUSH Treatment Coverage: The Company shall cover AYUSH inpatient treatments up to 100% of the sum insured without any sub-limit.\n3. Free-Look Cancellation: The policyholder is entitled to a 30-day free-look period from the date of receiving the policy document.\n4. Online Grievance Portal: Policyholders can submit, escalate, and track complaints 24/7 via the ShieldCare online portal and mobile app.\n5. Claim Audit and Verification: All payouts follow the settlement window in Clause 1.\n6. Telemedicine Consultations: Virtual doctor consultations are covered up to Rs. 5,000 per policy year.",
+      "tables": [],
+      "warnings": [],
+      "extraction_method": "docx_english_filter"
+    }
+  ]
+}

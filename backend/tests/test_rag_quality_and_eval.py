@@ -15,10 +15,12 @@ import sys
 import tempfile
 import unittest
 from typing import Any, Dict, List
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, os.path.abspath("backend"))
 
 from clause_extraction.clause_split import split_pages_into_clauses
+from embeddings.embedder import PolicyEmbedder, compute_text_fingerprint
 from services.auth_service import AuthService
 from services.chat_service import ChatService
 from services.rag_evaluation import aggregate_metrics, evaluate_case_result
@@ -314,6 +316,38 @@ class TestRAGQualityAndEvaluation(unittest.TestCase):
             user_id=user_id or self.uid_a,
             selected_documents=selected_documents,
         )
+
+    def test_saved_version_semantic_retrieval_and_excerpts_when_model_fails(self):
+        llm = Mock()
+        llm.predict.side_effect = RuntimeError("model unavailable")
+        embedder = PolicyEmbedder()
+        embedder.embed_query = Mock(return_value=[1.0, 0.0])
+        chat = ChatService(llm, SessionStore(), embedder, self.pipeline, self.registry)
+        selections = [
+            {"doc_id": "TEST_MOTOR_001", "version": 1},
+            {"doc_id": "SYNTH_MASTER_REG", "version": 1},
+        ]
+        manager = self.pipeline.get_user_version_manager(self.uid_a)
+        vectors = {}
+        for spec, clause_id in zip(selections, ("4.1", "8")):
+            version = manager.get_version(spec["doc_id"], spec["version"])
+            clause = next(c for c in version.clauses if c.clause_id == clause_id)
+            vectors[compute_text_fingerprint(clause.text.strip()[:6000])] = [1.0, 0.0]
+
+        def cached_vectors(hashes, _model):
+            return {key: vectors[key] for key in hashes if key in vectors}
+
+        with patch("embeddings.embedder.embedding_cache.get_many", side_effect=cached_vectors):
+            response = chat.generate_response(
+                "saved", "How soon do customers hear back after raising a concern?",
+                user_id=self.uid_a, selected_documents=selections,
+            )
+
+        embedder.embed_query.assert_called_once()
+        self.assertEqual(response["status"], "success")
+        self.assertEqual(response["context_used"]["evidence_strength"], "PARTIAL")
+        self.assertIn("Clause 4.1", response["answer"])
+        self.assertIn("Clause 8", response["answer"])
 
     def test_evaluation_suite_all_modes_and_guardrails(self):
         cases = [

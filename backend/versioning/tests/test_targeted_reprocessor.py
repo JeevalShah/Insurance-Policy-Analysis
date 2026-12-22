@@ -120,6 +120,24 @@ class TestTargetedReprocessor(unittest.TestCase):
         self.assertGreater(len(regulatory) * len(policy_version.clauses), 100)
         self.assertTrue(any(policy.clause_id == "25" for _reg, policy in pairs))
 
+    def test_policy_update_never_embeds_the_regulatory_baseline(self):
+        embedder = MagicMock()
+        embedder.embed_query.return_value = [1.0, 0.0]
+        regs = [
+            {"clause_id": str(i), "doc_id": "BASELINE", "text": f"Notice of claim must be filed within {i} days."}
+            for i in range(101, 201)
+        ]
+        reprocessor = TargetedReprocessor(embedder=embedder)
+        report = reprocessor.reprocess_incremental_policy(
+            self.detection.manifest, "update", self.v2, self.v1, regs,
+        )
+
+        self.assertEqual(embedder.embed_query.call_count, 2)
+        embedder.embed_documents.assert_not_called()
+        embedder.generate_embeddings.assert_not_called()
+        self.assertGreater(report.candidate_pairs_evaluated, 0)
+        self.assertLessEqual(report.candidate_pairs_evaluated, 16)
+
     def test_regulatory_set_is_evaluated_independently_against_policies_b_c_and_d(self):
         regulatory = [{
             "clause_id": "R-CLAUSE-1",

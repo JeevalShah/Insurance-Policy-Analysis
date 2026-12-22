@@ -1,0 +1,170 @@
+{
+  "doc_id": "m3",
+  "version_num": 1,
+  "content_fingerprint": "807665af2763ecccf2a74c5354c25e9148004bdde76e26c4dae7521355b990d7",
+  "upload_timestamp": 1797910727.797668,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "policy",
+  "status": "active",
+  "clause_count": 7,
+  "clauses": [
+    {
+      "stable_clause_id": "m3::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "m3",
+      "version_num": 1,
+      "text": "MetroHealth Policy Wordings v1.0",
+      "text_fingerprint": "91230fe45e75126763a98c509778bd1ec8ef4fcb79f1d3f7439dc613c4a8efe9",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "edge_07a_versioning_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "m3::2::none::1#1",
+      "clause_id": "1",
+      "doc_id": "m3",
+      "version_num": 1,
+      "text": "1. Policy Eligibility: Individuals aged 18 to 65 years are eligible to enroll under this policy.",
+      "text_fingerprint": "76fe28fa1c41b538dd78aac1a8d0305212c2b0c527a848dd324a8cb295e63c29",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "edge_07a_versioning_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "m3::3::none::2#2",
+      "clause_id": "2",
+      "doc_id": "m3",
+      "version_num": 1,
+      "text": "2. Claim Intimation and Submission: The insured must intimate planned hospitalization 48 hours prior to admission and submit final bills within 15 days of discharge.",
+      "text_fingerprint": "7298859b26d650ba98f3c95ce3362a847daeece875a7ba87d38fdf8ca0008f5a",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "edge_07a_versioning_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "m3::4::none::3#3",
+      "clause_id": "3",
+      "doc_id": "m3",
+      "version_num": 1,
+      "text": "3. Pre-Hospitalization Expenses: Medical expenses incurred 30 days prior to hospitalization are covered.",
+      "text_fingerprint": "b4ea1269b84b466f53baa2059d8b33a59c0af7176e7937867c1963382bc70bed",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "edge_07a_versioning_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "m3::5::none::4#4",
+      "clause_id": "4",
+      "doc_id": "m3",
+      "version_num": 1,
+      "text": "4. Post-Hospitalization Expenses: Medical expenses incurred 60 days after discharge are covered.",
+      "text_fingerprint": "7127712a3e28afcfcbb265dbef24f6710f6db20aeecef093bc4c79c04363744f",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "edge_07a_versioning_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "m3::6::none::5#5",
+      "clause_id": "5",
+      "doc_id": "m3",
+      "version_num": 1,
+      "text": "5. Free-Look Period: The policyholder has a 15-day free-look period to review and cancel the policy.",
+      "text_fingerprint": "6aed11a39266e3c45362bc00aeb690f12b9537a9a26d2fcc51d1ea241439d164",
+      "section": "6",
+      "parent_id": null,
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "edge_07a_versioning_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "m3::6::none::6#6",
+      "clause_id": "6",
+      "doc_id": "m3",
+      "version_num": 1,
+      "text": "6. Legacy Paper Voucher Clause: Claims above Rs. 50,000 require physical stamped courier submission to the regional branch.",
+      "text_fingerprint": "09cfac8a091bfd739011413495a422463bb1d4eea004fa35d592cde2d28abbc7",
+      "section": "6",
+      "parent_id": null,
+      "ordinal": 6,
+      "metadata": {
+        "source_doc": "edge_07a_versioning_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "edge_07a_versioning_v1.docx",
+    "source": "upload",
+    "user_id": "user_78212b7e3a172d682c208020",
+    "family_id": "m3",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "MetroHealth Policy Wordings v1.0",
+      "document_type": "policy",
+      "declared_type": "policy",
+      "issuer": null,
+      "identifiers": [],
+      "primary_identifier": null,
+      "cited_identifiers": [],
+      "issue_dates": [],
+      "effective_dates": [],
+      "clause_references": [],
+      "warnings": [
+        "Document category could not be identified from extracted English text.",
+        "Issuing authority could not be identified from extracted English text."
+      ],
+      "relationship_evidence": [],
+      "filename": "edge_07a_versioning_v1.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\857166b1c77e249b84f5\\153812ae5fea0b73a011bf28\\v1_edge_07a_versioning_v1.docx",
+      "extraction_sidecar": "data\\source_documents\\857166b1c77e249b84f5\\153812ae5fea0b73a011bf28\\v1_edge_07a_versioning_v1.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\857166b1c77e249b84f5\\153812ae5fea0b73a011bf28\\v1_edge_07a_versioning_v1.docx"
+  }
+}

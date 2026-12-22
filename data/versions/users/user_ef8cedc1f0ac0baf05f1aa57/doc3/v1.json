@@ -1,0 +1,91 @@
+{
+  "doc_id": "doc3",
+  "version_num": 1,
+  "content_fingerprint": "1bb5b2126765ddeda4ace20c14f3cf6f71dac16854212ebe41ee5825cd9b55fc",
+  "upload_timestamp": 1797955760.45765,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "policy",
+  "status": "active",
+  "clause_count": 2,
+  "clauses": [
+    {
+      "stable_clause_id": "doc3::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "doc3",
+      "version_num": 1,
+      "text": "IRDAI/HLT/CIR/010/2027 — Fast-Track Claims Amendment Circular\nIssuer: Insurance Regulatory and Development Authority of India (IRDAI)\nRef: IRDAI/HLT/CIR/010/2027 | Date: 1 February 2027",
+      "text_fingerprint": "88816d299da24b8e1c1840d6d2c0786bc835a311338151b7563b77c696169430",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "demo_04_irdai_amendment_2027.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "doc3::1::none::1#1",
+      "clause_id": "1",
+      "doc_id": "doc3",
+      "version_num": 1,
+      "text": "1. Tightened Claim Settlement: This Circular hereby AMENDS IRDAI/HLT/REG/2026 by reducing the mandatory claim settlement timeline from 15 days to 10 days.",
+      "text_fingerprint": "dc082f9e4d60e68887cfc638e4dd357642bd4bcc61502e72cd245f314a7e0e64",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "demo_04_irdai_amendment_2027.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "demo_04_irdai_amendment_2027.docx",
+    "source": "upload",
+    "user_id": "user_ef8cedc1f0ac0baf05f1aa57",
+    "family_id": "doc3",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "IRDAI/HLT/CIR/010/2027 — Fast-Track Claims Amendment Circular",
+      "document_type": "circular",
+      "declared_type": "policy",
+      "issuer": "IRDAI",
+      "identifiers": [
+        "IRDAI/HLT/CIR/010/2027"
+      ],
+      "primary_identifier": "IRDAI/HLT/CIR/010/2027",
+      "cited_identifiers": [
+        "IRDAI/HLT/CIR/010/2027",
+        "IRDAI/HLT/REG/2026"
+      ],
+      "issue_dates": [
+        "1 February 2027"
+      ],
+      "effective_dates": [],
+      "clause_references": [],
+      "warnings": [],
+      "relationship_evidence": [
+        {
+          "relationship": "AMENDS",
+          "target_identifier": "IRDAI/HLT/REG/2026",
+          "evidence": "IRDAI/HLT/CIR/010/2027 — Fast-Track Claims Amendment Circular Issuer: Insurance Regulatory and Development Authority of India (IRDAI) Ref: IRDAI/HLT/CIR/010/2027 | Date: 1 February 2027 1. Tightened Claim Settlement: This Circular hereby AMENDS IRDAI/HLT/REG/2026 by reducing the mandatory claim settlement timeline from 15 days to 10 days.",
+          "confidence": "explicit_reference"
+        }
+      ],
+      "filename": "demo_04_irdai_amendment_2027.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\9aa280674d233436058f\\cc5ba48bd090a7f8d0af494d\\v1_demo_04_irdai_amendment_2027.docx",
+      "extraction_sidecar": "data\\source_documents\\9aa280674d233436058f\\cc5ba48bd090a7f8d0af494d\\v1_demo_04_irdai_amendment_2027.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\9aa280674d233436058f\\cc5ba48bd090a7f8d0af494d\\v1_demo_04_irdai_amendment_2027.docx"
+  }
+}

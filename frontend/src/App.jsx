@@ -1,13 +1,25 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import AuthBar from './components/AuthBar.jsx'
 import VersionConsole from './components/VersionConsole.jsx'
 import ChatPanel from './components/ChatPanel.jsx'
-import { getCurrentUser, createSession } from './api.js'
+import ReviewsPanel from './components/ReviewsPanel.jsx'
+import { getCurrentUser, createSession, getReviewCount } from './api.js'
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(null)
   const [appMode, setAppMode] = useState('versioning')
   const [sessionId, setSessionId] = useState(null)
+  const [pendingReviewCount, setPendingReviewCount] = useState(0)
+  const [reviewsRefreshTick, setReviewsRefreshTick] = useState(0)
+
+  const refreshReviewCount = useCallback(async () => {
+    try {
+      const data = await getReviewCount()
+      setPendingReviewCount(data?.pending_count ?? 0)
+    } catch {
+      // Fail gracefully if reviews endpoint is unavailable
+    }
+  }, [])
 
   // Check authenticated user on initial load
   useEffect(() => {
@@ -28,9 +40,12 @@ export default function App() {
   useEffect(() => {
     if (!currentUser) {
       setSessionId(null)
+      setPendingReviewCount(0)
       localStorage.removeItem('rag_session_id')
       return
     }
+
+    refreshReviewCount()
 
     createSession()
       .then((data) => {
@@ -38,7 +53,7 @@ export default function App() {
         localStorage.setItem('rag_session_id', data.session_id)
       })
       .catch((err) => console.error('Failed to initialize the chat session', err))
-  }, [currentUser])
+  }, [currentUser, refreshReviewCount])
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: 'var(--paper)' }}>
@@ -71,6 +86,25 @@ export default function App() {
         >
           💬 Version-Aware Graph RAG Intelligence
         </button>
+        <button
+          className={appMode === 'reviews' ? 'btn btn-primary' : 'btn btn-secondary'}
+          style={{ padding: '6px 14px', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+          onClick={() => setAppMode('reviews')}
+        >
+          <span>🛡️ Reviews</span>
+          {pendingReviewCount > 0 && (
+            <span style={{
+              padding: '1px 7px',
+              borderRadius: '999px',
+              fontSize: '11px',
+              fontWeight: 700,
+              backgroundColor: appMode === 'reviews' ? '#fff' : '#dc2626',
+              color: appMode === 'reviews' ? 'var(--ink)' : '#fff',
+            }}>
+              {pendingReviewCount}
+            </span>
+          )}
+        </button>
       </div>
 
       {/* Main Content Area: preserve ChatPanel state across tab switches and persist user scope cleanly */}
@@ -82,7 +116,13 @@ export default function App() {
         width: '100%',
         boxSizing: 'border-box',
       }}>
-        <VersionConsole user={currentUser} />
+        <VersionConsole
+          user={currentUser}
+          onReviewFlagged={() => {
+            refreshReviewCount()
+            setReviewsRefreshTick((t) => t + 1)
+          }}
+        />
       </main>
       <main style={{
         display: appMode === 'chat' ? 'block' : 'none',
@@ -96,6 +136,20 @@ export default function App() {
           key={currentUser?.user_id || 'anonymous'}
           sessionId={sessionId}
           userId={currentUser?.user_id || 'anonymous'}
+        />
+      </main>
+      <main style={{
+        display: appMode === 'reviews' ? 'block' : 'none',
+        padding: '24px 32px',
+        maxWidth: '1200px',
+        margin: '0 auto',
+        width: '100%',
+        boxSizing: 'border-box',
+      }}>
+        <ReviewsPanel
+          user={currentUser}
+          refreshTrigger={reviewsRefreshTick}
+          onCountChange={setPendingReviewCount}
         />
       </main>
     </div>

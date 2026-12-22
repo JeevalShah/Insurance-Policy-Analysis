@@ -1,0 +1,13 @@
+{
+  "filename": "edge_04_definitions_and_guardrails.docx",
+  "pages": [
+    {
+      "page": 1,
+      "text": "Guardrail & Definition Filtering Policy\nPreamble: This policy is issued subject to the terms, conditions, and definitions herein.\n1. Definitions\n1.1 \"Claim Settlement\" means the formal adjudication and payout of an admissible claim by the Insurer.\n1.2 \"Free-Look Period\" shall mean the window during which a policyholder may return the policy for a full refund.\n1.3 \"AYUSH Hospital\" is defined as an institution registered for Ayurveda, Yoga, Unani, Siddha, or Homeopathy.\n2. Operative Clauses (Designed to Trigger Guardrails)\n2.1 Claim Settlement Timeline: The Insurer shall settle or reject every reimbursement claim within 45 days from the date of receipt of the last necessary document.\n2.2 AYUSH Exclusion: The Company shall not cover any AYUSH inpatient treatment under this base plan.\n2.3 Unrelated Marketing Clause: The Company provides complimentary annual wellness newsletters and mobile step-tracking badges to members.",
+      "original_text": "Guardrail & Definition Filtering Policy\nPreamble: This policy is issued subject to the terms, conditions, and definitions herein.\n1. Definitions\n1.1 \"Claim Settlement\" means the formal adjudication and payout of an admissible claim by the Insurer.\n1.2 \"Free-Look Period\" shall mean the window during which a policyholder may return the policy for a full refund.\n1.3 \"AYUSH Hospital\" is defined as an institution registered for Ayurveda, Yoga, Unani, Siddha, or Homeopathy.\n2. Operative Clauses (Designed to Trigger Guardrails)\n2.1 Claim Settlement Timeline: The Insurer shall settle or reject every reimbursement claim within 45 days from the date of receipt of the last necessary document.\n2.2 AYUSH Exclusion: The Company shall not cover any AYUSH inpatient treatment under this base plan.\n2.3 Unrelated Marketing Clause: The Company provides complimentary annual wellness newsletters and mobile step-tracking badges to members.",
+      "tables": [],
+      "warnings": [],
+      "extraction_method": "docx_english_filter"
+    }
+  ]
+}

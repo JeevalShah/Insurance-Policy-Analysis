@@ -1,0 +1,69 @@
+{
+  "filename": "edge_02_annexure_tables_and_limits.pdf",
+  "pages": [
+    {
+      "page": 1,
+      "text": "12/22/26, 8:29 AM\nIRDAI/HLT/CIR/045/2026 — Master Circular on Benefit Schedules\n1. Standard Benefit Rules: Insurers must disclose all room rent and disease-wise sub-limits in Annexure A.\nANNEXURE A: Schedule of Standard Coverage Limits\nSl. Maximum Waiting\nParticulars Mandatory Minimum Limit\nNo. Period\n25% of Sum Insured or Rs.\n1 Cataract Surgery 24 Months\n40,000\n100% of Sum Insured (No Sub-\n2 AYUSH Inpatient Care 30 Days\nlimit)\nModern Treatments (Robotic/Stem\n3 Up to 50% of Sum Insured 24 Months\nCell)\n4 Mental Illness Hospitalization 100% of Sum Insured (Parity) 30 Days\nfile:///C:/Users/Arnav%20Kaul/Desktop/Insurance-Policy-Analysis/test_documents/edge_case_suite/_tmp_EDGE_02_Annexure_Tables_and_Limi… 1/1\nSl. No. | Particulars | Mandatory Minimum Limit | Maximum Waiting Period\n1 | Cataract Surgery | 25% of Sum Insured or Rs. 40,000 | 24 Months\n2 | AYUSH Inpatient Care | 100% of Sum Insured (No Sub- limit) | 30 Days\n3 | Modern Treatments (Robotic/Stem Cell) | Up to 50% of Sum Insured | 24 Months",
+      "original_text": "12/22/26, 8:29 AM\nIRDAI/HLT/CIR/045/2026 — Master Circular on Benefit Schedules\n1. Standard Benefit Rules: Insurers must disclose all room rent and disease-wise sub-limits in Annexure A.\nANNEXURE A: Schedule of Standard Coverage Limits\nSl. Maximum Waiting\nParticulars Mandatory Minimum Limit\nNo. Period\n25% of Sum Insured or Rs.\n1 Cataract Surgery 24 Months\n40,000\n100% of Sum Insured (No Sub-\n2 AYUSH Inpatient Care 30 Days\nlimit)\nModern Treatments (Robotic/Stem\n3 Up to 50% of Sum Insured 24 Months\nCell)\n4 Mental Illness Hospitalization 100% of Sum Insured (Parity) 30 Days\nfile:///C:/Users/Arnav%20Kaul/Desktop/Insurance-Policy-Analysis/test_documents/edge_case_suite/_tmp_EDGE_02_Annexure_Tables_and_Limi… 1/1",
+      "tables": [
+        {
+          "page": 1,
+          "table_index": 1,
+          "row_index": 1,
+          "cells": [
+            "Sl. No.",
+            "Particulars",
+            "Mandatory Minimum Limit",
+            "Maximum Waiting Period"
+          ]
+        },
+        {
+          "page": 1,
+          "table_index": 1,
+          "row_index": 2,
+          "cells": [
+            "1",
+            "Cataract Surgery",
+            "25% of Sum Insured or Rs. 40,000",
+            "24 Months"
+          ]
+        },
+        {
+          "page": 1,
+          "table_index": 1,
+          "row_index": 3,
+          "cells": [
+            "2",
+            "AYUSH Inpatient Care",
+            "100% of Sum Insured (No Sub- limit)",
+            "30 Days"
+          ]
+        },
+        {
+          "page": 1,
+          "table_index": 1,
+          "row_index": 4,
+          "cells": [
+            "3",
+            "Modern Treatments (Robotic/Stem Cell)",
+            "Up to 50% of Sum Insured",
+            "24 Months"
+          ]
+        },
+        {
+          "page": 1,
+          "table_index": 1,
+          "row_index": 5,
+          "cells": [
+            "4",
+            "Mental Illness Hospitalization",
+            "100% of Sum Insured (Parity)",
+            "30 Days"
+          ]
+        }
+      ],
+      "extraction_method": "page_text",
+      "warnings": []
+    }
+  ]
+}

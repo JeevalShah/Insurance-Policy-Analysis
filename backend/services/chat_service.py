@@ -130,7 +130,7 @@ class ChatService:
         )
         if not previous_user_query:
             return query
-        return f"Previous user question: {previous_user_query}\nCurrent follow-up: {query}"
+        return f"{previous_user_query}\n{query}"
 
     @staticmethod
     def _is_document_overview_query(query: str) -> bool:
@@ -993,6 +993,11 @@ class ChatService:
         if doc_id and not session_id:
             session_id = f"session_{user_id or 'default'}_{doc_id}"
 
+        if policy_version is None and doc_id and user_id and self.version_pipeline:
+            active_version = self.version_pipeline.get_user_version_manager(user_id).get_active_version(doc_id)
+            if active_version:
+                policy_version = active_version.version_num
+
         # Ensure version pair graph is generated if not yet present
         if doc_id and baseline_id and user_id and self.version_pipeline:
             snap = reg.get_graph_snapshot(user_id, baseline_id, doc_id, policy_version or 1)
@@ -1151,6 +1156,25 @@ class ChatService:
             logger.error(f"LLM generation failed: {e}")
             return {"status": "error", "message": "Failed to generate response."}
 
+    @staticmethod
+    def _clause_excerpt_answer(clauses, intro):
+        """Return cited source wording when an answer cannot be generated."""
+        excerpts = []
+        seen = set()
+        for clause in clauses:
+            key = (clause.get("doc_id"), clause.get("version"))
+            snippet = " ".join((clause.get("text") or "").split())
+            if not snippet or key in seen:
+                continue
+            seen.add(key)
+            name = clause.get("source_doc") or clause.get("doc_id")
+            if clause.get("version") is not None:
+                name = f"{name} v{clause['version']}"
+            excerpts.append(f"- **{name}, Clause {clause.get('id')}** — {snippet[:400]}{'…' if len(snippet) > 400 else ''}")
+            if len(excerpts) == 4:
+                break
+        return intro + "\n\n" + "\n".join(excerpts) if excerpts else ABSTENTION_MESSAGE
+
     def _answer_scoped_rag(
         self,
         scoped_docs: List[Dict[str, Any]],
@@ -1232,6 +1256,7 @@ class ChatService:
             k=per_doc_k,
             return_clause_map=True,
             return_query_vec=True,
+            sub_questions=plan.get("sub_questions"),
         )
         retrieval_ops += 1
         if query_vec is not None:
@@ -1248,6 +1273,7 @@ class ChatService:
                 k=expanded_k,
                 return_clause_map=True,
                 precomputed_query_vec=query_vec,
+                sub_questions=plan.get("sub_questions"),
             )
             retrieval_ops += 1
             adaptive_expanded = True
@@ -1271,12 +1297,15 @@ class ChatService:
                 scoped_docs=scoped_docs,
             )
 
-        consolidation = consolidate_scoped_evidence(vector_context, scoped_docs, query, plan=plan)
+        consolidation = consolidate_scoped_evidence(
+            vector_context, scoped_docs, query, plan=plan,
+            is_broad_overview=query_info.get("is_broad_overview", False),
+        )
         retrieval_ms = round((time.perf_counter() - retrieval_start) * 1000.0, 2)
 
         answerability = assess_answerability(
-            query,
-            query_info,
+            retrieval_query,
+            {**query_info, "is_multipart": plan.get("intent") == "MULTI_PART"},
             vector_context,
             scoped_docs=scoped_docs,
             all_doc_clauses_by_key=all_clauses_by_key,
@@ -1340,12 +1369,22 @@ class ChatService:
                 prompt = self._build_rag_prompt(query, vector_context, graph_context, chat_history)
 
         gen_start = time.perf_counter()
+        llm_calls += 1
         try:
             response_text = self.llm.predict(prompt)
-            llm_calls += 1
-        except Exception as e:
-            logger.error(f"LLM generation failed for explicit document selection: {e}")
-            return {"status": "error", "message": "Failed to generate response."}
+        except Exception as exc:
+            logger.warning("Scoped answer generation failed: %s", exc)
+            response_text = ""
+        excerpt_fallback = not (response_text or "").strip() or response_text.strip().startswith(ABSTENTION_MESSAGE)
+        if excerpt_fallback:
+            evidence_items = consolidation.get("direct_display_items", []) + consolidation.get("related_display_items", [])
+            clauses = [item["primary"] for item in evidence_items]
+            if query_info.get("is_broad_overview"):
+                clauses.sort(key=is_structural_clause)
+            response_text = self._clause_excerpt_answer(
+                clauses,
+                "I couldn't produce a complete answer. These are the relevant passages I found.",
+            )
         generation_ms = round((time.perf_counter() - gen_start) * 1000.0, 2)
 
         val_start = time.perf_counter()
@@ -1368,7 +1407,7 @@ class ChatService:
         )
         response_text = orch_val["answer"]
         final_strength = validation.get("evidence_strength") or answerability.get("evidence_strength", "STRONG")
-        if orch_val.get("uncovered_sub_questions") and final_strength == "STRONG":
+        if (excerpt_fallback or orch_val.get("uncovered_sub_questions")) and final_strength == "STRONG":
             final_strength = "PARTIAL"
         validation_ms = round((time.perf_counter() - val_start) * 1000.0, 2)
         total_ms = round((time.perf_counter() - total_start) * 1000.0, 2)
@@ -1652,9 +1691,15 @@ class ChatService:
         )
         try:
             response_text = self.llm.predict(prompt)
-        except Exception as e:
-            logger.error(f"LLM generation failed for inter-document comparison: {e}")
-            return {"status": "error", "message": "Failed to generate response."}
+        except Exception as exc:
+            logger.warning("Comparison answer generation failed: %s", exc)
+            response_text = ""
+        excerpt_fallback = not (response_text or "").strip() or response_text.strip().startswith(ABSTENTION_MESSAGE)
+        if excerpt_fallback:
+            response_text = self._clause_excerpt_answer(
+                vector_context,
+                comparison_report.get("conclusion") or "These are the relevant passages I found.",
+            )
 
         # Validate citations/numbers against all evaluated clauses (not just top-k prompt snippets)
         validation_context = list(vector_context)
@@ -1681,6 +1726,8 @@ class ChatService:
         )
         response_text = validation["answer"]
         final_strength = validation.get("evidence_strength") or answerability.get("evidence_strength", "STRONG")
+        if excerpt_fallback and final_strength == "STRONG":
+            final_strength = "PARTIAL"
 
         sources = list(comparison_report.get("grounded_evidence_paths", []))
         if not sources:
@@ -1757,6 +1804,7 @@ class ChatService:
         include_all_operative: bool = False,
         precomputed_query_vec: Any = None,
         return_query_vec: bool = False,
+        sub_questions: Optional[List[str]] = None,
     ):
         """Retrieve and hybrid-rank clauses strictly from explicitly selected documents."""
         if not scoped_docs or not self.version_pipeline or not user_id:
@@ -1768,11 +1816,13 @@ class ChatService:
         is_overview = self._is_document_overview_query(query)
 
         query_vec = precomputed_query_vec
+        can_search_cache = callable(getattr(type(self.embedder), "cached_clause_index", None))
         vector_store = self.session_store.vector_store if self.session_store else None
-        if query_vec is None and vector_store and self.embedder and not is_overview and not include_all_operative:
+        if query_vec is None and (vector_store or can_search_cache) and self.embedder and not is_overview and not include_all_operative:
             try:
-                query_vec = self.embedder.embed_query(query)
+                query_vec = self.embedder.embed_query(query) or False
             except Exception as exc:
+                query_vec = False
                 logger.warning("Scoped query embedding failed; using lexical/structured channels: %s", exc)
 
         per_doc_buckets: List[List[Dict[str, Any]]] = []
@@ -1858,7 +1908,17 @@ class ChatService:
                 continue
 
             semantic_hits = []
-            if vector_store and query_vec is not None:
+            if can_search_cache and query_vec is not None and query_vec is not False:
+                try:
+                    index, indexed_clauses = self.embedder.cached_clause_index(doc_clauses)
+                    if index is not None:
+                        semantic_hits = self.embedder.secure_search(
+                            index, query_vec, indexed_clauses,
+                            k=min(len(indexed_clauses), max(8, k)), distance_threshold=1.3,
+                        )
+                except Exception as exc:
+                    logger.warning("Saved clause index unavailable for %s v%s: %s", doc_id, ver.version_num, exc)
+            if not semantic_hits and vector_store and query_vec is not None and query_vec is not False:
                 try:
                     vs_filter = {
                         "user_id": user_id,
@@ -1905,14 +1965,32 @@ class ChatService:
                     logger.warning("Scoped vector search failed for %s v%s: %s", doc_id, ver.version_num, exc)
 
             ranker = HybridCandidateRanker(doc_clauses)
+            cached_hit_ids = {hit["clause_id"] for hit in semantic_hits if "faiss_id" in hit}
             ranked = ranker.rank(
                 query,
                 semantic_hits=semantic_hits,
                 limit=max(4, k),
                 exhaustive=False,
             )
+            if sub_questions and len(sub_questions) > 1:
+                per_part = [ranker.rank(part, limit=2) for part in sub_questions]
+                preferred = [
+                    items[depth] for depth in range(2) for items in per_part
+                    if depth < len(items) and (
+                        items[depth]["_retrieval_signals"]["explicit_reference"]
+                        or items[depth]["_retrieval_signals"]["lexical"] > 0
+                    )
+                ]
+                unique = {}
+                for item in preferred + ranked:
+                    unique.setdefault(item["clause_id"], item)
+                for item in ranked:
+                    if item.get("_retrieval_signals", {}).get("distance") is not None:
+                        unique[item["clause_id"]] = item
+                ranked = list(unique.values())[:max(4, k)]
             for item in ranked:
                 sig = item.get("_retrieval_signals") or {}
+                sig["scoped_semantic"] = item.get("clause_id") in cached_hit_ids
                 dist = sig.get("distance")
                 if (
                     float(item.get("_retrieval_score", 0.0)) < 0.08
@@ -2046,7 +2124,7 @@ class ChatService:
             logger.warning(f"Vector search failed: {e}")
 
         # 2. Hybrid snapshot fallback / augmentation from saved version files
-        if len(results) < 2 and doc_id and user_id:
+        if doc_id and user_id:
             try:
                 from services.version_pipeline_service import version_pipeline as global_vp
                 vp = self.version_pipeline or global_vp
@@ -2588,7 +2666,7 @@ VERIFIED COMPLIANCE GRAPH EDGES (if applicable):
 User Query: {query}
 
 Instructions:
-1. Present Comparison Highlights, Specific Clause Comparisons, Numerical Differences, Missing Provisions, Coverage, and Conclusion consistently from the structured findings above — never omit a discrepancy listed in Numerical Differences or Grounded Evidence Paths.
+1. Answer the user's question first. For a topic-specific question, focus on that topic and give any supported comparison or partial finding. For a document-wide comparison, summarize the structured findings, discrepancies, and coverage.
 2. Follow the detected comparison direction: in regulatory-to-policy mode, evaluate whether the policy satisfies, partially addresses, or omits each applicable regulatory requirement (policy-only extras are not regulatory compliance gaps).
 3. Respect the comparison outcomes (MATCHED, PARTIAL_MATCH, NOT_PRESENT_VERIFIED, NO_MATCH_FOUND, NOT_APPLICABLE, INSUFFICIENT_EVIDENCE). Cite exact document names, clause numbers, numbers, and units verbatim.
 4. Never invent clauses or claim COMPLETE coverage if overall_comparison_completeness is PARTIAL or INCOMPLETE.

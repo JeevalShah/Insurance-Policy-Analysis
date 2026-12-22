@@ -1,0 +1,139 @@
+{
+  "doc_id": "v4",
+  "version_num": 1,
+  "content_fingerprint": "4933854b500c3756624a399cd442878c5ef913b71564c7464d2d0efac2bf3949",
+  "upload_timestamp": 1797570232.1052082,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "policy",
+  "status": "active",
+  "clause_count": 5,
+  "clauses": [
+    {
+      "stable_clause_id": "v4::6::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "v4",
+      "version_num": 1,
+      "text": "Synthetic Personal Accident Policy — Relevance Controls (Version 1)\nDocument ID: TEST-PA-004 | Version: 1.0 | Status: Synthetic test fixture\nIMPORTANT: This is a fictional test document created solely for software testing. It is not an actual insurance contract and must not be relied upon.",
+      "text_fingerprint": "661e283bec644d1c58f09c87799e7263027038dfcb9787af3b25e0d2f090bc61",
+      "section": "6",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "pair_04_unrelated_and_near_match_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "v4::6::6::6.1#1",
+      "clause_id": "6.1",
+      "doc_id": "v4",
+      "version_num": 1,
+      "text": "6.1 Accidental Death Benefit\nThe insurer will pay the stated benefit to the nominee if the insured dies solely due to an accident during the policy period.",
+      "text_fingerprint": "bc16de7382fc51c2e471d5f86fb213cfe2b8d150b93394937386316de20b9e05",
+      "section": "6",
+      "parent_id": "6",
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "pair_04_unrelated_and_near_match_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "v4::6::6::6.2#2",
+      "clause_id": "6.2",
+      "doc_id": "v4",
+      "version_num": 1,
+      "text": "6.2 Permanent Disability\nThe insurer will pay the applicable percentage of the sum insured for a covered permanent disability caused by an accident.",
+      "text_fingerprint": "891dcf680c98e99280eb331853a9f3bec198dbdb8999bd9d880def83b4922228",
+      "section": "6",
+      "parent_id": "6",
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "pair_04_unrelated_and_near_match_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "v4::7::6::6.3#3",
+      "clause_id": "6.3",
+      "doc_id": "v4",
+      "version_num": 1,
+      "text": "6.3 Document Submission\nThe claimant must submit the claim form, identity proof and supporting medical records.",
+      "text_fingerprint": "470fdc26e1ee052634a5af9a6c1b0f3e52199ee82dbc004aeec25e525b2155c0",
+      "section": "7",
+      "parent_id": "6",
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "pair_04_unrelated_and_near_match_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "v4::7::7::7.1#4",
+      "clause_id": "7.1",
+      "doc_id": "v4",
+      "version_num": 1,
+      "text": "7.1 Contact Details\nThe policyholder must keep the correspondence address and contact number up to date.",
+      "text_fingerprint": "470716fdf336ea671cac73e92c6b72b882480ff0bcb075e1cdd9a32147c03c59",
+      "section": "7",
+      "parent_id": "7",
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "pair_04_unrelated_and_near_match_v1.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "pair_04_unrelated_and_near_match_v1.docx",
+    "source": "upload",
+    "user_id": "user_e1d14b952961cb9a96662458",
+    "family_id": "v4",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "Synthetic Personal Accident Policy — Relevance Controls (Version 1)",
+      "document_type": "policy",
+      "declared_type": "policy",
+      "issuer": null,
+      "identifiers": [],
+      "primary_identifier": null,
+      "cited_identifiers": [],
+      "issue_dates": [],
+      "effective_dates": [],
+      "clause_references": [
+        "Clause 6.1",
+        "Clause 6.2",
+        "Clause 6.3",
+        "Clause 7.1"
+      ],
+      "warnings": [
+        "Document category could not be identified from extracted English text.",
+        "Issuing authority could not be identified from extracted English text."
+      ],
+      "relationship_evidence": [],
+      "filename": "pair_04_unrelated_and_near_match_v1.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data/source_documents/706e67aebdc6fa68c10d/8e38a1ea5c681c8e9a08f1af/v1_pair_04_unrelated_and_near_match_v1.docx",
+      "extraction_sidecar": "data/source_documents/706e67aebdc6fa68c10d/8e38a1ea5c681c8e9a08f1af/v1_pair_04_unrelated_and_near_match_v1.docx.extraction.json"
+    },
+    "source_file": "data/source_documents/706e67aebdc6fa68c10d/8e38a1ea5c681c8e9a08f1af/v1_pair_04_unrelated_and_near_match_v1.docx"
+  }
+}

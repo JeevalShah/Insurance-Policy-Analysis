@@ -186,12 +186,18 @@ _COMPARISON_QUERY_RE = re.compile(
     re.IGNORECASE,
 )
 
+_SUMMARY_REQUEST = r"(?:give|provide)\s+(?:me\s+)?(?:an?\s+)?(?:(?:short|brief|quick)\s+)?(?:summary|sumamry|overview)"
 _BROAD_OVERVIEW_RE = re.compile(
     r"^(?:please\s+)?(?:"
     r"(?:summari[sz]e|give\s+(?:me\s+)?(?:a\s+)?summary\s+of|provide\s+(?:an?\s+)?overview\s+of)\s+"
     r"(?:the\s+|this\s+|selected\s+)?(?:policy|document|file|circular|regulation|contract)"
-    r"|what\s+(?:is|does)\s+(?:the\s+|this\s+|selected\s+)?(?:policy|document|file|circular|regulation)\s+"
-    r"(?:about|cover|contain|say|describe|discuss)"
+    r"|what(?:\s+(?:is|does)|['’]s)\s+(?:(?:the|this|selected)\s+)*(?:policy|document|file|circular|regulation|amendment)\s+"
+    r"(?:about|talking\s+about|cover|contain|say|describe|discuss)"
+    rf"(?:[\s?.,!;]+(?:and\s+)?(?:please\s+)?(?:{_SUMMARY_REQUEST}|summari[sz]e)(?:\s+it)?)?"
+    r"|(?:summari[sz]e|give\s+(?:me\s+)?(?:a\s+)?summary\s+of|provide\s+(?:an?\s+)?overview\s+of)\s+"
+    r"(?:(?:all|both)(?:\s+of)?\s+)?(?:(?:the|these|selected)\s+)*(?:policies|documents|files|regulations|contracts)"
+    r"|what\s+do\s+(?:(?:all|both|the|these|selected)\s+)+(?:policies|documents|files|regulations|contracts)\s+(?:cover|contain|say|describe|discuss)"
+    rf"|(?:{_SUMMARY_REQUEST}|summari[sz]e)(?:\s+it)?"
     r"|(?:overview|summary|key\s+points|main\s+points)\s*(?:of\s+(?:the\s+|this\s+)?(?:document|policy|file))?"
     r")\s*[?.!]*$",
     re.IGNORECASE,
@@ -2143,7 +2149,14 @@ def assess_answerability(
         t for t in q_toks
         if t not in _GENERIC_INSURANCE_TERMS and t not in ref_tokens and t not in doc_identity_toks and not t.isdigit()
     }
-    if specific_q_toks and not any_explicit_ref and min_distance > 0.7:
+    partial_topic = False
+    close_scoped_match = any(
+        signals.get("scoped_semantic")
+        and signals.get("distance") is not None
+        and signals["distance"] <= 0.7
+        for signals in (item.get("_retrieval_signals") or {} for item in primary_items)
+    )
+    if specific_q_toks and not any_explicit_ref and not close_scoped_match:
         try:
             from services.hybrid_retrieval import _expand_query_terms
         except ImportError:
@@ -2154,7 +2167,8 @@ def assess_answerability(
             if syns & ctx_all_toks:
                 matched_specific += 1
         coverage_ratio = matched_specific / len(specific_q_toks)
-        if matched_specific == 0 or (len(specific_q_toks) >= 2 and coverage_ratio < 0.5):
+        partial_topic = 0 < coverage_ratio < 0.5
+        if matched_specific == 0 or (partial_topic and matched_specific < 2 and not query_info.get("is_multipart")):
             return {
                 "answerable": False,
                 "evidence_strength": "INSUFFICIENT",
@@ -2234,7 +2248,9 @@ def assess_answerability(
         elif asks_duration and not any(q["unit"] in {"hour", "day", "week", "month", "year"} for q in ctx_quantities):
             missing_requested_unit = True
 
-        if (not ctx_quantities and not has_digits) or missing_requested_unit:
+        if ((not ctx_quantities and not has_digits) or missing_requested_unit) and query_info.get("is_multipart"):
+            partial_topic = True
+        elif (not ctx_quantities and not has_digits) or missing_requested_unit:
             return {
                 "answerable": False,
                 "evidence_strength": "INSUFFICIENT",
@@ -2253,11 +2269,11 @@ def assess_answerability(
             "reason": "Evidence supports comparison with detected contradiction(s).",
         }
 
-    strength = "STRONG" if (any_explicit_ref or strong_semantic or max_coverage >= 0.45) else "PARTIAL"
+    strength = "STRONG" if not partial_topic and (any_explicit_ref or strong_semantic or max_coverage >= 0.45) else "PARTIAL"
     return {
         "answerable": True,
         "evidence_strength": strength,
-        "reason": "Sufficient supporting clauses retrieved.",
+        "reason": "Retrieved clauses support part of the question." if partial_topic else "Sufficient supporting clauses retrieved.",
     }
 
 

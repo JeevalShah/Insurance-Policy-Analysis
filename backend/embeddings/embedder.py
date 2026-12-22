@@ -182,6 +182,20 @@ class PolicyEmbedder:
                 
         return results
 
+    def cached_clause_index(self, clauses: List[Dict[str, Any]]):
+        """Build a local index from stored embeddings without invoking Ollama."""
+        hashes = [compute_text_fingerprint((clause.get("text") or "").strip()[:6000]) for clause in clauses]
+        cached = embedding_cache.get_many(list(dict.fromkeys(hashes)), self.model_name)
+        vectors, indexed_clauses = [], []
+        for clause, fingerprint in zip(clauses, hashes):
+            vector = cached.get(fingerprint)
+            if vector and any(vector):
+                vectors.append(vector)
+                indexed_clauses.append(clause)
+        if not vectors:
+            return None, []
+        return self.build_index(np.asarray(vectors, dtype="float32")), indexed_clauses
+
     
     def generate_embeddings(self, clauses: List[Dict[str, Any]]) -> Tuple[np.ndarray, List[Dict[str, Any]]]:
         if not clauses:

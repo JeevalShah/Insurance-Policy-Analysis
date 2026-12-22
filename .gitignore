@@ -275,3 +275,4 @@ backend/.env
 !backend/.env.example
 benchmarks/
 
+test_documents/

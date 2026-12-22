@@ -186,6 +186,39 @@ class TestModeAOrchestration(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmpdir.cleanup()
 
+    def test_conversational_summary_of_a_selected_amendment(self):
+        doc_id = "AMENDMENT_SUMMARY"
+        clauses = [
+            _clause("Preamble", "Fast-Track Claims Amendment Circular"),
+            _clause("1", "This circular amends IRDAI/HLT/REG/2026 by reducing the mandatory claim settlement timeline from 15 days to 10 days."),
+        ]
+        self.vp.process_version_upload(
+            user_id=self.uid, raw_clauses=clauses, filename="amendment.docx",
+            doc_type="policy", explicit_doc_id=doc_id,
+        )
+        llm = CountingMockLLM()
+        embedder = CountingEmbedder()
+        chat = ChatService(llm, self.session_store, embedder, version_pipeline=self.vp, registry=self.registry)
+        selected = [{"doc_id": doc_id, "version": 1}]
+        queries = [
+            "what is this document talking about give a summary",
+            "What is this document talking about? Give a summary.",
+            "what is this document talking about give a sumamry",
+        ]
+        for query in queries:
+            with self.subTest(query=query):
+                response = chat.generate_response(self.sid, query, user_id=self.uid, selected_documents=selected)
+                context = response["context_used"]
+                self.assertEqual(context["orchestration_plan"]["intent"], "SUMMARIZATION")
+                self.assertIn("from 15 days to 10 days", response["answer"])
+                self.assertTrue(any(source.get("clause_id") == "1" for source in response["sources"]))
+
+        self.assertEqual(embedder.query_calls, 0)
+        self.assertFalse(classify_rag_query("What does this document say about exclusions?", selected)["is_broad_overview"])
+        with patch.object(llm, "predict", side_effect=RuntimeError("model unavailable")):
+            response = chat.generate_response(self.sid, queries[0], user_id=self.uid, selected_documents=selected)
+        self.assertIn("from 15 days to 10 days", response["answer"])
+
     def test_hybrid_planner_deterministic_without_unnecessary_llm(self):
         planner = HybridQueryPlanner()
         llm = CountingMockLLM()

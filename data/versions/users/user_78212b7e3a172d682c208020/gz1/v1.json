@@ -1,0 +1,133 @@
+{
+  "doc_id": "gz1",
+  "version_num": 1,
+  "content_fingerprint": "9690e20ae17adb6f1cf26f3850cebe0ca7448af78557e644cb029bcdfdb92f8b",
+  "upload_timestamp": 1797908812.6378834,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "regulatory",
+  "status": "active",
+  "clause_count": 5,
+  "clauses": [
+    {
+      "stable_clause_id": "gz1::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "gz1",
+      "version_num": 1,
+      "text": "INSURANCE REGULATORY AND DEVELOPMENT\nAUTHORITY OF INDIA\nNOTIFICATION New Delhi, 15th January, 2026\nIRDAI/HLT/REG/001/2026 — Protection of Policyholders\nInterests Regulations, 2026.",
+      "text_fingerprint": "c8b655b56a20344f60f9d30a07a07a1e6b8bb9919d590e53465c99bcc2ac9a30",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "edge_01_bilingual_gazette_regulation.pdf",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "gz1::2::none::1#1",
+      "clause_id": "1",
+      "doc_id": "gz1",
+      "version_num": 1,
+      "text": "1. Short Title and Commencement: These regulations may\nbe called the IRDAI Health Insurance Standards\nRegulations, 2026.",
+      "text_fingerprint": "21e437f0b11e90c19dfa7cfafa242aab52840c7b1ef0113ebd0167ac2a426b82",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "edge_01_bilingual_gazette_regulation.pdf",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "gz1::3::none::2#2",
+      "clause_id": "2",
+      "doc_id": "gz1",
+      "version_num": 1,
+      "text": "2. Claim Settlement Timeline: Every insurer shall settle or\nreject a claim within 15 days from the date of receipt of\nthe last necessary document.\nof Financial Services) — Page 1",
+      "text_fingerprint": "d56438d2175a9d62a599864768968de7afa6363c96ed6e63e745012ceb83737d",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "edge_01_bilingual_gazette_regulation.pdf",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "gz1::4::none::3#3",
+      "clause_id": "3",
+      "doc_id": "gz1",
+      "version_num": 1,
+      "text": "3. AYUSH Treatment Coverage: Every health insurance\npolicy shall provide coverage for AYUSH inpatient\ntreatments up to 100% of the sum insured without any\nsub-limit.",
+      "text_fingerprint": "4e5f67feb5e32717da08f65d7146a716e31ca883846255e34f9556afc0574667",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "edge_01_bilingual_gazette_regulation.pdf",
+        "occurrence_index": 0,
+        "page_start": 2,
+        "page_end": 2,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "gz1::4::none::4#4",
+      "clause_id": "4",
+      "doc_id": "gz1",
+      "version_num": 1,
+      "text": "4. Free-Look Period: Every insurer shall provide a minimum\nfree-look period of 30 days from the date of receipt of the\npolicy document.\nof Financial Services) — Page 2",
+      "text_fingerprint": "11e2fc42517b52e94300e99626f0619fcff5de3dfaf8aefe7989895bda691e81",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "edge_01_bilingual_gazette_regulation.pdf",
+        "occurrence_index": 0,
+        "page_start": 2,
+        "page_end": 2,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "edge_01_bilingual_gazette_regulation.pdf",
+    "source": "upload",
+    "user_id": "user_78212b7e3a172d682c208020",
+    "family_id": "gz1",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "Interests Regulations, 2026.",
+      "document_type": "gazette_regulation",
+      "declared_type": "regulatory",
+      "issuer": "IRDAI",
+      "identifiers": [
+        "IRDAI/HLT/REG/001/2026"
+      ],
+      "primary_identifier": "IRDAI/HLT/REG/001/2026",
+      "cited_identifiers": [],
+      "issue_dates": [],
+      "effective_dates": [],
+      "clause_references": [],
+      "warnings": [],
+      "relationship_evidence": [],
+      "filename": "edge_01_bilingual_gazette_regulation.pdf",
+      "page_count": 2,
+      "tables": [],
+      "source_file": "data\\source_documents\\857166b1c77e249b84f5\\260729e4d16e7f3f3f268319\\v1_edge_01_bilingual_gazette_regulation.pdf",
+      "extraction_sidecar": "data\\source_documents\\857166b1c77e249b84f5\\260729e4d16e7f3f3f268319\\v1_edge_01_bilingual_gazette_regulation.pdf.extraction.json"
+    },
+    "source_file": "data\\source_documents\\857166b1c77e249b84f5\\260729e4d16e7f3f3f268319\\v1_edge_01_bilingual_gazette_regulation.pdf"
+  }
+}

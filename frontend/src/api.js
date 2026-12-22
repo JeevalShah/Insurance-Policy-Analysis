@@ -264,3 +264,34 @@ export async function getClauseNeighbourhood(sessionId, clauseId) {
   const { data } = await api.get(`/api/graph/${sessionId}/neighbourhood/${clauseId}`)
   return data
 }
+
+// -------------------------------------------------------------
+// Isolated Reviews / Sign-Off APIs
+// -------------------------------------------------------------
+export async function flagForReview(payload) {
+  const { data } = await client.post('/reviews', payload)
+  return data
+}
+
+export async function getReviews({ status = null, graphId = null } = {}) {
+  const params = {}
+  if (status && status !== 'ALL') params.status = status
+  if (graphId) params.graph_id = graphId
+  const { data } = await client.get('/reviews', { params })
+  return data.items || []
+}
+
+export async function updateReviewStatus(reviewId, payload) {
+  const { data } = await client.patch(`/reviews/${encodeURIComponent(reviewId)}`, payload)
+  return data.item
+}
+
+export async function getReviewHistory(reviewId) {
+  const { data } = await client.get(`/reviews/${encodeURIComponent(reviewId)}/history`)
+  return data.history || []
+}
+
+export async function getReviewCount() {
+  const { data } = await client.get('/reviews/count')
+  return data
+}

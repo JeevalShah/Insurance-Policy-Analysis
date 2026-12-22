@@ -1,0 +1,170 @@
+{
+  "doc_id": "v1",
+  "version_num": 2,
+  "content_fingerprint": "420457ecee77a3efdd9ffdabb6c0db110312a474a5553b04f340de5113ff4db0",
+  "upload_timestamp": 1797949108.3485935,
+  "previous_version_num": 1,
+  "version_tag": "v2",
+  "doc_type": "policy",
+  "status": "archived",
+  "clause_count": 7,
+  "clauses": [
+    {
+      "stable_clause_id": "v1::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "v1",
+      "version_num": 2,
+      "text": "ShieldCare Health Policy — Version 2.0",
+      "text_fingerprint": "5a8ec92ba167aa2a478b5755909ad2dec9d4bf5be2ca9a6c72b247b70eea9062",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "demo_03_shieldcare_policy_v2_fixed.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "v1::2::none::1#1",
+      "clause_id": "1",
+      "doc_id": "v1",
+      "version_num": 2,
+      "text": "1. Claim Settlement Timeline: The Company shall settle reimbursement claims within 15 days of receiving all documents, subject to audit under Clause 5.",
+      "text_fingerprint": "11851ec12c5b86d863e1d1cd6d07d398e440e39eb45afa63405ef5bbe7da9c69",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "demo_03_shieldcare_policy_v2_fixed.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "v1::3::none::2#2",
+      "clause_id": "2",
+      "doc_id": "v1",
+      "version_num": 2,
+      "text": "2. AYUSH Treatment Coverage: The Company shall cover AYUSH inpatient treatments up to 100% of the sum insured without any sub-limit.",
+      "text_fingerprint": "812c5533cee05c9482d6b2ee7ea0625a4b88b2b24c7705c2ac3d31e08fb49242",
+      "section": "3",
+      "parent_id": null,
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "demo_03_shieldcare_policy_v2_fixed.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "v1::4::none::3#3",
+      "clause_id": "3",
+      "doc_id": "v1",
+      "version_num": 2,
+      "text": "3. Free-Look Cancellation: The policyholder is entitled to a 30-day free-look period from the date of receiving the policy document.",
+      "text_fingerprint": "fe53c40b040500ba2c0e25ebfd810dc7d238fa54c3ee2c1559f54da7d4c43ede",
+      "section": "4",
+      "parent_id": null,
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "demo_03_shieldcare_policy_v2_fixed.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "v1::5::none::4#4",
+      "clause_id": "4",
+      "doc_id": "v1",
+      "version_num": 2,
+      "text": "4. Online Grievance Portal: Policyholders can submit, escalate, and track complaints 24/7 via the ShieldCare online portal and mobile app.",
+      "text_fingerprint": "5125db1714c1eadf0fe8b827a696173757470727c2404b0a6265500aa961a01e",
+      "section": "5",
+      "parent_id": null,
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "demo_03_shieldcare_policy_v2_fixed.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "v1::6::none::5#5",
+      "clause_id": "5",
+      "doc_id": "v1",
+      "version_num": 2,
+      "text": "5. Claim Audit and Verification: All payouts follow the settlement window in Clause 1.",
+      "text_fingerprint": "b114a095324f6781a2bd45b328bf88a4b8ffccfdc8c383569090af5c2f933e31",
+      "section": "6",
+      "parent_id": null,
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "demo_03_shieldcare_policy_v2_fixed.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "v1::6::none::6#6",
+      "clause_id": "6",
+      "doc_id": "v1",
+      "version_num": 2,
+      "text": "6. Telemedicine Consultations: Virtual doctor consultations are covered up to Rs. 5,000 per policy year.",
+      "text_fingerprint": "d523a2d40d8a3b4a5f47a682b96be3f709702e9c0bef9473ee195e8b75b2aec1",
+      "section": "6",
+      "parent_id": null,
+      "ordinal": 6,
+      "metadata": {
+        "source_doc": "demo_03_shieldcare_policy_v2_fixed.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "demo_03_shieldcare_policy_v2_fixed.docx",
+    "source": "incremental_update",
+    "user_id": "user_ef8cedc1f0ac0baf05f1aa57",
+    "document_metadata": {
+      "title": "ShieldCare Health Policy — Version 2.0",
+      "document_type": "policy",
+      "declared_type": "policy",
+      "issuer": null,
+      "identifiers": [],
+      "primary_identifier": null,
+      "cited_identifiers": [],
+      "issue_dates": [],
+      "effective_dates": [],
+      "clause_references": [
+        "Clause 5",
+        "Clause 1"
+      ],
+      "warnings": [
+        "Document category could not be identified from extracted English text.",
+        "Issuing authority could not be identified from extracted English text."
+      ],
+      "relationship_evidence": [],
+      "filename": "demo_03_shieldcare_policy_v2_fixed.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\9aa280674d233436058f\\3bfc269594ef649228e9a74b\\v2_demo_03_shieldcare_policy_v2_fixed.docx",
+      "extraction_sidecar": "data\\source_documents\\9aa280674d233436058f\\3bfc269594ef649228e9a74b\\v2_demo_03_shieldcare_policy_v2_fixed.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\9aa280674d233436058f\\3bfc269594ef649228e9a74b\\v2_demo_03_shieldcare_policy_v2_fixed.docx"
+  }
+}

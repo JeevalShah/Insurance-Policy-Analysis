@@ -1,0 +1,206 @@
+{
+  "doc_id": "main1",
+  "version_num": 1,
+  "content_fingerprint": "5eddee5e05c1e20dcf90e5313665576d6ffad17d433ec31f996f43d390992811",
+  "upload_timestamp": 1797908893.2968707,
+  "previous_version_num": null,
+  "version_tag": "v1",
+  "doc_type": "policy",
+  "status": "active",
+  "clause_count": 9,
+  "clauses": [
+    {
+      "stable_clause_id": "main1::1::none::Preamble#0",
+      "clause_id": "Preamble",
+      "doc_id": "main1",
+      "version_num": 1,
+      "text": "Guardrail & Definition Filtering Policy\nPreamble: This policy is issued subject to the terms, conditions, and definitions herein.",
+      "text_fingerprint": "3274c467604afb8715b8efe46941f53f6bc038dcfc2698010de67a906f1d1e38",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 0,
+      "metadata": {
+        "source_doc": "edge_04_definitions_and_guardrails.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "main1::1::none::1#1",
+      "clause_id": "1",
+      "doc_id": "main1",
+      "version_num": 1,
+      "text": "1. Definitions",
+      "text_fingerprint": "cc11708b9b1209da7877e9e5138f3a6f5e80d84c16f75ab18042f0e34ceef0b4",
+      "section": "1",
+      "parent_id": null,
+      "ordinal": 1,
+      "metadata": {
+        "source_doc": "edge_04_definitions_and_guardrails.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "main1::1::1::1.1#2",
+      "clause_id": "1.1",
+      "doc_id": "main1",
+      "version_num": 1,
+      "text": "1.1 \"Claim Settlement\" means the formal adjudication and payout of an admissible claim by the Insurer.",
+      "text_fingerprint": "99f02236abced7812644a186fa5e819493d1569ac27cd08b249a78617c3430cd",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 2,
+      "metadata": {
+        "source_doc": "edge_04_definitions_and_guardrails.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "main1::1::1::1.2#3",
+      "clause_id": "1.2",
+      "doc_id": "main1",
+      "version_num": 1,
+      "text": "1.2 \"Free-Look Period\" shall mean the window during which a policyholder may return the policy for a full refund.",
+      "text_fingerprint": "35bb42cbd65398d8a40e3b10b9c5211fafb210c3a96fff5427b50dec2725c9af",
+      "section": "1",
+      "parent_id": "1",
+      "ordinal": 3,
+      "metadata": {
+        "source_doc": "edge_04_definitions_and_guardrails.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "main1::2::1::1.3#4",
+      "clause_id": "1.3",
+      "doc_id": "main1",
+      "version_num": 1,
+      "text": "1.3 \"AYUSH Hospital\" is defined as an institution registered for Ayurveda, Yoga, Unani, Siddha, or Homeopathy.",
+      "text_fingerprint": "3052255b1a6c4ab6025c0fa535b8557a4ccae9bf30c194de75e18bf1d7498dbb",
+      "section": "2",
+      "parent_id": "1",
+      "ordinal": 4,
+      "metadata": {
+        "source_doc": "edge_04_definitions_and_guardrails.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "main1::2::none::2#5",
+      "clause_id": "2",
+      "doc_id": "main1",
+      "version_num": 1,
+      "text": "2. Operative Clauses (Designed to Trigger Guardrails)",
+      "text_fingerprint": "8f5fe97d1a136edaeb6cbab12b5d0dc8e291a156be773243ee8fe8916a3c5fd9",
+      "section": "2",
+      "parent_id": null,
+      "ordinal": 5,
+      "metadata": {
+        "source_doc": "edge_04_definitions_and_guardrails.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "main1::2::2::2.1#6",
+      "clause_id": "2.1",
+      "doc_id": "main1",
+      "version_num": 1,
+      "text": "2.1 Claim Settlement Timeline: The Insurer shall settle or reject every reimbursement claim within 45 days from the date of receipt of the last necessary document.",
+      "text_fingerprint": "53ed4d721d31d2d0002cc747150f762045da30edcae170a5e98d5de0865ab614",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 6,
+      "metadata": {
+        "source_doc": "edge_04_definitions_and_guardrails.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "main1::2::2::2.2#7",
+      "clause_id": "2.2",
+      "doc_id": "main1",
+      "version_num": 1,
+      "text": "2.2 AYUSH Exclusion: The Company shall not cover any AYUSH inpatient treatment under this base plan.",
+      "text_fingerprint": "5473ae27d8b8d423e5a17a484629e1f50ac4d412a0cd74f8edb5dbf5a4d7d516",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 7,
+      "metadata": {
+        "source_doc": "edge_04_definitions_and_guardrails.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    },
+    {
+      "stable_clause_id": "main1::2::2::2.3#8",
+      "clause_id": "2.3",
+      "doc_id": "main1",
+      "version_num": 1,
+      "text": "2.3 Unrelated Marketing Clause: The Company provides complimentary annual wellness newsletters and mobile step-tracking badges to members.",
+      "text_fingerprint": "7a2b6a2f7cf8d426a79501dc7c26fda0c63903b8c7528dff4fdb7ec0173b342b",
+      "section": "2",
+      "parent_id": "2",
+      "ordinal": 8,
+      "metadata": {
+        "source_doc": "edge_04_definitions_and_guardrails.docx",
+        "occurrence_index": 0,
+        "page_start": 1,
+        "page_end": 1,
+        "annexure": null
+      }
+    }
+  ],
+  "metadata": {
+    "filename": "edge_04_definitions_and_guardrails.docx",
+    "source": "upload",
+    "user_id": "user_78212b7e3a172d682c208020",
+    "family_id": "main1",
+    "parent_doc_id": null,
+    "is_amendment": false,
+    "document_metadata": {
+      "title": "Guardrail & Definition Filtering Policy",
+      "document_type": "policy",
+      "declared_type": "policy",
+      "issuer": null,
+      "identifiers": [],
+      "primary_identifier": null,
+      "cited_identifiers": [],
+      "issue_dates": [],
+      "effective_dates": [],
+      "clause_references": [],
+      "warnings": [
+        "Document category could not be identified from extracted English text.",
+        "Issuing authority could not be identified from extracted English text."
+      ],
+      "relationship_evidence": [],
+      "filename": "edge_04_definitions_and_guardrails.docx",
+      "page_count": 1,
+      "tables": [],
+      "source_file": "data\\source_documents\\857166b1c77e249b84f5\\a38ef8c3737c6c9058cad98d\\v1_edge_04_definitions_and_guardrails.docx",
+      "extraction_sidecar": "data\\source_documents\\857166b1c77e249b84f5\\a38ef8c3737c6c9058cad98d\\v1_edge_04_definitions_and_guardrails.docx.extraction.json"
+    },
+    "source_file": "data\\source_documents\\857166b1c77e249b84f5\\a38ef8c3737c6c9058cad98d\\v1_edge_04_definitions_and_guardrails.docx"
+  }
+}
